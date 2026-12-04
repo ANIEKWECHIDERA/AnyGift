@@ -71,3 +71,20 @@ Profile names are optional/null, trimmed, NFC-normalized, <=200 Unicode code poi
 Errors: 400 invalid/origin/unknown fields (profile errors may include `{error,fields}`), 401 missing/invalid identity, 403 missing/inactive profile or denied row update, 503 safe service/database failure. Existing same-origin JSON/2 KiB checks apply. No raw provider/SQL data. All responses are private/no-store. Contact reads have no new public endpoint; Settings reads only the caller's row under RLS and exposes status, not raw contact details. No ordinary contact mutations exist.
 
 The exact authentication return allowlist is now `/dashboard`, `/create`, `/account/profile`, `/account/settings`; other values fall back to dashboard. This explicitly extends the historical Task 2.3 pair. Create/join remain existing previews. No planned `/api/v1` event endpoints were implemented.
+
+## Task 3.1 database RPC contracts (no Next.js event endpoints yet)
+
+| Database RPC | Inputs | Result/access |
+| --- | --- | --- |
+| create_draft_event | p_creation_key UUID required; p_config JSON object, default {} | One row: event_id, organiser_membership_id, version, status; authenticated active actor owns the draft |
+| event_members_for_organiser | p_event_id UUID | Full membership rows for only that active controlling owner's event, including administrative removal_reason |
+
+Available through the existing authenticated local Supabase RPC API. No /api/v1/events, event wizard/list integration, publish/register/approve/invite/draw routes were added. My Events/create/join remain unchanged previews.
+
+Editable configuration keys (19): name, description, theme, cover_image_path, exchange_at, registration_deadline, timezone, location, exchange_type, budget_type, budget_min, budget_max, currency, registration_mode, participant_limit, organiser_participates, anonymous_chat_enabled, identity_reveal_enabled, instructions. Unknown/protected keys fail; owner, member role/approval, lifecycle/version/audit/reveal timestamps and retry hash cannot be supplied. JSON types are strict, defaulted fields cannot be explicit JSON null, dates need ISO 8601 offsets and amounts allow at most two decimals. Nullable optional fields may be omitted/null. Missing config/SQL null means {}; JSON null/non-object fails. Defaults: classic/draft, budget none, open registration, capacity 50, organiser not participating, anonymous-chat setting true and final reveal disabled; name/dates/timezone/type stay null rather than fabricated.
+
+Same owner/key + equivalent normalized initial payload returns the same event/current version/status without rewriting data. Different initial payload fails 23505; another owner can use the same key independently. Safe invalid data returns 22023; inactive/anonymous/unauthorised caller returns 42501. Public RPC execution is authenticated-only, not service_role. Future HTTP adapters must add appropriate origin/abuse protections and safe error mapping; none are pretended present here.
+
+Direct event/member queries require explicit safe columns. RLS restricts owner/confirmed-participant events, own membership or owner roster; raw administrative notes and creation key/hash are denied by column grants. SELECT * is not a supported ordinary projection. No raw writes exist for API roles. The owner roster RPC does not return global profiles or contacts. Unknown/unrelated admin targets receive the same denial.
+
+Malformed RPC UUID/JSON arguments can be rejected by PostgREST before function entry; future HTTP adapters must validate and normalize those transport errors too. Inside the function, configuration data/parse exceptions are sanitized to 22023.

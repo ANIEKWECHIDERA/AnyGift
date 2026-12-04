@@ -33,13 +33,13 @@ test("no external identity or phone delivery provider is configured", () => {
   assert.equal(config.auth.third_party, undefined);
 });
 
-test("identity-only migration scope retains explicit grants and disables seeds", () => {
+test("approved foundation migration scope retains explicit grants and disables seeds", () => {
   assert.deepEqual(config.api.schemas, ["public"]);
   assert.equal(config.api.auto_expose_new_tables, false);
   assert.equal(config.db.migrations.enabled, true);
   assert.equal(config.db.seed.enabled, false);
   assert.deepEqual(config.db.seed.sql_paths, []);
-  assert.deepEqual(readdirSync(new URL("../../supabase/migrations/", import.meta.url)).filter((name) => name.endsWith(".sql")), ["20261204154846_identity_foundation.sql", "20261204190000_active_profile_writes.sql"]);
+  assert.deepEqual(readdirSync(new URL("../../supabase/migrations/", import.meta.url)).filter((name) => name.endsWith(".sql")), ["20261204154846_identity_foundation.sql", "20261204190000_active_profile_writes.sql", "20261204190001_event_membership_foundation.sql", "20261204190002_event_creation_input_hardening.sql"]);
 });
 
 test("only public environment placeholders are tracked; local values and signing keys are ignored", () => {

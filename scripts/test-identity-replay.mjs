@@ -28,7 +28,7 @@ try {
   sql("postgres", `create database "${database}" template template0;`);
   created = true;
   sql(database, "create schema extensions; create extension pgcrypto with schema extensions; create extension \"uuid-ossp\" with schema extensions;\n" + authSchema);
-  const migration = ["20261204154846_identity_foundation.sql", "20261204190000_active_profile_writes.sql"].map((file) => readFileSync(new URL(`../supabase/migrations/${file}`, import.meta.url), "utf8")).join("\n");
+  const migration = ["20261204154846_identity_foundation.sql", "20261204190000_active_profile_writes.sql", "20261204190001_event_membership_foundation.sql", "20261204190002_event_creation_input_hardening.sql"].map((file) => readFileSync(new URL(`../supabase/migrations/${file}`, import.meta.url), "utf8")).join("\n");
   sql(database, "begin;\n" + migration + "\ncommit;");
   sql(database, `
     insert into auth.users (id, raw_user_meta_data)
@@ -51,6 +51,39 @@ try {
         raise exception 'Replayed grants are too broad';
       end if;
     end $$;
+  `);
+  // Exercise actual creation/ACL/invariants after all ordered migrations. An
+  // unrelated column exists ONLY inside this disposable verification DB.
+  sql(database, `
+    begin;
+    set local role authenticated;
+    select set_config('request.jwt.claims','{"sub":"33333333-3333-4333-8333-000000000001","role":"authenticated"}',true);
+    select * from public.create_draft_event('33333333-3333-4333-8333-000000000002','{}');
+    reset role;
+    set constraints all immediate;
+    alter table public.events add column replay_only_unrelated text;
+    set local role authenticated;
+    select * from public.create_draft_event('33333333-3333-4333-8333-000000000002','{"organiser_participates":false}');
+    reset role;
+    do $$ begin
+      if (select count(*) from public.events)<>1 or (select count(*) from public.event_members)<>1 then
+        raise exception 'Replayed event creation/retry failed';
+      end if;
+      if not (select bool_and(relrowsecurity) from pg_class where oid in ('public.events'::regclass,'public.event_members'::regclass))
+        or has_table_privilege('authenticated','public.events','UPDATE')
+        or has_column_privilege('authenticated','public.events','creation_key','SELECT')
+        or has_column_privilege('authenticated','public.event_members','removal_reason','SELECT')
+        or has_table_privilege('service_role','public.events','DELETE') then
+        raise exception 'Replayed event access boundary failed';
+      end if;
+      begin
+        delete from auth.users where id='33333333-3333-4333-8333-000000000001';
+        raise exception 'Shared event retention missing';
+      exception when foreign_key_violation then null;
+      end;
+    end $$;
+    set constraints all immediate;
+    rollback;
   `);
   console.log("Disposable migration replay: passed against a fresh database with copied Auth schema definitions; no source data reset.");
 } catch (error) {

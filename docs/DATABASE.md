@@ -2,7 +2,7 @@
 
 ## Implemented identity schema — Task 2.2, 4 December 2026
 
-Only `public.profiles` and `public.contact_preferences` are implemented. The other tables below remain logical proposals. The executable source is [20261204154846_identity_foundation.sql](../supabase/migrations/20261204154846_identity_foundation.sql), created/applied with the pinned local Supabase CLI. Generated TypeScript types come from the actual migrated `public` schema.
+This identity section records Task 2.2. Task 3.1 also implements events/event_members as specified in the current section below; other domain tables remain logical proposals. The executable source is [20261204154846_identity_foundation.sql](../supabase/migrations/20261204154846_identity_foundation.sql), created/applied with the pinned local Supabase CLI. Generated TypeScript types come from the actual migrated `public` schema.
 
 Enums in `public`:
 
@@ -74,7 +74,7 @@ Task 2.2 decisions supersede older logical wording: the global name is nullable,
 
 `npm run test:db` runs 151 transaction-rolled-back pgTAP checks via `supabase test db --network-id anygift-local`, then local Auth/REST integration and a disposable-database migration replay. Replay copies only actual managed Auth schema definitions, applies the version-controlled migration to a fresh disposable database, verifies safe initialisation/RLS/grants, and removes that database. It never resets the primary database. `npm run db:types` regenerates actual schema types; only generated line-ending/trailing whitespace is normalised.
 
-## Remaining logical specification (future tables are not executable migrations)
+## Logical cross-domain specification (implemented sections define the actual tables)
 UUID PKs unless stated; timestamptz UTC; event timezone IANA, phones E.164, ISO currency, numeric(14,2) budgets (review currencies with other minor units). Text lengths validated server-side. created_at/updated_at where mutable. Supabase auth.users is identity source. Private schema for sensitive tables; deny direct anon/authenticated access. Public API tables RLS from creation. FK deletion policies must explicitly preserve or anonymise history subject to privacy obligations.
 
 ## Tables and columns
@@ -123,3 +123,140 @@ The original identity migration is unchanged. Apply with `npx --no-install supab
 ## Task 2.4 schema assessment
 
 No migration, type regeneration or grant changes were necessary. Existing owner SELECT, five permitted UPDATE columns and active-profile-write RLS support this milestone. App handlers expose a narrower surface: profile full_name/timezone/preferred_locale, and theme_preference separately. They never accept IDs/status/audit/avatar/contact fields; selecting the owner uses verified Auth identity. Existing timezone trigger and constraints remain authoritative after input normalization. Both applied migrations and all 159 pgTAP assertions are preserved. Contact rows are read-only, and Auth verification remains distinct from notification verification/consent. No event/business tables were added.
+
+## Implemented event/membership foundation - Task 3.1
+
+Exactly four public application tables now exist: profiles, contact_preferences, events and event_members. The two event migrations are `20261204190001_event_membership_foundation.sql` and `20261204190002_event_creation_input_hardening.sql`. Original identity migrations are unchanged. The following column/default inventory was read from the running PostgreSQL catalog after migration; complete executable definitions remain in the migration files.
+
+### public.events
+
+| Column | PostgreSQL type | Nullability | Default |
+| --- | --- | --- | --- |
+| `id` | `uuid` | NOT NULL | `gen_random_uuid()` |
+| `organiser_id` | `uuid` | NOT NULL | - |
+| `name` | `text` | nullable | - |
+| `description` | `text` | nullable | - |
+| `theme` | `event_theme` | NOT NULL | `'classic'::event_theme` |
+| `cover_image_path` | `text` | nullable | - |
+| `status` | `event_status` | NOT NULL | `'draft'::event_status` |
+| `exchange_at` | `timestamp with time zone` | nullable | - |
+| `registration_deadline` | `timestamp with time zone` | nullable | - |
+| `timezone` | `text` | nullable | - |
+| `location` | `text` | nullable | - |
+| `exchange_type` | `exchange_type` | nullable | - |
+| `budget_type` | `budget_type` | NOT NULL | `'none'::budget_type` |
+| `budget_min` | `numeric(14,2)` | nullable | - |
+| `budget_max` | `numeric(14,2)` | nullable | - |
+| `currency` | `text` | nullable | - |
+| `registration_mode` | `registration_mode` | NOT NULL | `'open'::registration_mode` |
+| `participant_limit` | `integer` | NOT NULL | `50` |
+| `organiser_participates` | `boolean` | NOT NULL | `false` |
+| `anonymous_chat_enabled` | `boolean` | NOT NULL | `true` |
+| `identity_reveal_enabled` | `boolean` | NOT NULL | `false` |
+| `identity_revealed_at` | `timestamp with time zone` | nullable | - |
+| `instructions` | `text` | nullable | - |
+| `version` | `integer` | NOT NULL | `1` |
+| `created_at` | `timestamp with time zone` | NOT NULL | `now()` |
+| `updated_at` | `timestamp with time zone` | NOT NULL | `now()` |
+| `archived_at` | `timestamp with time zone` | nullable | - |
+| `creation_key` | `uuid` | NOT NULL | - |
+| `creation_request_hash` | `bytea` | NOT NULL | - |
+
+### public.event_members
+
+| Column | PostgreSQL type | Nullability | Default |
+| --- | --- | --- | --- |
+| `id` | `uuid` | NOT NULL | `gen_random_uuid()` |
+| `event_id` | `uuid` | NOT NULL | - |
+| `user_id` | `uuid` | NOT NULL | - |
+| `is_organiser` | `boolean` | NOT NULL | `false` |
+| `is_participant` | `boolean` | NOT NULL | `true` |
+| `display_name` | `text` | nullable | - |
+| `membership_status` | `membership_status` | NOT NULL | `'accepted'::membership_status` |
+| `approval_status` | `approval_status` | NOT NULL | `'not_required'::approval_status` |
+| `accepted_at` | `timestamp with time zone` | NOT NULL | `now()` |
+| `approved_at` | `timestamp with time zone` | nullable | - |
+| `joined_at` | `timestamp with time zone` | NOT NULL | `now()` |
+| `removed_at` | `timestamp with time zone` | nullable | - |
+| `removal_reason` | `text` | nullable | - |
+| `created_at` | `timestamp with time zone` | NOT NULL | `now()` |
+| `updated_at` | `timestamp with time zone` | NOT NULL | `now()` |
+
+### Constraint inventory (actual catalog names)
+
+- events: `events_amounts_valid`, `events_archive_consistent`, `events_audit_valid`, `events_budget_shape`, `events_capacity_valid`, `events_complete_non_draft`, `events_consistency`, `events_cover_valid`, `events_creation_unique`, `events_currency_format`, `events_dates_valid`, `events_description_valid`, `events_hash_valid`, `events_instructions_valid`, `events_location_valid`, `events_name_valid`, `events_organiser_id_fkey`, `events_pkey`, `events_reveal_consistent`, `events_timezone_length`, `events_version_valid`.
+- event_members: `event_members_approval_consistent`, `event_members_consistency`, `event_members_event_id_fkey`, `event_members_event_id_unique`, `event_members_event_user_unique`, `event_members_name_valid`, `event_members_organiser_state`, `event_members_pkey`, `event_members_removal_consistent`, `event_members_role_valid`, `event_members_times_valid`, `event_members_user_id_fkey`.
+
+### Index inventory
+
+| Index | Purpose |
+| --- | --- |
+| events_pkey | UUID lookup and parent FK |
+| events_creation_unique | UNIQUE (organiser_id, creation_key); also organiser event lists/profile FK lookup |
+| event_members_pkey | Membership UUID lookup |
+| event_members_event_user_unique | UNIQUE (event_id,user_id); roster lookup and duplicate prevention |
+| event_members_event_id_unique | UNIQUE (event_id,id), ready for future event-scoped composite FKs |
+| event_members_user_idx | (user_id,event_id), own memberships and restrictive profile-FK checks |
+| event_members_one_organiser_idx | Partial UNIQUE (event_id) WHERE is_organiser |
+
+### New enums and state combinations
+
+| Enum | Values in declaration order |
+| --- | --- |
+| event_theme | christmas, classic |
+| event_status | draft, registration_open, registration_closed, draw_completed, exchange_in_progress, completed, archived, cancelled |
+| budget_type | fixed, range, maximum, none |
+| registration_mode | open, approval_required |
+| exchange_type | physical, virtual |
+| membership_status | accepted, withdrawn, removed |
+| approval_status | not_required, pending, approved, rejected |
+
+Membership status is registration intent/history, distinct from approval. An accepted row may be not_required/pending/approved/rejected; only the first/third reserve capacity. Withdrawn/removed may retain any approval history but never reserve seats. Approved requires approved_at, and other approval states require it null. Removed requires removed_at and an administrative reason with nonblank trimmed length <=1000; other states require both null. Every row has accepted_at/joined_at: unanswered invitations are not memberships and decline belongs to future invitations. At least one role flag is required. Organisers must be accepted/not_required and match the controlling owner; their participation flag must match the event. Display names remain optional until future onboarding.
+
+### Drafts, budgets and lifecycle gates
+
+Names may be null in draft; provided names must be meaningful 3-100 characters (trimmed length >=3, stored length <=100, no controls). Description <=1000, instructions <=2000, location <=500, opaque cover path <=1024. Timezone may be null in draft; provided values must exist in pg_timezone_names (canonical names/recognised aliases). Dates may be null; provided timestamps must be finite and deadline <= exchange. RPC dates use explicit ISO 8601 offsets and reject ambiguous/invalid dates safely. No mandatory dates/name/timezone/exchange type are invented.
+
+Canonical budgets: none has both amounts/currency null; fixed/maximum use budget_max only; range uses min/max with 0<=min<=max. Any supplied maximum is positive; NaN is rejected. Draft non-none budgets may be incomplete. Complete non-draft/non-cancelled records require name, dates, timezone, exchange type and complete budget amounts/currency. Initial complete-event currency list is NGN/USD/GBP/EUR, all supported at two decimals; this is a chosen supported set, not an exhaustive ISO registry. Draft format check is only uppercase three letters; a formatted XYZ is not verified/supported. Future UI must use the supported list and any expansion must review ISO validity/minor units. RPC rejects amounts over two decimal places instead of silently rounding; database numeric(14,2) still defines storage precision.
+
+New rows must be version-one drafts. No client status/version/timestamp/ownership mutation exists. Archived status requires archived_at and other statuses require it null. Final reveal timestamps require the enabled flag and exchange/completed/archived/cancelled history; draft/registration/draw-completed cannot have them. Lifecycle/reveal timestamps must be finite and no earlier than creation. Cancellation may preserve an incomplete former draft. Publication operations are NOT implemented: future publication must additionally check current-time deadlines and all applicable product rules under the event lock. Static CHECKs do not use volatile clock-dependent validity.
+
+### Retention, ownership and capacity
+
+| FK | ON DELETE | Consequence |
+| --- | --- | --- |
+| events.organiser_id -> profiles.id | RESTRICT | Auth -> profile cascade cannot destroy a shared owned event |
+| event_members.user_id -> profiles.id | RESTRICT | Even former/pending/removed membership history blocks silent identity deletion |
+| event_members.event_id -> events.id | CASCADE | Explicit trusted event removal removes only that event's roster |
+
+Identity cascades remain unchanged. A blocked Auth deletion rolls back atomically, retaining profile/contact/event/roster records. No public deletion/transfer operation exists; service_role has no new table writes. Future privacy-compliant reference resolution/anonymisation/ownership transfer is a launch requirement; cancellation alone does not remove FK references. Test cleanup uses scoped owner SQL for only synthetic owned events before deleting their Auth fixtures.
+
+events.organiser_id is authoritative; the member flag is a constrained reflection, not a second authority. A partial unique index prevents two organisers. Deferred constraint triggers on both parent and roster require the exact owner row, accepted/not_required state and matching participation on the final transaction; a partial unique index alone is insufficient. Removing/changing the owner row or event owner/participation without a consistent final pair is rejected.
+
+Reserved capacity = is_participant AND membership_status=accepted AND approval_status in (not_required,approved), independent of gifting-profile completion. Pending/rejected/withdrawn/removed do not count. Non-participating organisers do not count; participating organisers do. The final transaction cannot exceed participant_limit. Membership writes lock affected event rows FOR UPDATE in UUID order, including both parents on moves. Every future public operation affecting capacity, eligibility, exclusions or draw readiness must lock the event FIRST, check expected version/state/deadline, mutate atomically and increment version once per successful operation. Version starts at one; no update operation exists here and privileged fixture SQL is not a public versioned workflow. Concurrent registration is not implemented or claimed fully tested; concurrent creation retry IS tested.
+
+### Protected operations, RLS and permissions
+
+create_draft_event(p_creation_key uuid,p_config jsonb default {}) returns only event_id, organiser_membership_id, version, status. It validates role/auth.uid and an active profile under a shared row lock, validates only the 19 editable configuration fields, applies documented defaults, computes a normalized SHA-256 v1 hash, takes a scoped transaction advisory lock and inserts event/member atomically. Unknown/protected fields, wrong JSON types, invalid configuration and null keys fail. SQL data/parse errors return safe 22023; inactive/missing identity returns 42501. No client owner/status/role choice or separate account initialization.
+
+UNIQUE(organiser_id,creation_key) plus advisory serialization prevents concurrent duplicates. Equivalent normalized/defaulted payloads retry to the same event; different initial payloads fail 23505. Hash projection is fixed to the editable v1 fields and remains stable across unrelated columns. Offset timestamps normalize under UTC; JSON key order does not matter. Retry returns the same event and current version/status without overwriting later data. Creation key/hash/created_at are immutable. The retry record lives with the event: future purge/ownership-transfer operations must preserve the creator/key contract or migrate to an appropriate operation ledger. No extra governance table was added.
+
+event_members_for_organiser(p_event_id uuid) checks the current active controlling owner and returns only that event's full membership records, including removal_reason. Unknown/unrelated events have the same denial. No joins to global profiles/contacts.
+
+| Caller | events read | event_members read | Raw writes | RPCs |
+| --- | --- | --- | --- | --- |
+| anon | None | None | None | None |
+| Active owner | Own events, explicit safe columns | Own event roster, safe columns | None | Create; full roster only for owned event |
+| Active confirmed participant | Non-draft authorised events | Own safe membership only | None | Create own event; no other-event admin roster |
+| Pending/rejected/withdrawn/removed member | No event by that membership | Own safe status/history | None | May create own event if account active |
+| Suspended/deletion_pending/missing profile | None | None | None | Denied |
+| service_role | Trusted read, all columns | Trusted read, all columns | None | Neither new public RPC |
+| postgres maintenance | Trusted | Trusted | Scoped maintenance, constraints still apply | Owner |
+
+Authenticated table SELECT grants omit creation_key/hash and removal_reason. SELECT * therefore fails even for owners; use explicit projections. Administrative notes are available only through the owner-checked roster function. No INSERT/UPDATE/DELETE policies/grants exist for API roles; no TRUNCATE/REFERENCES/TRIGGER/MAINTAIN is granted. New types grant USAGE only to authenticated/service_role. Private trigger functions cannot be executed by clients. RLS helper EXECUTE is granted only to authenticated for stored policy evaluation, with no private schema USAGE and no private REST exposure. Helpers use current Auth identity/active status and SECURITY DEFINER to avoid recursive RLS; all owners are postgres with an empty search_path. Protected public RPC EXECUTE is authenticated-only. Generated types describe shapes, not permissions.
+
+### Deferred relationships and verification
+
+active_draw_id and invitation_id are absent until their real target tables exist. No invitation, registration, approval, publication, lifecycle, draw or deletion functions/Next.js event endpoints were added; My Events remains unintegrated.
+
+New pgTAP file has 173 checks; original 151 identity + eight active-write checks remain, totaling 332. Real-JWT event integration has seven subtests plus parent (eight Node tests), including six concurrent retries and restrictive owner/member Auth deletion. Replay uses a disposable database and verifies that an unrelated temporary column does not invalidate the v1 retry hash. See TASK_3_1_REPORT.md for complete actual results, commands, corrections and limitations.

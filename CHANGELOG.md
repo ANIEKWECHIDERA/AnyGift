@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-04 - Task 3.1: event and membership database foundation
+
+- Added only events/event_members, seven approved enums, UUID/FK/numeric/timestamptz definitions, canonical budgets/incomplete drafts, static complete-event gates and justified indexes. Deferred active_draw/invitation relationships without placeholder tables.
+- Added exact controlling-owner/participation consistency and capacity checks at deferred commit, parent locks, protected initial version and documented future concurrency conventions. No registration/publication/lifecycle workflows were enabled.
+- Added active-actor-derived atomic draft/organiser creation, normalized actor/key idempotency, safe conflict/validation errors and a fixed v1 hash projection resilient to unrelated schema columns. Used a follow-up migration rather than editing the applied foundation migration.
+- Applied explicit column/table/function/type privileges and nonrecursive RLS. Ordinary/service roles have no raw writes; anonymous/inactive accounts cannot read/create. Creation metadata and administrative roster notes are protected; owner-only roster RPC exposes notes only to that event's controlling organiser.
+- Added restrictive profile FKs to protect shared event data from Auth cascades. Synthetic fixture cleanup explicitly removes only owned events before accounts, with policies/constraints enabled. No public deletion or transfer workflow.
+- Passed 332 pgTAP assertions (159 prior + 173 event), existing five Auth/REST tests, eight real-JWT event tests including concurrent retries, all 55 browser tests, all 29 infrastructure tests, disposable replay, genuine OTP expiry/Mailpit render, lint/typecheck/build, SQL lint, local health and whitespace checks. Updated only outdated identity-function test scope/migration list/health table count; preserved their coverage/counts.
+- Regenerated actual schema types and updated database/security/business/API/architecture/testing/roadmap/setup documentation and TASK_3_1_REPORT.md. No frontend event integration, dependencies, hosted link, paid service, external send, primary reset, deployment, commit or push. Stop before Task 3.2.
+
+
 ## 2026-12-04 - Task 2.4: authenticated account workspace
 
 - Replaced the temporary dashboard with permanent My Events, an honest empty state, existing create/join preview links and an optional basic-name prompt. Added My Profile/Account Settings with shared mobile navigation, desktop sidebar, initials, active links and sign-out.

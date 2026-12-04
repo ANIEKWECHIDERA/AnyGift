@@ -1,0 +1,184 @@
+begin;
+set local search_path=public,extensions;
+select no_plan();
+
+select has_table('public','events','events exists');
+select has_table('public','event_members','event_members exists');
+select is((select count(*) from information_schema.tables where table_schema='public' and table_type='BASE TABLE'),4::bigint,'exactly four application tables');
+select columns_are('public','events',array['id','organiser_id','name','description','theme','cover_image_path','status','exchange_at','registration_deadline','timezone','location','exchange_type','budget_type','budget_min','budget_max','currency','registration_mode','participant_limit','organiser_participates','anonymous_chat_enabled','identity_reveal_enabled','identity_revealed_at','instructions','version','created_at','updated_at','archived_at','creation_key','creation_request_hash'],'event fields including scoped idempotency');
+select columns_are('public','event_members',array['id','event_id','user_id','is_organiser','is_participant','display_name','membership_status','approval_status','accepted_at','approved_at','joined_at','removed_at','removal_reason','created_at','updated_at'],'membership fields without future invitation relationship');
+select is((select array_agg(enumlabel::text order by enumsortorder) from pg_enum where enumtypid='public.event_theme'::regtype),array['christmas','classic'],'themes');
+select is((select array_agg(enumlabel::text order by enumsortorder) from pg_enum where enumtypid='public.event_status'::regtype),array['draft','registration_open','registration_closed','draw_completed','exchange_in_progress','completed','archived','cancelled'],'lifecycle enum');
+select is((select array_agg(enumlabel::text order by enumsortorder) from pg_enum where enumtypid='public.budget_type'::regtype),array['fixed','range','maximum','none'],'budget enum');
+select is((select array_agg(enumlabel::text order by enumsortorder) from pg_enum where enumtypid='public.registration_mode'::regtype),array['open','approval_required'],'registration enum');
+select is((select array_agg(enumlabel::text order by enumsortorder) from pg_enum where enumtypid='public.exchange_type'::regtype),array['physical','virtual'],'exchange enum');
+select is((select array_agg(enumlabel::text order by enumsortorder) from pg_enum where enumtypid='public.membership_status'::regtype),array['accepted','withdrawn','removed'],'membership is separate from approval');
+select is((select array_agg(enumlabel::text order by enumsortorder) from pg_enum where enumtypid='public.approval_status'::regtype),array['not_required','pending','approved','rejected'],'approval enum');
+select ok((select bool_and(relrowsecurity) from pg_class where oid in ('public.events'::regclass,'public.event_members'::regclass)),'RLS on both tables');
+select ok(exists(select 1 from pg_constraint where conrelid='public.events'::regclass and confrelid='public.profiles'::regclass and confdeltype='r'),'event owner deletion restricts');
+select ok(exists(select 1 from pg_constraint where conrelid='public.event_members'::regclass and confrelid='public.profiles'::regclass and confdeltype='r'),'member identity deletion restricts');
+select ok(exists(select 1 from pg_constraint where conrelid='public.event_members'::regclass and confrelid='public.events'::regclass and confdeltype='c'),'only explicit event deletion cascades its memberships');
+select has_index('public','events','events_creation_unique','organiser/retry index');
+select has_index('public','event_members','event_members_user_idx','members by user');
+select has_index('public','event_members','event_members_event_user_unique','unique event/user roster index');
+select has_index('public','event_members','event_members_event_id_unique','composite event/member future FK index');
+select has_index('public','event_members','event_members_one_organiser_idx','one controlling organiser');
+select is((select count(*) from pg_trigger where tgrelid in ('public.events'::regclass,'public.event_members'::regclass) and tgdeferrable and tginitdeferred),2::bigint,'both sides have deferred invariant checks');
+select ok(not has_schema_privilege('authenticated','private','USAGE'),'private helper namespace remains inaccessible');
+select ok((select bool_and(prosecdef and proowner='postgres'::regrole and 'search_path=""'=any(proconfig)) from pg_proc where oid in ('public.create_draft_event(uuid,jsonb)'::regprocedure,'public.event_members_for_organiser(uuid)'::regprocedure,'private.event_is_readable(uuid)'::regprocedure)),'definers owned by postgres with empty search_path');
+select ok(not has_function_privilege('anon','public.create_draft_event(uuid,jsonb)','EXECUTE'),'anonymous RPC denied');
+select ok(not has_function_privilege('service_role','public.create_draft_event(uuid,jsonb)','EXECUTE'),'service has no creation RPC privilege');
+select ok(not has_function_privilege('authenticated','private.assert_event_consistency()','EXECUTE'),'constraint trigger cannot be called by users');
+select ok(not has_function_privilege(r,p.oid,'EXECUTE'),r||' cannot execute event trigger '||p.proname)
+from pg_proc p cross join unnest(array['anon','authenticated','service_role','supabase_auth_admin']) r
+where p.oid in ('private.validate_event_record()'::regprocedure,'private.lock_membership_event()'::regprocedure,'private.assert_event_consistency()'::regprocedure);
+select ok(not has_function_privilege(r,p.oid,'EXECUTE'),r||' cannot execute event policy helper '||p.proname)
+from pg_proc p cross join unnest(array['anon','service_role','supabase_auth_admin']) r
+where p.oid in ('private.event_is_owned(uuid)'::regprocedure,'private.event_is_readable(uuid)'::regprocedure,'private.event_member_is_readable(uuid,uuid)'::regprocedure);
+select ok(has_function_privilege('authenticated',p.oid,'EXECUTE'),'authenticated policy execution limited to helper '||p.proname)
+from pg_proc p where p.oid in ('private.event_is_owned(uuid)'::regprocedure,'private.event_is_readable(uuid)'::regprocedure,'private.event_member_is_readable(uuid,uuid)'::regprocedure);
+select ok(to_regclass('public.invitations') is null and to_regclass('public.draw_runs') is null,'future invitation/draw tables absent');
+select ok(not exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname in ('register_event','approve_member','publish_event','draw_event')),'future operations absent');
+select ok(not has_column_privilege('authenticated','public.events','creation_key','SELECT'),'retry key not selectable');
+select ok(not has_column_privilege('authenticated','public.events','creation_request_hash','SELECT'),'request hash not selectable');
+select ok(not has_column_privilege('authenticated','public.event_members','removal_reason','SELECT'),'administrative notes not selectable');
+select ok(not has_table_privilege(role_name,table_name,privilege_name), role_name||' cannot '||privilege_name||' '||table_name)
+from unnest(array['anon','authenticated','service_role']) role_name
+cross join unnest(array['public.events','public.event_members']) table_name
+cross join unnest(array['INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER','MAINTAIN']) privilege_name;
+
+insert into auth.users(id) values ('55555555-5555-4555-8555-000000000001'),('55555555-5555-4555-8555-000000000002'),('55555555-5555-4555-8555-000000000003');
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"55555555-5555-4555-8555-000000000001","role":"authenticated","user_metadata":{"role":"admin"}}',true);
+select lives_ok($$select * from public.create_draft_event('55555555-5555-4555-8555-100000000001','{}')$$,'active caller creates incomplete draft');
+reset role;
+select set_config('test.event_a',(select id::text from public.events where organiser_id='55555555-5555-4555-8555-000000000001'),true);
+select is((select status::text from public.events where id=current_setting('test.event_a')::uuid),'draft','event starts draft');
+select is((select version from public.events where id=current_setting('test.event_a')::uuid),1,'initial version one');
+select ok((select name is null and exchange_at is null and registration_deadline is null and timezone is null from public.events where id=current_setting('test.event_a')::uuid),'draft has no invented dates/name/timezone');
+select is((select count(*) from public.event_members where event_id=current_setting('test.event_a')::uuid and user_id='55555555-5555-4555-8555-000000000001' and is_organiser and not is_participant and membership_status='accepted' and approval_status='not_required'),1::bigint,'exactly one non-gifting owner membership');
+select throws_ok($$update public.events set participant_limit=2 where id=current_setting('test.event_a')::uuid$$,'23514',null,'capacity below three rejected');
+select throws_ok($$update public.events set participant_limit=51 where id=current_setting('test.event_a')::uuid$$,'23514',null,'capacity over fifty rejected');
+select throws_ok($$update public.events set name='ab' where id=current_setting('test.event_a')::uuid$$,'23514',null,'short name rejected');
+select throws_ok($$update public.events set name=repeat('x',101) where id=current_setting('test.event_a')::uuid$$,'23514',null,'long name rejected');
+select throws_ok($$update public.events set description=repeat('x',1001) where id=current_setting('test.event_a')::uuid$$,'23514',null,'long description rejected');
+select throws_ok($$update public.events set timezone='Mars/Olympus' where id=current_setting('test.event_a')::uuid$$,'23514',null,'unknown timezone rejected');
+select throws_ok($$update public.events set exchange_at='2027-01-01Z',registration_deadline='2027-02-01Z' where id=current_setting('test.event_a')::uuid$$,'23514',null,'inverted dates rejected');
+select throws_ok($$update public.events set exchange_at='infinity' where id=current_setting('test.event_a')::uuid$$,'23514',null,'infinite date rejected');
+select throws_ok($$update public.events set budget_max=10 where id=current_setting('test.event_a')::uuid$$,'23514',null,'none has no amounts');
+select throws_ok($$update public.events set budget_type='fixed',budget_min=1,budget_max=10 where id=current_setting('test.event_a')::uuid$$,'23514',null,'fixed uses maximum only');
+select throws_ok($$update public.events set budget_type='maximum',budget_max=0 where id=current_setting('test.event_a')::uuid$$,'23514',null,'spending maximum positive');
+select throws_ok($$update public.events set budget_type='range',budget_min=-1,budget_max=10 where id=current_setting('test.event_a')::uuid$$,'23514',null,'negative minimum rejected');
+select throws_ok($$update public.events set budget_type='range',budget_min=11,budget_max=10 where id=current_setting('test.event_a')::uuid$$,'23514',null,'range ordered');
+select throws_ok($$update public.events set budget_type='maximum',budget_max='NaN' where id=current_setting('test.event_a')::uuid$$,'23514',null,'NaN spending amount rejected');
+select throws_ok($$update public.events set budget_type='fixed',budget_max=1,currency='usd' where id=current_setting('test.event_a')::uuid$$,'23514',null,'currency format uppercase');
+select lives_ok($$update public.events set budget_type='range',budget_min=0 where id=current_setting('test.event_a')::uuid$$,'partial range may remain draft');
+select throws_ok($$update public.events set status='registration_open' where id=current_setting('test.event_a')::uuid$$,'23514',null,'incomplete draft cannot be marked published');
+select throws_ok($$update public.events set identity_revealed_at=now() where id=current_setting('test.event_a')::uuid$$,'23514',null,'premature identity reveal rejected');
+select throws_ok($$update public.events set archived_at=now() where id=current_setting('test.event_a')::uuid$$,'23514',null,'archive timestamp requires archive state');
+update public.events set budget_type='none',budget_min=null where id=current_setting('test.event_a')::uuid;
+
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"55555555-5555-4555-8555-000000000001","role":"authenticated"}',true);
+select is((select count(*) from public.create_draft_event('55555555-5555-4555-8555-100000000001','{"organiser_participates":false,"theme":"classic"}')),1::bigint,'normalized defaults retry successfully');
+select throws_ok($$select * from public.create_draft_event('55555555-5555-4555-8555-100000000001','{"name":"Conflicting name"}')$$,'23505',null,'retry conflicts rejected');
+select throws_ok($$select * from public.create_draft_event('55555555-5555-4555-8555-100000000009','{"organiser_id":"55555555-5555-4555-8555-000000000002"}')$$,'22023',null,'caller cannot select owner');
+select throws_ok($$select * from public.create_draft_event('55555555-5555-4555-8555-100000000009','{"status":"registration_open"}')$$,'22023',null,'caller cannot select initial status');
+select throws_ok($$select * from public.create_draft_event('55555555-5555-4555-8555-100000000009','{"participant_limit":"3"}')$$,'22023',null,'strict input types');
+select throws_ok($$select * from public.create_draft_event('55555555-5555-4555-8555-100000000009','{"exchange_at":"2027-01-01T12:00:00"}')$$,'22023',null,'ambiguous date offset rejected');
+select throws_ok($$select * from public.create_draft_event('55555555-5555-4555-8555-100000000009','{"exchange_at":"2027-01-01T12:00:00+99:00"}')$$,'22023','Invalid draft event configuration','malformed offset receives safe validation error');
+select throws_ok($$select * from public.create_draft_event('55555555-5555-4555-8555-100000000009','{"budget_type":"fixed","budget_max":1.234}')$$,'22023',null,'no silent monetary rounding in RPC');
+select lives_ok($$select * from public.create_draft_event('55555555-5555-4555-8555-100000000002','{"organiser_participates":true,"name":"Participating owner"}')$$,'owner may opt in to gifting without any readiness flag');
+reset role;
+select set_config('test.event_p',(select id::text from public.events where creation_key='55555555-5555-4555-8555-100000000002'),true);
+select is((select count(*) from public.events where creation_key='55555555-5555-4555-8555-100000000001'),1::bigint,'retry creates one event');
+select is((select count(*) from public.event_members where event_id=current_setting('test.event_p')::uuid and is_organiser and is_participant),1::bigint,'participating owner reserves one slot');
+select throws_ok($$insert into public.event_members(event_id,user_id) values(current_setting('test.event_a')::uuid,'55555555-5555-4555-8555-000000000001')$$,'23505',null,'duplicate membership rejected');
+select throws_ok($$insert into public.event_members(event_id,user_id,is_organiser) values(current_setting('test.event_a')::uuid,'55555555-5555-4555-8555-000000000002',true)$$,'23505',null,'second controlling organiser rejected');
+select throws_ok($$insert into public.event_members(event_id,user_id,is_participant) values(current_setting('test.event_a')::uuid,'55555555-5555-4555-8555-000000000002',false)$$,'23514',null,'member requires a role');
+select throws_ok($$insert into public.event_members(event_id,user_id,approval_status) values(current_setting('test.event_a')::uuid,'55555555-5555-4555-8555-000000000002','approved')$$,'23514',null,'approval timestamp required for approved');
+select throws_ok($$insert into public.event_members(event_id,user_id,membership_status) values(current_setting('test.event_a')::uuid,'55555555-5555-4555-8555-000000000002','removed')$$,'23514',null,'removal requires timestamp and administrative reason');
+select throws_ok($$do $t$ begin delete from public.event_members where event_id=current_setting('test.event_a')::uuid and is_organiser; set constraints all immediate; end $t$ $$,'23514',null,'organiser cannot disappear at commit');
+select throws_ok($$do $t$ begin update public.events set organiser_participates=true where id=current_setting('test.event_a')::uuid; set constraints all immediate; end $t$ $$,'23514',null,'participation flag must match organiser membership');
+select throws_ok($$do $t$ begin update public.events set organiser_id='55555555-5555-4555-8555-000000000002' where id=current_setting('test.event_a')::uuid; set constraints all immediate; end $t$ $$,'23514',null,'owner and organiser membership cannot diverge');
+select throws_ok($$delete from auth.users where id='55555555-5555-4555-8555-000000000001'$$,'23503',null,'Auth deletion cannot cascade away shared events');
+select is((select count(*) from public.events where id=current_setting('test.event_a')::uuid),1::bigint,'event survives attempted account deletion');
+
+-- Seed only trusted, transactional fixtures for future participant read paths.
+update public.events set name='Published fixture',exchange_at='2027-12-20T12:00:00Z',registration_deadline='2027-12-01T12:00:00Z',timezone='UTC',exchange_type='physical',participant_limit=3,status='registration_open' where id=current_setting('test.event_a')::uuid;
+select throws_ok($$update public.events set budget_type='fixed',budget_max=10,currency='XYZ' where id=current_setting('test.event_a')::uuid$$,'23514',null,'complete monetary events require supported currency, not just a formatted code');
+insert into public.event_members(event_id,user_id,approval_status) values(current_setting('test.event_a')::uuid,'55555555-5555-4555-8555-000000000002','pending');
+insert into public.event_members(event_id,user_id,membership_status,removal_reason,removed_at) values(current_setting('test.event_a')::uuid,'55555555-5555-4555-8555-000000000003','removed','Fictional administrative note',now());
+set constraints all immediate;
+set constraints all deferred;
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"55555555-5555-4555-8555-000000000002","role":"authenticated"}',true);
+select is((select count(id) from public.events),0::bigint,'pending participant cannot read full event');
+select is((select count(id) from public.event_members),1::bigint,'pending participant can read own status only');
+select throws_ok('select removal_reason from public.event_members','42501',null,'participant cannot read administrative notes');
+select throws_ok($$select * from public.event_members_for_organiser(current_setting('test.event_a')::uuid)$$,'42501',null,'participant cannot call organiser roster RPC');
+select throws_ok('select * from public.events','42501',null,'wildcard cannot expose creation metadata');
+select throws_ok('select private.event_is_readable(gen_random_uuid())','42501',null,'private helper namespace cannot be probed');
+reset role;
+update public.event_members set approval_status='approved',approved_at=now() where event_id=current_setting('test.event_a')::uuid and user_id='55555555-5555-4555-8555-000000000002';
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"55555555-5555-4555-8555-000000000002","role":"authenticated"}',true);
+select is((select count(id) from public.events),1::bigint,'approved participant reads authorised event');
+select is((select count(id) from public.event_members),1::bigint,'participant cannot read other roster rows');
+reset role;
+update public.event_members set membership_status='withdrawn' where event_id=current_setting('test.event_a')::uuid and user_id='55555555-5555-4555-8555-000000000002';
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"55555555-5555-4555-8555-000000000002","role":"authenticated"}',true);
+select is((select count(id) from public.events),0::bigint,'withdrawn participant loses event access');
+reset role;
+select throws_ok($$delete from auth.users where id='55555555-5555-4555-8555-000000000003'$$,'23503',null,'nonowner membership also restricts Auth deletion');
+-- Trusted capacity fixtures: three confirmed participants fill a limit of three;
+-- existing withdrawn/removed rows do not consume seats. No join API is added.
+insert into auth.users(id) values ('55555555-5555-4555-8555-000000000004'),('55555555-5555-4555-8555-000000000005'),('55555555-5555-4555-8555-000000000006');
+insert into public.event_members(event_id,user_id) select current_setting('test.event_a')::uuid,id from public.profiles where id in ('55555555-5555-4555-8555-000000000004','55555555-5555-4555-8555-000000000005','55555555-5555-4555-8555-000000000006');
+select lives_ok('set constraints all immediate','withdrawn/removed and non-participating owner do not overfill three confirmed slots');
+set constraints all deferred;
+select throws_ok($$do $t$ begin update public.events set organiser_participates=true where id=current_setting('test.event_a')::uuid; update public.event_members set is_participant=true where event_id=current_setting('test.event_a')::uuid and is_organiser; set constraints all immediate; end $t$ $$,'23514',null,'participating owner would exceed reserved capacity');
+delete from public.event_members where event_id=current_setting('test.event_a')::uuid and user_id in ('55555555-5555-4555-8555-000000000004','55555555-5555-4555-8555-000000000005','55555555-5555-4555-8555-000000000006');
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"55555555-5555-4555-8555-000000000001","role":"authenticated"}',true);
+select is((select count(id) from public.events),2::bigint,'owner reads both own events without RLS recursion');
+select is((select count(id) from public.event_members_for_organiser(current_setting('test.event_a')::uuid)),3::bigint,'owner gets full authorised roster');
+select is((select removal_reason from public.event_members_for_organiser(current_setting('test.event_a')::uuid) where membership_status='removed'),'Fictional administrative note','admin notes only in owner RPC');
+select throws_ok($$update public.events set status='draw_completed'$$,'42501',null,'direct lifecycle mutation denied');
+select throws_ok('update public.events set organiser_id=auth.uid(),version=99,created_at=now()','42501',null,'direct protected mutations denied');
+select throws_ok('delete from public.events','42501',null,'direct deletion denied');
+select throws_ok($$insert into public.events(organiser_id,creation_key,creation_request_hash) values(auth.uid(),gen_random_uuid(),decode(repeat('00',32),'hex'))$$,'42501',null,'direct creation denied');
+select throws_ok($$update public.event_members set is_organiser=true,approval_status='approved'$$,'42501',null,'self-approval and role writes denied');
+reset role;
+update public.profiles set account_status='suspended' where id='55555555-5555-4555-8555-000000000001';
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"55555555-5555-4555-8555-000000000001","role":"authenticated"}',true);
+select is((select count(id) from public.events),0::bigint,'suspended owner cannot read events');
+select is((select count(id) from public.event_members),0::bigint,'suspended owner cannot read memberships');
+select throws_ok($$select * from public.create_draft_event('55555555-5555-4555-8555-100000000008')$$,'42501',null,'suspended account creation denied');
+reset role;
+update public.profiles set account_status='deletion_pending' where id='55555555-5555-4555-8555-000000000001';
+set local role authenticated;
+select throws_ok($$select * from public.create_draft_event('55555555-5555-4555-8555-100000000008')$$,'42501',null,'deletion pending account creation denied');
+reset role;
+update public.profiles set account_status='active' where id='55555555-5555-4555-8555-000000000001';
+
+create function private.test_reject_fixture_member() returns trigger language plpgsql as $$begin
+ if new.user_id='55555555-5555-4555-8555-000000000001' then raise check_violation using message='Synthetic member rejection'; end if; return new; end$$;
+create trigger test_reject_fixture_member before insert on public.event_members for each row execute function private.test_reject_fixture_member();
+set local role authenticated;
+select throws_ok($$select * from public.create_draft_event('55555555-5555-4555-8555-100000000007','{"name":"Rollback fixture"}')$$,'22023',null,'membership failure rolls back creation');
+reset role;
+select is((select count(*) from public.events where creation_key='55555555-5555-4555-8555-100000000007'),0::bigint,'failed creation leaves no event');
+drop trigger test_reject_fixture_member on public.event_members;
+drop function private.test_reject_fixture_member();
+
+set local role anon;
+select throws_ok('select id from public.events','42501',null,'anonymous event reads denied');
+select throws_ok('select id from public.event_members','42501',null,'anonymous membership reads denied');
+select throws_ok($$select * from public.create_draft_event(gen_random_uuid())$$,'42501',null,'anonymous RPC denied at runtime');
+reset role;
+set constraints all immediate;
+select * from finish();
+rollback;

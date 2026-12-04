@@ -1,5 +1,5 @@
 # Implementation roadmap
-Sprints 1 and 2 (Tasks 2.1-2.4) are complete locally within the approved scope. Sprint 3 has not started. Use local Windows Codex, intermediate coding experience. Human review per milestone; free development tiers, private pilot first.
+Sprints 1 and 2 (Tasks 2.1-2.4) are complete locally within the approved scope. Sprint 3 Task 3.1 is complete locally; Task 3.2 has not started. Use local Windows Codex, intermediate coding experience. Human review per milestone; free development tiers, private pilot first.
 
 1. Foundation: scaffold Next.js App Router TS/Tailwind/ESLint; design tokens, light/dark/system theme, landing page, responsive shell, tests/build. No live backend yet.
 2. Database/auth: Supabase local/dev setup, migrations + RLS, verified identities, session and recovery, profile and contact preferences. Evaluate SMS provider independently.
@@ -17,3 +17,7 @@ Future: PWA, QR/calendar, expanded themes, AI gifts, yearly events, premium feat
 Verified local infrastructure, identity schema/least-privilege RLS, genuine email OTP/sessions, My Events, basic profile editing, account appearance and read-only notification status are implemented. SMS/provider selection, protected contact linking/replacement/verification, account deletion, expanded recovery and external delivery remain deferred under the current task restrictions. Existing email OTP can reauthenticate the same account on a new browser; no additional recovery mechanism is claimed.
 
 See TASK_2_4_REPORT.md for actual verification and manual limits. No event tables/workflows or production readiness are implied. Sprint 3 requires a new instruction; do not proceed automatically.
+
+## Sprint 3 Task 3.1 local completion
+
+Event/membership tables, seven enums, structural/lifecycle checks, restrictive identity retention, exact owner consistency, safe reads and atomic idempotent draft creation are implemented. Runtime-generated types and database/JWT/replay/regression results are recorded in TASK_3_1_REPORT.md. My Events and create/join interfaces remain unchanged and unintegrated. Task 3.2 (including actual event editing/publication workflows) requires a new instruction. Registration concurrency, invitations, gift profiles, exclusions, draw, messaging and delivery remain later milestones; no production readiness is implied.

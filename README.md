@@ -1,6 +1,32 @@
 # AnyGift — Make giving effortless.
 
-AnyGift is a mobile-first, year-round gift exchange application. Sprint 1's public frontend and Task 2.1's local Supabase infrastructure are verified. Task 2.1B resolved local networking with Docker Desktop's native Localhost-only setting; no firewall modifications were needed. Task 2.2 adds verified identity database tables and access controls; Task 2.3 implements local passwordless email OTP and cookie sessions. Task 2.4 adds the authenticated My Events, My Profile and Account Settings workspace. Gift exchange functionality remains unimplemented.
+AnyGift is a mobile-first, year-round gift exchange application. Sprint 1's public frontend and Task 2.1's local Supabase infrastructure are verified. Task 2.1B resolved local networking with Docker Desktop's native Localhost-only setting; no firewall modifications were needed. Task 2.2 adds verified identity database tables and access controls; Task 2.3 implements local passwordless email OTP and cookie sessions. Task 2.4 adds the authenticated My Events, My Profile and Account Settings workspace. Task 3.1 adds the event/membership database foundation and protected draft-creation RPC; gift exchange interfaces and workflows remain unimplemented.
+
+## Event/membership database foundation - Task 3.1
+
+Only `events` and `event_members` were added, with seven enums, explicit constraints/indexes, RLS and read-column grants. My Events still shows its honest empty state and does not query these tables. Create/join remain placeholders; no wizard, publication, registration, invitation or draw operations exist.
+
+After starting the existing loopback-only stack:
+
+```powershell
+npx --no-install supabase migration up
+npm run db:types
+npm run test:db
+npm run test:infra
+npm run supabase:health
+```
+
+`create_draft_event(p_creation_key uuid, p_config jsonb)` is a database RPC for authenticated active accounts, not a Next.js event endpoint. It derives the owner from Auth and atomically inserts a draft plus its organiser membership. The UUID key is scoped to that owner and creation operation. Equivalent normalized configuration retries return the same event; conflicts fail. Dates/name/timezone may be absent in drafts; no fake values are inserted. Supported complete monetary configurations initially use NGN/USD/GBP/EUR with two decimals; format validation alone is not an ISO-currency registry check.
+
+Ordinary clients have no raw writes to either table. SELECT uses explicit safe columns: event creation key/hash and membership administrative removal_reason are not selectable, even by an organiser. Only an active controlling organiser can call event_members_for_organiser for the full roster. Inactive accounts cannot read/create; participants read authorised non-draft events and only their own safe membership. service_role has read-only access to the new tables, not write/RPC permissions. Profiles/contact permissions are unchanged.
+
+Profile FKs use RESTRICT: Auth deletion cascades into profiles only when no event/roster references block it. This prevents destroying shared events/other people's data. Explicit trusted event deletion cascades only that event's memberships. No public deletion or ownership-transfer workflow is provided; privacy-compliant anonymisation/transfer/deletion remains a launch requirement.
+
+`npm run test:db` now runs pgTAP, the existing Auth/REST suite, `test:events` and disposable replay. Replay changes only a disposable DB and also verifies retry hashes survive an unrelated column. Fixture cleanup removes only events owned by newly created test accounts before deleting those accounts; no retention rule or policy is disabled. The health command now checks exactly four RLS-protected application tables while preserving the network guard. No dependencies, frontend queries or existing migrations changed.
+
+Actual Task 3.1 results: 332 pgTAP checks, five existing Auth/REST tests, eight event/JWT tests, all 55 browser tests and all 29 infrastructure tests passed. Replay, real OTP expiry/Mailpit rendering, lint/typecheck/build, SQL lint, generated-type stability and loopback health passed.
+
+See [Task 3.1 report](docs/TASK_3_1_REPORT.md) and [database definitions](docs/DATABASE.md) for the schemas, enum combinations, RPC inputs, concurrency conventions, actual results and limitations. Stop before Task 3.2.
 
 ## Account workspace - Task 2.4
 

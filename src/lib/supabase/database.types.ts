@@ -25,6 +25,52 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"event_members": {
+                  Row: {
+                    "accepted_at": string,"approval_status": Database["public"]['Enums']["approval_status"],"approved_at": string | null,"created_at": string,"display_name": string | null,"event_id": string,"id": string,"is_organiser": boolean,"is_participant": boolean,"joined_at": string,"membership_status": Database["public"]['Enums']["membership_status"],"removal_reason": string | null,"removed_at": string | null,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string,"approval_status"?: Database["public"]['Enums']["approval_status"],"approved_at"?: string | null,"created_at"?: string,"display_name"?: string | null,"event_id": string,"id"?: string,"is_organiser"?: boolean,"is_participant"?: boolean,"joined_at"?: string,"membership_status"?: Database["public"]['Enums']["membership_status"],"removal_reason"?: string | null,"removed_at"?: string | null,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "accepted_at"?: string,"approval_status"?: Database["public"]['Enums']["approval_status"],"approved_at"?: string | null,"created_at"?: string,"display_name"?: string | null,"event_id"?: string,"id"?: string,"is_organiser"?: boolean,"is_participant"?: boolean,"joined_at"?: string,"membership_status"?: Database["public"]['Enums']["membership_status"],"removal_reason"?: string | null,"removed_at"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_members_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_members_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"events": {
+                  Row: {
+                    "anonymous_chat_enabled": boolean,"archived_at": string | null,"budget_max": number | null,"budget_min": number | null,"budget_type": Database["public"]['Enums']["budget_type"],"cover_image_path": string | null,"created_at": string,"creation_key": string,"creation_request_hash": string,"currency": string | null,"description": string | null,"exchange_at": string | null,"exchange_type": Database["public"]['Enums']["exchange_type"] | null,"id": string,"identity_reveal_enabled": boolean,"identity_revealed_at": string | null,"instructions": string | null,"location": string | null,"name": string | null,"organiser_id": string,"organiser_participates": boolean,"participant_limit": number,"registration_deadline": string | null,"registration_mode": Database["public"]['Enums']["registration_mode"],"status": Database["public"]['Enums']["event_status"],"theme": Database["public"]['Enums']["event_theme"],"timezone": string | null,"updated_at": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "anonymous_chat_enabled"?: boolean,"archived_at"?: string | null,"budget_max"?: number | null,"budget_min"?: number | null,"budget_type"?: Database["public"]['Enums']["budget_type"],"cover_image_path"?: string | null,"created_at"?: string,"creation_key": string,"creation_request_hash": string,"currency"?: string | null,"description"?: string | null,"exchange_at"?: string | null,"exchange_type"?: Database["public"]['Enums']["exchange_type"] | null,"id"?: string,"identity_reveal_enabled"?: boolean,"identity_revealed_at"?: string | null,"instructions"?: string | null,"location"?: string | null,"name"?: string | null,"organiser_id": string,"organiser_participates"?: boolean,"participant_limit"?: number,"registration_deadline"?: string | null,"registration_mode"?: Database["public"]['Enums']["registration_mode"],"status"?: Database["public"]['Enums']["event_status"],"theme"?: Database["public"]['Enums']["event_theme"],"timezone"?: string | null,"updated_at"?: string,"version"?: number
+                  }
+                  Update: {
+                    "anonymous_chat_enabled"?: boolean,"archived_at"?: string | null,"budget_max"?: number | null,"budget_min"?: number | null,"budget_type"?: Database["public"]['Enums']["budget_type"],"cover_image_path"?: string | null,"created_at"?: string,"creation_key"?: string,"creation_request_hash"?: string,"currency"?: string | null,"description"?: string | null,"exchange_at"?: string | null,"exchange_type"?: Database["public"]['Enums']["exchange_type"] | null,"id"?: string,"identity_reveal_enabled"?: boolean,"identity_revealed_at"?: string | null,"instructions"?: string | null,"location"?: string | null,"name"?: string | null,"organiser_id"?: string,"organiser_participates"?: boolean,"participant_limit"?: number,"registration_deadline"?: string | null,"registration_mode"?: Database["public"]['Enums']["registration_mode"],"status"?: Database["public"]['Enums']["event_status"],"theme"?: Database["public"]['Enums']["event_theme"],"timezone"?: string | null,"updated_at"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "events_organiser_id_fkey"
+      columns: ["organiser_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "account_status": Database["public"]['Enums']["account_status"],"avatar_path": string | null,"created_at": string,"full_name": string | null,"id": string,"preferred_locale": string,"theme_preference": Database["public"]['Enums']["theme_preference"],"timezone": string,"updated_at": string
@@ -45,10 +91,38 @@ isOneToOne: true
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "create_draft_event":
+{ Args: { "p_config"?: Json,"p_creation_key": string }; Returns: {
+              "event_id": string,"organiser_membership_id": string,"status": Database["public"]['Enums']["event_status"],"version": number
+            }[]
+                           },
+"event_members_for_organiser":
+{ Args: { "p_event_id": string }; Returns: {
+              "accepted_at": string,
+"approval_status": Database["public"]['Enums']["approval_status"],
+"approved_at": string | null,
+"created_at": string,
+"display_name": string | null,
+"event_id": string,
+"id": string,
+"is_organiser": boolean,
+"is_participant": boolean,
+"joined_at": string,
+"membership_status": Database["public"]['Enums']["membership_status"],
+"removal_reason": string | null,
+"removed_at": string | null,
+"updated_at": string,
+"user_id": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "event_members"
+        isOneToOne: false
+        isSetofReturn: true
+      } }
           }
           Enums: {
-            "account_status": "active"|"suspended"|"deletion_pending","notification_channel": "whatsapp"|"email"|"in_app","theme_preference": "system"|"light"|"dark"
+            "account_status": "active"|"suspended"|"deletion_pending","approval_status": "not_required"|"pending"|"approved"|"rejected","budget_type": "fixed"|"range"|"maximum"|"none","event_status": "draft"|"registration_open"|"registration_closed"|"draw_completed"|"exchange_in_progress"|"completed"|"archived"|"cancelled","event_theme": "christmas"|"classic","exchange_type": "physical"|"virtual","membership_status": "accepted"|"withdrawn"|"removed","notification_channel": "whatsapp"|"email"|"in_app","registration_mode": "open"|"approval_required","theme_preference": "system"|"light"|"dark"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -164,7 +238,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "account_status": ["active", "suspended", "deletion_pending"],"notification_channel": ["whatsapp", "email", "in_app"],"theme_preference": ["system", "light", "dark"]
+            "account_status": ["active", "suspended", "deletion_pending"],"approval_status": ["not_required", "pending", "approved", "rejected"],"budget_type": ["fixed", "range", "maximum", "none"],"event_status": ["draft", "registration_open", "registration_closed", "draw_completed", "exchange_in_progress", "completed", "archived", "cancelled"],"event_theme": ["christmas", "classic"],"exchange_type": ["physical", "virtual"],"membership_status": ["accepted", "withdrawn", "removed"],"notification_channel": ["whatsapp", "email", "in_app"],"registration_mode": ["open", "approval_required"],"theme_preference": ["system", "light", "dark"]
           }
         }
 } as const

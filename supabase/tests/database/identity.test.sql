@@ -31,8 +31,8 @@ select ok(not has_schema_privilege('authenticated','public','CREATE'), 'authenti
 select ok(not has_function_privilege(r.role_name,p.oid,'EXECUTE'), r.role_name || ' cannot execute private.' || p.proname)
 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
 cross join (values ('anon'),('authenticated'),('service_role'),('supabase_auth_admin')) r(role_name)
-where n.nspname='private';
-select is((select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private' and p.prosecdef), 1::bigint, 'only the Auth initialiser needs security definer');
+where n.nspname='private' and p.proname in ('initialize_auth_identity','set_updated_at','validate_profile_timezone','invalidate_changed_contacts');
+select is((select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private' and p.proname in ('initialize_auth_identity','set_updated_at','validate_profile_timezone','invalidate_changed_contacts') and p.prosecdef), 1::bigint, 'only the identity Auth initialiser needs security definer');
 select ok((select bool_and(p.proconfig @> array['search_path=""']) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private'), 'private functions pin an empty search path');
 select ok((select bool_and(pg_get_userbyid(p.proowner)='postgres') from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private'), 'private functions have the migration owner');
 

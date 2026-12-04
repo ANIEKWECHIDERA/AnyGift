@@ -145,9 +145,9 @@ async function health() {
   if (!database) throw new Error("The anygift database container was not found.");
   run("docker", ["exec", database.Id, "pg_isready", "-U", "postgres", "-d", "postgres"]);
   const tables = run("docker", ["exec", database.Id, "psql", "-U", "postgres", "-d", "postgres", "-At", "-v", "ON_ERROR_STOP=1", "-c", "select coalesce(string_agg(table_name, ',' order by table_name), '') from information_schema.tables where table_schema = 'public' and table_type = 'BASE TABLE';"]).trim();
-  if (tables !== "contact_preferences,profiles") throw new Error("Expected exactly the two Task 2.2 identity tables.");
-  const rls = run("docker", ["exec", database.Id, "psql", "-U", "postgres", "-d", "postgres", "-At", "-v", "ON_ERROR_STOP=1", "-c", "select bool_and(relrowsecurity) from pg_class where oid in ('public.profiles'::regclass, 'public.contact_preferences'::regclass);"]).trim();
-  if (rls !== "t") throw new Error("Identity-table row-level security is not enabled.");
+  if (tables !== "contact_preferences,event_members,events,profiles") throw new Error("Expected exactly the identity and Task 3.1 event/member tables.");
+  const rls = run("docker", ["exec", database.Id, "psql", "-U", "postgres", "-d", "postgres", "-At", "-v", "ON_ERROR_STOP=1", "-c", "select bool_and(relrowsecurity) from pg_class where oid in ('public.profiles'::regclass, 'public.contact_preferences'::regclass, 'public.events'::regclass, 'public.event_members'::regclass);"]).trim();
+  if (rls !== "t") throw new Error("Application-table row-level security is not enabled.");
   const values = status();
   const localEnv = readFileSync(join(root, ".env.local"), "utf8");
   const envValue = (name) => localEnv.match(new RegExp(`^${name}=(.*)$`, "m"))?.[1].trim();
@@ -175,7 +175,7 @@ async function health() {
   if (!settings.external?.email || settings.external?.phone || settings.mailer_autoconfirm) {
     throw new Error("Auth settings must require email verification and disable phone authentication.");
   }
-  console.log("PostgreSQL: ready; identity tables: 2 with RLS enabled; containers: healthy; published ports: loopback only");
+  console.log("PostgreSQL: ready; application tables: 4 with RLS enabled; containers: healthy; published ports: loopback only");
   console.log("Auth configuration: email verification required; phone authentication disabled");
   const auth = services.find((service) => service.Name === "/supabase_auth_anygift");
   const { hourlyEmailLimit } = verifyLocalAuthSettings(auth?.Config.Env);
