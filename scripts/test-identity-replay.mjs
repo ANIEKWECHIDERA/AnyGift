@@ -1,0 +1,64 @@
+import { spawnSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+
+const database = `anygift_identity_replay_${randomUUID().replaceAll("-", "")}`;
+if (!/^anygift_identity_replay_[a-f0-9]{32}$/.test(database)) throw new Error("Unsafe disposable database name.");
+const container = "supabase_db_anygift";
+
+function docker(args, input) {
+  const result = spawnSync("docker", args, { input, encoding: "utf8", windowsHide: true, maxBuffer: 16 * 1024 * 1024 });
+  if (result.error || result.status !== 0) {
+    throw new Error(`Disposable identity replay failed (${result.error?.code ?? result.status}). ${result.stderr?.trim() || "Docker command failed."}`);
+  }
+  return result.stdout;
+}
+function sql(target, source) {
+  return docker(["exec", "-i", container, "psql", "-U", "postgres", "-d", target, "-X", "-v", "ON_ERROR_STOP=1"], source);
+}
+
+let created = false;
+try {
+  // Copy managed Auth schema definitions only, never user data or credentials.
+  // Remove just this task's trigger so the disposable DB starts pre-migration.
+  let authSchema = docker(["exec", container, "pg_dump", "-U", "postgres", "-d", "postgres", "--schema-only", "--schema=auth", "--no-owner", "--no-privileges"]);
+  const trigger = /^CREATE TRIGGER anygift_initialize_auth_identity .*;\r?\n/gm;
+  if ((authSchema.match(trigger) ?? []).length !== 1) throw new Error("Expected exactly one AnyGift trigger in the Auth schema dump.");
+  authSchema = authSchema.replace(trigger, "");
+  sql("postgres", `create database "${database}" template template0;`);
+  created = true;
+  sql(database, "create schema extensions; create extension pgcrypto with schema extensions; create extension \"uuid-ossp\" with schema extensions;\n" + authSchema);
+  const migration = readFileSync(new URL("../supabase/migrations/20261204154846_identity_foundation.sql", import.meta.url), "utf8");
+  sql(database, "begin;\n" + migration + "\ncommit;");
+  sql(database, `
+    insert into auth.users (id, raw_user_meta_data)
+      values ('33333333-3333-4333-8333-000000000001', '{"account_status":"suspended","role":"admin"}');
+    do $$ begin
+      if not exists (select 1 from public.profiles where id='33333333-3333-4333-8333-000000000001'
+        and full_name is null and account_status='active' and theme_preference='system') then
+        raise exception 'Replayed profile initialisation failed';
+      end if;
+      if not exists (select 1 from public.contact_preferences where user_id='33333333-3333-4333-8333-000000000001'
+        and preferred_channel='in_app' and email_verified_at is null and email_consent_at is null) then
+        raise exception 'Replayed contact initialisation failed';
+      end if;
+      if not (select bool_and(relrowsecurity) from pg_class
+        where oid in ('public.profiles'::regclass,'public.contact_preferences'::regclass)) then
+        raise exception 'Replayed RLS missing';
+      end if;
+      if has_table_privilege('authenticated','public.profiles','UPDATE')
+        or has_column_privilege('authenticated','public.profiles','account_status','UPDATE') then
+        raise exception 'Replayed grants are too broad';
+      end if;
+    end $$;
+  `);
+  console.log("Disposable migration replay: passed against a fresh database with copied Auth schema definitions; no source data reset.");
+} catch (error) {
+  console.error(error instanceof Error ? error.message : "Disposable replay failed.");
+  process.exitCode = 1;
+} finally {
+  if (created) {
+    sql("postgres", `drop database "${database}";`);
+    console.log("Disposable replay database removed; the primary local database was preserved.");
+  }
+}

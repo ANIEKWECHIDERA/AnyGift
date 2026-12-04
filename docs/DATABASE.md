@@ -1,4 +1,80 @@
-# Logical database specification (not executable migrations)
+# Database specification
+
+## Implemented identity schema — Task 2.2, 4 December 2026
+
+Only `public.profiles` and `public.contact_preferences` are implemented. The other tables below remain logical proposals. The executable source is [20261204154846_identity_foundation.sql](../supabase/migrations/20261204154846_identity_foundation.sql), created/applied with the pinned local Supabase CLI. Generated TypeScript types come from the actual migrated `public` schema.
+
+Enums in `public`:
+
+| Type | Values, in order |
+| --- | --- |
+| `theme_preference` | `system`, `light`, `dark` |
+| `account_status` | `active`, `suspended`, `deletion_pending` |
+| `notification_channel` | `whatsapp`, `email`, `in_app` |
+
+`public.profiles`:
+
+| Column | Type | Null/default and constraints |
+| --- | --- | --- |
+| `id` | uuid | PK, required, FK `auth.users(id) ON DELETE CASCADE`; no independently generated ID |
+| `full_name` | text | Nullable; if provided, 1–200 characters, nonblank, no control characters; Unicode/punctuation allowed |
+| `avatar_path` | text | Nullable; if provided, 1–1024 characters, nonblank, no control characters; opaque path only, no upload/fetch implemented |
+| `preferred_locale` | text | Required, default `en`; 1–100 characters, alphanumeric segments separated by hyphens; syntax check, not supported-language registration |
+| `timezone` | text | Required, default `UTC`; 1–100 characters and must exist in `pg_catalog.pg_timezone_names` |
+| `theme_preference` | public.theme_preference | Required, default `system` |
+| `account_status` | public.account_status | Required, default `active`; protected from ordinary clients |
+| `created_at` | timestamptz | Required, default `now()`; protected from ordinary clients |
+| `updated_at` | timestamptz | Required, default `now()`; database-managed on UPDATE using `clock_timestamp()` |
+
+`public.contact_preferences`:
+
+| Column | Type | Null/default and constraints |
+| --- | --- | --- |
+| `user_id` | uuid | PK, required, FK `public.profiles(id) ON DELETE CASCADE`; one preference row per profile |
+| `whatsapp_number` | text | Nullable; E.164 syntax `^\+[1-9][0-9]{1,14}$` when present |
+| `notification_email` | text | Nullable; 3–254 characters, no whitespace/control characters, one `@` and dotted domain syntax; not an ownership check |
+| `preferred_channel` | public.notification_channel | Required, default `in_app`; choosing a preference does not authorise delivery |
+| `whatsapp_verified_at` | timestamptz | Nullable; requires a WhatsApp number |
+| `email_verified_at` | timestamptz | Nullable; requires a notification email |
+| `whatsapp_consent_at` | timestamptz | Nullable; requires a WhatsApp number |
+| `email_consent_at` | timestamptz | Nullable; requires a notification email |
+| `consent_version` | text | Nullable; if present, 1–100 characters, nonblank and no control characters |
+| `updated_at` | timestamptz | Required, default `now()`; database-managed on UPDATE using `clock_timestamp()` |
+
+Timestamptz stores absolute instants; the local database session timezone is UTC. The profile timezone controls a future display preference. Telephone/email format validation is deliberately separate from verified ownership and channel-specific consent. Notification contacts are not globally unique at this stage; verified contact linking is future protected workflow work.
+
+### Initialisation, timestamps and contact invalidation
+
+`private.initialize_auth_identity()` is an AFTER INSERT trigger on `auth.users`. It inserts both application rows using only `NEW.id` and safe database defaults, ignoring all user metadata and Auth email/phone verification fields. Nullable names permit email-only, phone-only and unnamed identities; mandatory event names remain future onboarding requirements. No global organiser/participant/admin role is stored.
+
+The function is SECURITY DEFINER, owned by `postgres`, pins `search_path = ''`, fully qualifies its objects and checks its trigger table/event. Schema usage and function execution are revoked from ordinary API roles; execution is also revoked from `service_role` and `supabase_auth_admin`. PostgreSQL checks trigger-function EXECUTE when the trigger is created; the installed Auth service successfully fires the already-created trigger without being allowed to call it directly. `ON CONFLICT DO NOTHING` prevents duplicate initialisation. Two idempotent INSERT…SELECT statements backfill existing Auth identities without overwriting application data.
+
+The other private functions are SECURITY INVOKER with empty search paths: `set_updated_at()`, `validate_profile_timezone()` and `invalidate_changed_contacts()`. Their direct execution privileges are revoked as well. Timestamp and validation triggers execute for approved table writes without granting callers direct private-schema access.
+
+On a trusted contact replacement/removal, the invalidation trigger clears that channel's old verification and consent, including any timestamps supplied simultaneously with the new contact. It preserves an unchanged channel's state; if neither consent remains, it clears the obsolete shared consent version. A future protected contact-management workflow must verify the intended replacement contact independently, obtain explicit consent and record its version before subsequent verified/consented writes. No such endpoint, OTP flow or external delivery is implemented here.
+
+### RLS and privilege matrix
+
+| Actor | Profiles SELECT | Profiles UPDATE | Profiles INSERT/DELETE/upsert | Contact SELECT | Contact writes |
+| --- | --- | --- | --- | --- | --- |
+| `anon` | Denied by grants | Denied | Denied | Denied | Denied |
+| `authenticated` | Own `id = auth.uid()` only | Own row; five columns only | Denied | Own `user_id = auth.uid()` only | All denied |
+| `service_role` | Trusted access | Trusted access | Explicit INSERT/DELETE | Trusted access | Explicit INSERT/UPDATE/DELETE |
+| migration owner | Database maintenance | Database maintenance | Database maintenance | Database maintenance | Database maintenance |
+
+The five ordinary editable profile columns are `full_name`, `avatar_path`, `preferred_locale`, `timezone`, `theme_preference`. Protected columns are `id`, `account_status`, `created_at`, `updated_at`. There is no table-level authenticated UPDATE grant. The three policies are `profiles_select_own`, `profiles_update_own` (USING and WITH CHECK), and `contact_preferences_select_own`; no anonymous, INSERT or DELETE policies exist. No new public RPC functions exist.
+
+The inspected local defaults still granted TRUNCATE/REFERENCES/TRIGGER/MAINTAIN despite API auto-exposure being disabled. The migration revokes all inherited table privileges before applying its exact grants, removes those future defaults for `postgres`-owned public application tables, and explicitly prevents client CREATE in `public`. No ordinary API role or `service_role` receives TRUNCATE/REFERENCES/TRIGGER/MAINTAIN. Supabase-managed owners/defaults are otherwise untouched. Future application migrations must continue applying explicit grants and RLS.
+
+### Deletion, testing and deviations
+
+Authorised Auth deletion cascades through profile to contacts, leaving no identity-table orphans. Ordinary clients cannot directly delete either table. Future event/assignment references need separate retention/anonymisation decisions; these identity cascades must not be blindly extended into historical gifting records.
+
+Task 2.2 decisions supersede older logical wording: the global name is nullable, contact preferences have `updated_at` only, and both owner-readable identity tables are in `public` with restrictive RLS. The prior private-storage proposal for sensitive contact data is implemented here as protected owner reads plus fully reserved writes; privileged functions remain in the unexposed `private` schema. Event-scoped roles and all other tables remain unimplemented.
+
+`npm run test:db` runs 151 transaction-rolled-back pgTAP checks via `supabase test db --network-id anygift-local`, then local Auth/REST integration and a disposable-database migration replay. Replay copies only actual managed Auth schema definitions, applies the version-controlled migration to a fresh disposable database, verifies safe initialisation/RLS/grants, and removes that database. It never resets the primary database. `npm run db:types` regenerates actual schema types; only generated line-ending/trailing whitespace is normalised.
+
+## Remaining logical specification (future tables are not executable migrations)
 UUID PKs unless stated; timestamptz UTC; event timezone IANA, phones E.164, ISO currency, numeric(14,2) budgets (review currencies with other minor units). Text lengths validated server-side. created_at/updated_at where mutable. Supabase auth.users is identity source. Private schema for sensitive tables; deny direct anon/authenticated access. Public API tables RLS from creation. FK deletion policies must explicitly preserve or anonymise history subject to privacy obligations.
 
 ## Tables and columns

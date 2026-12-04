@@ -2,10 +2,44 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
-  
+
   "public": {
           Tables: {
-            [_ in never]: never
+            "contact_preferences": {
+                  Row: {
+                    "consent_version": string | null,"email_consent_at": string | null,"email_verified_at": string | null,"notification_email": string | null,"preferred_channel": Database["public"]['Enums']["notification_channel"],"updated_at": string,"user_id": string,"whatsapp_consent_at": string | null,"whatsapp_number": string | null,"whatsapp_verified_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "consent_version"?: string | null,"email_consent_at"?: string | null,"email_verified_at"?: string | null,"notification_email"?: string | null,"preferred_channel"?: Database["public"]['Enums']["notification_channel"],"updated_at"?: string,"user_id": string,"whatsapp_consent_at"?: string | null,"whatsapp_number"?: string | null,"whatsapp_verified_at"?: string | null
+                  }
+                  Update: {
+                    "consent_version"?: string | null,"email_consent_at"?: string | null,"email_verified_at"?: string | null,"notification_email"?: string | null,"preferred_channel"?: Database["public"]['Enums']["notification_channel"],"updated_at"?: string,"user_id"?: string,"whatsapp_consent_at"?: string | null,"whatsapp_number"?: string | null,"whatsapp_verified_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "contact_preferences_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"profiles": {
+                  Row: {
+                    "account_status": Database["public"]['Enums']["account_status"],"avatar_path": string | null,"created_at": string,"full_name": string | null,"id": string,"preferred_locale": string,"theme_preference": Database["public"]['Enums']["theme_preference"],"timezone": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_status"?: Database["public"]['Enums']["account_status"],"avatar_path"?: string | null,"created_at"?: string,"full_name"?: string | null,"id": string,"preferred_locale"?: string,"theme_preference"?: Database["public"]['Enums']["theme_preference"],"timezone"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "account_status"?: Database["public"]['Enums']["account_status"],"avatar_path"?: string | null,"created_at"?: string,"full_name"?: string | null,"id"?: string,"preferred_locale"?: string,"theme_preference"?: Database["public"]['Enums']["theme_preference"],"timezone"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+
+                  ]
+                }
           }
           Views: {
             [_ in never]: never
@@ -14,7 +48,7 @@ export type Database = {
             [_ in never]: never
           }
           Enums: {
-            [_ in never]: never
+            "account_status": "active"|"suspended"|"deletion_pending","notification_channel": "whatsapp"|"email"|"in_app","theme_preference": "system"|"light"|"dark"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -130,7 +164,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            
+            "account_status": ["active", "suspended", "deletion_pending"],"notification_channel": ["whatsapp", "email", "in_app"],"theme_preference": ["system", "light", "dark"]
           }
         }
 } as const

@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync, renameSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateSupabaseConfig } from "../src/lib/supabase/env.ts";
 import { assertContainerBindings, assertDesktopLocalOnly, assertHostIsolation } from "./supabase-network.mjs";
@@ -65,7 +65,7 @@ function run(executable, args, allowFailure = false) {
   return result.stdout;
 }
 
-function cli(args) {
+export function cli(args) {
   // npm supplies its CLI path. Invoke the sibling npx entry without a shell,
   // so paths with spaces work on Windows and no global CLI is used.
   if (!process.env.npm_execpath) throw new Error("Run this helper through its npm script.");
@@ -74,7 +74,7 @@ function cli(args) {
   return run(process.execPath, [npx, "--no-install", "supabase", ...args, "--workdir", root, "--agent", "no"]);
 }
 
-function status() {
+export function status() {
   const result = JSON.parse(cli(["status", "--output-format", "json"]));
   return result.env ?? result;
 }
@@ -143,8 +143,10 @@ async function health() {
   const database = services.find((service) => service.Name === "/supabase_db_anygift");
   if (!database) throw new Error("The anygift database container was not found.");
   run("docker", ["exec", database.Id, "pg_isready", "-U", "postgres", "-d", "postgres"]);
-  const count = run("docker", ["exec", database.Id, "psql", "-U", "postgres", "-d", "postgres", "-At", "-v", "ON_ERROR_STOP=1", "-c", "select count(*) from information_schema.tables where table_schema = 'public' and table_type = 'BASE TABLE';"]).trim();
-  if (count !== "0") throw new Error("Expected no application tables during Task 2.1.");
+  const tables = run("docker", ["exec", database.Id, "psql", "-U", "postgres", "-d", "postgres", "-At", "-v", "ON_ERROR_STOP=1", "-c", "select coalesce(string_agg(table_name, ',' order by table_name), '') from information_schema.tables where table_schema = 'public' and table_type = 'BASE TABLE';"]).trim();
+  if (tables !== "contact_preferences,profiles") throw new Error("Expected exactly the two Task 2.2 identity tables.");
+  const rls = run("docker", ["exec", database.Id, "psql", "-U", "postgres", "-d", "postgres", "-At", "-v", "ON_ERROR_STOP=1", "-c", "select bool_and(relrowsecurity) from pg_class where oid in ('public.profiles'::regclass, 'public.contact_preferences'::regclass);"]).trim();
+  if (rls !== "t") throw new Error("Identity-table row-level security is not enabled.");
   const values = status();
   const localEnv = readFileSync(join(root, ".env.local"), "utf8");
   const envValue = (name) => localEnv.match(new RegExp(`^${name}=(.*)$`, "m"))?.[1].trim();
@@ -172,7 +174,7 @@ async function health() {
   if (!settings.external?.email || settings.external?.phone || settings.mailer_autoconfirm) {
     throw new Error("Auth settings must require email verification and disable phone authentication.");
   }
-  console.log(`PostgreSQL: ready; application tables: ${count}; containers: healthy; published ports: loopback only`);
+  console.log("PostgreSQL: ready; identity tables: 2 with RLS enabled; containers: healthy; published ports: loopback only");
   console.log("Auth configuration: email verification required; phone authentication disabled");
 }
 
@@ -197,8 +199,14 @@ async function main() {
       break;
     case "env": writeEnv(); break;
     case "health": await health(); break;
+    case "db-test":
+      console.log(cli(["test", "db", "--network-id", networkName]));
+      break;
     case "types": {
-      const types = cli(["gen", "types", "--lang", "typescript", "--schema", "public"]);
+      // Preserve generated types verbatim apart from line endings/trailing
+      // whitespace emitted by this CLI version; no schema is hand-authored.
+      const types = cli(["gen", "types", "--lang", "typescript", "--schema", "public"])
+        .replace(/\r\n/g, "\n").replace(/[ \t]+$/gm, "");
       if (!types.includes("export type Database") || !types.includes("export type Json")) {
         throw new Error("Type generation did not return TypeScript; existing types were left unchanged.");
       }
@@ -213,7 +221,9 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  console.error(error instanceof Error ? error.message : "Local Supabase operation failed.");
-  process.exitCode = 1;
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((error) => {
+    console.error(error instanceof Error ? error.message : "Local Supabase operation failed.");
+    process.exitCode = 1;
+  });
+}

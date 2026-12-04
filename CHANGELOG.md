@@ -1,4 +1,12 @@
 # Changelog
+## 2026-12-04 — Task 2.2: identity database and row-level security
+- Applied `20261204154846_identity_foundation.sql` locally: three identity enums, profiles/contact_preferences, cascading identity FKs, validation, private Auth initialisation/backfill and database-managed timestamps.
+- Added owner-only RLS reads, five editable profile columns and protected contact writes. Explicitly removed dangerous inherited table grants and their postgres/public defaults; no public role/status assignment or metadata-derived verification/consent.
+- Contact replacements invalidate old verification and consent. Added timezone validation and safe nullable global names; event onboarding remains deferred.
+- Added 151 passing pgTAP checks, passing local Auth/REST integration (four subtests plus parent) and passing disposable migration replay. Temporary users and the replay database were removed; the primary database was not reset.
+- Regenerated actual database types. Lint/typecheck/build, all 39 frontend tests and all 21 infrastructure tests passed. Local SQL lint, migration inspection and secured service health passed.
+- Documented schemas, policy/grant matrix, function security, contact placement decision, deletion/retention limits and exact test commands. The former zero-migration infrastructure assertion now requires this identity-only migration; network protections and frontend tests remain intact.
+- No event tables, auth UI/production flows, external delivery, hosted links, new dependencies, deployment, commit or push. Stopped at Task 2.2.
 ## 2026-12-04 — Task 2.1B: native loopback networking and live infrastructure verified
 - Used Docker Desktop 4.101.0's existing Localhost-only port-binding setting; no Docker setting, firewall profile or firewall rule was modified. The old firewall-required setup is superseded.
 - Strengthened startup/health checks with a harmless preflight container, strict published TCP-port validation, actual Windows listeners, positive IPv4/IPv6 localhost tests and negative tests through every preferred non-loopback interface. Network audit failures stop this project's stack.

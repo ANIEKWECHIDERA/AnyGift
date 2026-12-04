@@ -1,6 +1,6 @@
 # AnyGift — Make giving effortless.
 
-AnyGift is a mobile-first, year-round gift exchange application. Sprint 1's public frontend and Task 2.1's local Supabase infrastructure are verified. Task 2.1B resolved local networking with Docker Desktop's native Localhost-only setting; no firewall modifications were needed. Gift exchange services are not implemented.
+AnyGift is a mobile-first, year-round gift exchange application. Sprint 1's public frontend and Task 2.1's local Supabase infrastructure are verified. Task 2.1B resolved local networking with Docker Desktop's native Localhost-only setting; no firewall modifications were needed. Task 2.2 adds verified identity database tables and access controls; gift exchange services and auth interfaces are not implemented.
 
 ## Run locally
 
@@ -39,9 +39,76 @@ npm start
 | `/terms` | Clearly labelled terms placeholder |
 | Other paths | 404 with a link home |
 
+## Identity database — Task 2.2
+
+The local migration [20261204154846_identity_foundation.sql](supabase/migrations/20261204154846_identity_foundation.sql) implements only `public.profiles`, `public.contact_preferences` and the three enums `theme_preference`, `account_status`, `notification_channel`. The full [actual schemas and RLS/grant matrix](docs/DATABASE.md) document every column, default, constraint and foreign key. Other domain tables and authentication interfaces remain unimplemented.
+
+A private Auth INSERT trigger creates safe default identity rows without trusting metadata or copying notification verification/consent. Global names stay nullable until event onboarding. Both foreign keys cascade authorised Auth deletion through profile to contacts; future event retention/anonymisation is a separate decision. Backfill/initialisation is idempotent and preserves existing data.
+
+| Client | Profile read | Profile write | Contact preference read | Contact preference write |
+| --- | --- | --- | --- | --- |
+| Anonymous | Denied | Denied | Denied | Denied |
+| Authenticated owner | Own row only | Five permitted columns only | Own row only | Denied |
+| Other authenticated user | Denied | Denied | Denied | Denied |
+| Trusted service role | Explicit access | Explicit CRUD | Explicit access | Explicit CRUD |
+
+Editable profile columns are `full_name`, `avatar_path`, `preferred_locale`, `timezone`, `theme_preference`. IDs, account status and timestamps are protected. All ordinary INSERT/DELETE/upsert attempts are denied; no table-level authenticated UPDATE grant exists. RLS does not replace grants: inherited TRUNCATE/REFERENCES/TRIGGER/MAINTAIN privileges were explicitly removed. Private functions cannot be directly executed by ordinary roles, and no privileged application client was introduced.
+
+Notification contacts now reside in `public` for owner-only RLS reads, an explicit Task 2.2 decision relative to the earlier private-storage proposal. All contact/verification/consent writes remain reserved for future trusted workflows. A contact replacement clears that channel's verification/consent; no format check or Auth verification is treated as consent. See [security details](docs/SECURITY.md).
+
+After starting the secured local stack, apply pending migrations without a reset:
+
+```powershell
+npx --no-install supabase migration list
+npx --no-install supabase migration up
+npm run db:types
+npm run test:db
+npm run supabase:health
+```
+
+`test:db` runs pgTAP through the installed CLI on `anygift-local`, then `test:auth` and `test:db:replay`. SQL fixtures roll back. Auth integration creates/deletes only its own fictional accounts and uses real local Auth JWTs for REST checks; test-only passwords and privileged keys remain in memory. No external notifications are sent. Replay uses a uniquely named disposable database with copied Auth schema definitions only, applies the actual migration, checks initialisation/RLS/grants and removes the disposable database. The primary database is never reset.
+
+Actual Task 2.2 results on 4 December 2026:
+
+| Check | Result |
+| --- | --- |
+| pgTAP schema/integrity/role tests | **151 passed**, no failures/skips |
+| Local Auth/REST integration | **Four subtests plus parent: five Node tests passed**, no failures/skips |
+| Disposable migration replay | Passed; disposable database removed |
+| Frontend browser tests | **39 passed**, unchanged, in 36.2 seconds |
+| Infrastructure tests | **21 passed**, count preserved |
+| Lint, strict typecheck, production build | Passed |
+| Local database lint | Public/private schemas passed, no errors |
+| Local migration history | `20261204154846` applied, no pending migration |
+| Infrastructure/network health | Passed; two identity tables with RLS, all services and loopback checks operational |
+| Database types | Regenerated from the actual migrated schema |
+| Fixture cleanup | Zero Auth test accounts remained; no disposable replay database remained |
+
+The existing zero-migration infrastructure assertion was corrected to require exactly this identity migration, with seeds still disabled and explicit grants retained. Health now checks exactly the two identity tables and enabled RLS. No frontend tests or network-protection checks were removed. The first pgTAP attempt failed before assertions because the CLI assumed its default network; the runner now supplies `--network-id anygift-local`. Generated types receive whitespace-only cleanup so Git checks pass; their schema is not fabricated.
+
+Created: the migration, `supabase/tests/database/identity.test.sql`, `tests/integration/auth-identity.test.mjs`, `scripts/test-identity-replay.mjs`. Updated: `package.json`, `scripts/supabase-local.mjs`, generated `src/lib/supabase/database.types.ts`, the single baseline migration assertion in `tests/infrastructure/supabase.test.mjs`, README, CHANGELOG, DATABASE, SECURITY, TEST_PLAN and the architecture note. Dependency versions and lockfile are unchanged.
+
+Commands executed also included:
+
+```powershell
+npx --no-install supabase migration new identity_foundation
+npx --no-install supabase test db --network-id anygift-local
+npm run test:auth
+npm run test:db:replay
+npx --no-install supabase db lint --schema public --schema private --fail-on warning
+npm run lint
+npm run typecheck
+npm run build
+npm test
+npm run test:infra
+git diff --check
+```
+
+Read-only local SQL inspection checked default ACLs, role privileges, policies, timezone and cleanup counts before/after migration. The local replay uses schema-only `pg_dump` and scoped `psql` calls against a disposable database; no hosted, reset, commit, push or deploy command was executed. Manual follow-up: review the migration/grant matrix, run `test:db` and `supabase:health`, and inspect the two tables in local Studio. Do not implement Task 2.3 without a new instruction.
+
 ## Local Supabase infrastructure — Task 2.1
 
-Task 2.1B resolved the networking blocker on 4 December 2026. The local PostgreSQL, API, Auth, Studio and Mailpit services are running and verified. There are no application tables, custom SQL migrations, test users, authentication flows or external delivery integrations.
+Task 2.1B resolved the networking blocker on 4 December 2026. The local PostgreSQL, API, Auth, Studio and Mailpit services are running and verified. Task 2.2 now adds the two identity tables and one local migration. Temporary test accounts were cleaned up; authentication interfaces/production flows and external delivery remain absent.
 
 ### Prerequisites and native network setup
 
@@ -60,6 +127,7 @@ npm ci
 docker version
 npx --no-install supabase config validate
 npm run supabase:start
+npx --no-install supabase migration up
 npm run supabase:env
 npm run supabase:health
 npm run db:types
@@ -123,7 +191,7 @@ Import clients separately from `@/lib/supabase/browser` and `@/lib/supabase/serv
 
 ### Migration and database type workflow
 
-`supabase/migrations/` is tracked and contains no SQL migrations. No business tables, policies or seed users were added. Auto-exposure of future public tables is disabled; later migrations need explicit grants, RLS and tests.
+`supabase/migrations/` contains the approved Task 2.2 identity migration. Only profiles/contact preferences are implemented; no event tables or seed users exist. Auto-exposure is disabled, and the migration supplies explicit grants and RLS. Later migrations need the same controls and tests.
 
 For a later **approved schema task**, create a migration using `npx --no-install supabase migration new <name>`, review its SQL/RLS/grants, then apply locally using `npx --no-install supabase migration up`. CLI 3 targets the local stack by default. Do not add `--remote`, link a hosted project, run `db push` or reset data without separate approval.
 
@@ -133,11 +201,11 @@ npx --no-install supabase db lint --schema public --fail-on warning
 npm run db:types
 ```
 
-`db:types` runs `npx --no-install supabase gen types --lang typescript --schema public` and replaces `src/lib/supabase/database.types.ts` only after successful output validation. Types were generated from the actual running local schema; its public tables, views, functions and enums are empty. The file is reproducible tooling output, not a manually fabricated schema. CLI 3 uses local-by-default targeting rather than the older `--local` flag.
+`db:types` runs `npx --no-install supabase gen types --lang typescript --schema public` and replaces `src/lib/supabase/database.types.ts` only after successful output validation. Types were generated from the actual running local schema; public contains two identity tables and three enums, with no public RPC functions or views. Generated Update shapes do not grant permission to modify protected columns. The file is reproducible tooling output, not a manually fabricated schema. CLI 3 uses local-by-default targeting rather than the older `--local` flag.
 
 ### Verification and troubleshooting
 
-Task 2.1B verification results are recorded below and in CHANGELOG. `supabase:health` checks container state and network isolation, PostgreSQL readiness, absence of application tables, API/Auth endpoints, Auth settings, Studio and Mailpit. It sends no OTP or email.
+Task 2.1B verification results are recorded below and in CHANGELOG. `supabase:health` checks container state and network isolation, PostgreSQL readiness, exact identity-table scope and RLS, API/Auth endpoints, Auth settings, Studio and Mailpit. It sends no OTP or email.
 
 - Docker pipe denied: ensure Docker Desktop is running in Linux-container mode and the terminal has daemon access. Coding sandboxes may need a permitted execution context; Administrator PowerShell is not otherwise required.
 - Native setting missing or preflight fails: select **Localhost only**, Apply & restart Desktop, then rerun `supabase:start`. Do not bypass the guard or disable Windows Firewall.
@@ -178,6 +246,7 @@ Inspection and verification used `docker version`, `docker info`, `docker networ
 
 ```powershell
 npm run supabase:start
+npx --no-install supabase migration up
 npm run supabase:env
 npm run supabase:health
 npm run db:types
@@ -301,7 +370,7 @@ git diff --check
 
 ## Limitations and manual review
 
-The public app remains a frontend preview. Task 2.1 adds local infrastructure preparation only. Business database migrations, authentication flows, event creation, matching, messaging, WhatsApp, external email/SMS, payments and deployment remain outside this task. Privacy and terms pages require legal content and review before launch. The name and provisional wordmark/icon still need clearance.
+The public app remains a frontend preview. Task 2.1 adds local infrastructure preparation only. Other domain migrations, production authentication flows, event creation, matching, messaging, WhatsApp, external email/SMS, payments and deployment remain outside this task. Privacy and terms pages require legal content and review before launch. The name and provisional wordmark/icon still need clearance.
 
 Chromium emulation and automated scans do not establish full WCAG conformance, real-device compatibility or performance targets. Safari/iPhone, Samsung Internet, Android Chrome, WhatsApp's browser, iPad, fold/unfold transitions, screen readers, actual browser zoom and slow-network/performance measurements remain unverified. The 200% check is text resizing, not a claim of manual browser zoom testing.
 
@@ -313,7 +382,7 @@ Manual review steps:
 4. Open each navigation destination, confirm its placeholder label, return home and try an unknown URL.
 5. Check 200% browser zoom, screen reader landmarks/headings/control labels, and slow-network/font loading on target browsers.
 
-Task 2.1 is complete. Review the verification results before starting Task 2.2.
+Task 2.2 is complete. Review the verification results before starting Task 2.3.
 
 ## Documentation
 
