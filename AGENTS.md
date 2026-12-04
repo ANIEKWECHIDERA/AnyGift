@@ -1,0 +1,10 @@
+# AnyGift — repository instructions
+Read README.md, docs/PRD.md, docs/BUSINESS_RULES.md and the relevant specialist documents before editing. Follow the current task only; do not implement later milestones without approval. The latest confirmed product decisions override older proposals. Flag conflicts rather than silently changing requirements.
+
+- Use Next.js App Router, TypeScript strict mode, Tailwind, shadcn/ui where useful, PostgreSQL/Supabase. Prefer simple modular architecture and server-side sensitive operations.
+- Never expose secrets, full assignments, raw chat identities or cross-event data to clients. Never disable security policies to fix tests. Never use real contacts in seed data.
+- Draws are server-generated, atomic, versioned, idempotent; no self, reciprocal, duplicate or cross-event assignments. Wheel reveals only. 3–50 eligible participants.
+- WhatsApp is notification/invitation delivery, NOT required authentication. Email/SMS verification separate. Verify intended contact before claiming an individual invitation.
+- Use migrations and tests for database changes; no production deployments, paid services, destructive commands or external sends without explicit approval.
+- Work in small increments. Before completion run relevant lint, typecheck, tests and build; report actual results, changed files, unresolved issues and manual verification steps. Do not claim tests passed if not run.
+- Keep README and CHANGELOG current. Do not commit credentials or .env.local. Do not commit or push without approval.

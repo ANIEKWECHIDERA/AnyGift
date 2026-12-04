@@ -1,0 +1,8 @@
+# Architecture
+Modular monolith: Next.js App Router + React + strict TypeScript; Tailwind CSS, shadcn/ui, Lucide; CSS/SVG motion; PostgreSQL/Supabase Auth, Storage, Realtime; Meta Cloud API notifications, Resend email; SMS verification/delivery provider TBD; Supabase Cron and durable outbox/queue worker; Vercel hosting subject to plan eligibility; Turnstile, Sentry, Git/GitHub, Vitest, Playwright. Use free tiers in development, upgrade for launch; no paid activation without approval.
+
+Browser → Next.js server endpoints → PostgreSQL protected transactions; separate worker reads committed outbox → Meta/Resend → signed webhooks. Realtime emits sanitised events or opaque invalidation signals, never raw private rows. Server verifies identity, role, event and state; database enforces invariant constraints. Use server-only modules for privileged credentials. No shared caching of private data.
+
+Modules: auth, events, invitations, members, gift profiles, draw, chat, notifications, exchange, governance. Suggested src/app, src/components, src/features, src/lib, src/types; supabase/migrations, tests/unit, tests/integration, tests/e2e. One account, many events. Local Windows + Codex; separate development/staging/production credentials and data. Pilot allowlist before public launch. Production backups and restore drills.
+
+Costs: earlier planning assumption $45/month base (Supabase + Vercel) before messaging, domain, taxes, auth and overages; not a quote. Budget model: events × participants × WhatsApp share × billable messages × applicable rate. Verify current prices, plan eligibility and Meta template classification before launch. Proposed quotas in BUSINESS_RULES.md. No public launch until cost caps, privacy review, monitoring and brand clearance.
