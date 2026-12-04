@@ -1,63 +1,26 @@
 "use client";
-
-import { useSyncExternalStore } from "react";
+import { useId, useSyncExternalStore } from "react";
 import { ChevronDown } from "lucide-react";
-import { appearanceStorageKey, isAppearance, type Appearance } from "./theme";
+import { isAppearance, type Appearance } from "./theme";
+import { currentAppearance, subscribeAppearance } from "./store";
+import { useAppearanceController } from "./appearance-provider";
 
-function currentAppearance(): Appearance {
-  const value = document.documentElement.dataset.appearance;
-  return isAppearance(value) ? value : "system";
-}
-
-function applyAppearance(value: Appearance) {
-  const root = document.documentElement;
-  root.dataset.appearance = value;
-  root.dataset.theme = value === "system"
-    ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
-    : value;
-}
-
-function subscribe(onChange: () => void) {
-  const media = window.matchMedia("(prefers-color-scheme: dark)");
-  const syncSystem = () => { applyAppearance(currentAppearance()); onChange(); };
-  const syncStorage = (event: StorageEvent) => {
-    if (event.key !== appearanceStorageKey && event.key !== null) return;
-    applyAppearance(isAppearance(event.newValue) ? event.newValue : "system");
-    onChange();
-  };
-  media.addEventListener("change", syncSystem);
-  window.addEventListener("storage", syncStorage);
-  window.addEventListener("appearancechange", onChange);
-  return () => {
-    media.removeEventListener("change", syncSystem);
-    window.removeEventListener("storage", syncStorage);
-    window.removeEventListener("appearancechange", onChange);
-  };
-}
-
-function setAppearance(value: Appearance) {
-  try { localStorage.setItem(appearanceStorageKey, value); } catch {
-    // The current tab still works if browser settings prevent storage access.
-  }
-  applyAppearance(value);
-  window.dispatchEvent(new Event("appearancechange"));
-}
-
-export function AppearanceSelect() {
-  const appearance = useSyncExternalStore(subscribe, currentAppearance, () => "system");
-  return (
+export function AppearanceSelect({ label = "Appearance", initial = "system", accountOptions = false }: { label?: string; initial?: Appearance; accountOptions?: boolean }) {
+  const id = useId();
+  const appearance = useSyncExternalStore(subscribeAppearance, currentAppearance, () => initial);
+  const { change, saving, message, failed } = useAppearanceController();
+  return <div className="appearance-control">
     <div className="appearance">
-      <label htmlFor="appearance">Appearance</label>
+      <label htmlFor={id}>{label}</label>
       <div className="select-wrap">
-        <select id="appearance" value={appearance} onChange={(event) => {
-          if (isAppearance(event.target.value)) setAppearance(event.target.value);
-        }}>
-          <option value="system">System</option>
-          <option value="light">Light</option>
-          <option value="dark">Dark</option>
+        <select id={id} value={appearance} disabled={saving} aria-describedby={message || saving ? `${id}-status` : undefined} onChange={(event) => { if (isAppearance(event.target.value)) void change(event.target.value); }}>
+          <option value="system">{accountOptions ? "Follow device settings" : "System"}</option>
+          <option value="light">{accountOptions ? "Light mode" : "Light"}</option>
+          <option value="dark">{accountOptions ? "Dark mode" : "Dark"}</option>
         </select>
         <ChevronDown className="select-chevron" size={16} aria-hidden="true" />
       </div>
     </div>
-  );
+    {(message || saving) && <p id={`${id}-status`} className="supporting appearance-feedback" role={failed ? "alert" : "status"}>{saving ? "Saving appearance…" : message}</p>}
+  </div>;
 }

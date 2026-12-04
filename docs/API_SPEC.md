@@ -54,3 +54,20 @@ These local App Router routes are outside the proposed future `/api/v1` domain A
 Request/verify bodies are capped at 2 KiB. JSON error shape is `{error:string}` with no raw provider details. All responses are private/no-store; OTPs are never in URLs. Allowed destinations are exactly `/dashboard` or `/create`; everything else falls back to dashboard. Mutation Origin must match actual HTTP Host and request protocol; forwarded host is ignored.
 
 `/sign-in` is public for email OTP and redirects verified active users to their allowed destination. `/dashboard` and `/create` independently verify Auth identity and active profile; anonymous users go to sign-in with an allowed next path. Restricted/unavailable profiles go to `/account/restricted` and can sign out. `/`, `/join`, `/privacy`, `/terms` remain public. Legal content and event features remain placeholders.
+
+## Implemented Task 2.4 account routes
+
+| Method/path | Body / response | Access |
+| --- | --- | --- |
+| GET `/dashboard` | My Events, empty state and basic profile prompt | Verified active owner |
+| GET `/account/profile` | Own profile form and read-only verified Auth email | Verified active owner |
+| GET `/account/settings` | Own appearance, read-only notification status and account/sign-out | Verified active owner |
+| PATCH `/api/account/profile` | JSON exactly `{full_name,timezone,preferred_locale}`; 200 `{profile:{full_name,timezone,preferred_locale}}` | Independently verified active owner; ID derived from session |
+| GET `/api/account/appearance` | 200 `{theme_preference,owner}`; own ID used only to detect stale cross-tab identity | Verified active owner |
+| POST `/api/account/appearance` | JSON exactly `{theme_preference:'system'|'light'|'dark'}`; 200 `{theme_preference}` | Independently verified active owner |
+
+Profile names are optional/null, trimmed, NFC-normalized, <=200 Unicode code points and free of C0/C1 controls. Timezone must be a valid IANA-style identifier/UTC, canonicalized with server Intl, then validated by the existing DB trigger. Only locale en is supported. All three profile fields are required in a save body. Reject any unknown field rather than silently mass-assigning, including IDs, avatar/theme/status/audit/contact/verification/consent fields. Appearance is a separate narrowly scoped operation.
+
+Errors: 400 invalid/origin/unknown fields (profile errors may include `{error,fields}`), 401 missing/invalid identity, 403 missing/inactive profile or denied row update, 503 safe service/database failure. Existing same-origin JSON/2 KiB checks apply. No raw provider/SQL data. All responses are private/no-store. Contact reads have no new public endpoint; Settings reads only the caller's row under RLS and exposes status, not raw contact details. No ordinary contact mutations exist.
+
+The exact authentication return allowlist is now `/dashboard`, `/create`, `/account/profile`, `/account/settings`; other values fall back to dashboard. This explicitly extends the historical Task 2.3 pair. Create/join remain existing previews. No planned `/api/v1` event endpoints were implemented.

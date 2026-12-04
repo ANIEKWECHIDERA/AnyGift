@@ -1,7 +1,11 @@
+"use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { isWorkspacePath } from "@/features/account/validation";
 import { Gift } from "lucide-react";
 
 export function SiteHeader() {
+  if (isWorkspacePath(usePathname())) return null;
   return (
     <header className="site-header">
       <div className="page-width header-inner">

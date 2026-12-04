@@ -39,11 +39,7 @@ export async function proxy(request: NextRequest) {
   return privateResponse(response);
 }
 export const config = {
-  matcher: [
-    "/dashboard/:path*",
-    "/create/:path*",
-    "/sign-in",
-    "/account/restricted",
-    "/auth/:path*",
-  ],
+  // Public pages also use account appearance when signed in. Assets stay
+  // outside session refresh; every rendered response remains private/no-store.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg).*)"],
 };

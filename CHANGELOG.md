@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-04 - Task 2.4: authenticated account workspace
+
+- Replaced the temporary dashboard with permanent My Events, an honest empty state, existing create/join preview links and an optional basic-name prompt. Added My Profile/Account Settings with shared mobile navigation, desktop sidebar, initials, active links and sign-out.
+- Added own-profile name/timezone/English-locale editing with Unicode/code-point validation, canonical IANA identifiers, explicit device suggestion and read-only authentication email. No avatar image/upload or contact replacement. Sensitive forms use POST fallbacks to keep native submissions out of URL queries.
+- Added read-only actual notification channel/configuration/verification/consent status, independent of authentication email. No fake counts, notification saves or delivery.
+- Added account-authoritative appearance across Settings/public selectors, pre-paint server rendering, cross-tab reads, database/browser persistence and explicit optimistic rollback. System appearance changes cause no DB writes. Public HTML is now dynamic/private for correct signed-in theme; the public design remains intact.
+- Added strict-field, same-origin, owner-derived account endpoints using only the public-key SSR client and existing active-write RLS. Every account page independently checks identity/status. No schema/grant/migration/type/dependency changes.
+- Passed 55 browser tests (39 unchanged foundation, seven OTP, nine account), 29 infrastructure tests, 159 pgTAP checks, five Auth/REST tests, disposable replay, lint/typecheck/build, SQL lint, loopback health and whitespace checks. OTP assertions changed only for the permanent dashboard heading/greeting. Tests serialize real Auth usage and save 12 redacted account screenshots.
+- Updated README, architecture/design/API/security/database/test/roadmap documentation and TASK_2_4_REPORT.md. Sprint 2 Tasks 2.1-2.4 are complete locally within scope; SMS/contact/recovery extensions, event workflows and production readiness remain deferred. No hosted link, external send, primary reset, deployment, commit or push. Stop before Sprint 3.
+
+
 ## 2026-12-04 ? Task 2.3: local passwordless email authentication
 
 - Replaced sign-in with a real two-stage Supabase email OTP flow, accessible code input, resend/change-email controls and safe validation/service errors. Branded signup/returning-user emails use the actual provider token and local Mailpit only.

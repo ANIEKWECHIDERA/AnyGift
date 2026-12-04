@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { AppearanceSelect } from "@/features/appearance/appearance-select";
+import type { Appearance } from "@/features/appearance/theme";
 
-export function SiteFooter() {
+export function SiteFooter({ appearance = "system" }: { appearance?: Appearance }) {
   return (
     <footer className="site-footer">
       <div className="page-width footer-inner">
@@ -10,7 +11,7 @@ export function SiteFooter() {
           <Link className="footer-link" href="/privacy">Privacy</Link>
           <Link className="footer-link" href="/terms">Terms</Link>
         </nav>
-        <AppearanceSelect />
+        <AppearanceSelect initial={appearance} />
       </div>
     </footer>
   );

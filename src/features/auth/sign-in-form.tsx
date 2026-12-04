@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { validCode, validEmail, RESEND_SECONDS } from "./validation";
+import { validCode, validEmail, RESEND_SECONDS, returnPath, type ReturnPath } from "./validation";
 
 class AuthRequestError extends Error {}
 
-export function SignInForm({ next }: { next: "/dashboard" | "/create" }) {
+export function SignInForm({ next }: { next: ReturnPath }) {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [stage, setStage] = useState<"email" | "code">("email");
@@ -55,7 +55,7 @@ export function SignInForm({ next }: { next: "/dashboard" | "/create" }) {
       const result = await post("/auth/verify-code", { email, code, next });
       setCode("");
       // Full navigation avoids carrying any stale anonymous Router cache.
-      window.location.assign(result.destination === "/create" ? "/create" : "/dashboard");
+      window.location.assign(returnPath(result.destination));
     } catch (err) {
       setCode(""); setBusy(false); codeInput.current?.focus();
       setError(err instanceof AuthRequestError ? err.message : "We couldn’t reach the sign-in service. Please try again.");
@@ -66,7 +66,7 @@ export function SignInForm({ next }: { next: "/dashboard" | "/create" }) {
     <h1>{stage === "email" ? "Sign in" : "Check your email"}</h1>
     <p className="text-muted">{stage === "email" ? "Welcome to AnyGift. Sign in or create your account with an email code. No password needed." : "Enter the six-digit code sent to:"}</p>
     {stage === "code" && <p className="account-email">{email}</p>}
-    <form noValidate onSubmit={stage === "email" ? (event) => { event.preventDefault(); void send(); } : verify} aria-busy={busy}>
+    <form method="post" action={stage === "email" ? "/auth/request-code" : "/auth/verify-code"} noValidate onSubmit={stage === "email" ? (event) => { event.preventDefault(); void send(); } : verify} aria-busy={busy}>
       {stage === "email" ? <div className="auth-field">
         <label htmlFor="auth-email">Email address</label>
         <input ref={emailInput} id="auth-email" name="email" type="email" autoComplete="email" inputMode="email" maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} required disabled={busy} aria-invalid={!!error} aria-describedby={error ? "auth-error" : undefined} />

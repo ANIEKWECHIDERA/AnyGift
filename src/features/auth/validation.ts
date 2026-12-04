@@ -1,6 +1,7 @@
 export const RESEND_SECONDS = 60;
-export function returnPath(value: unknown): "/dashboard" | "/create" {
-  return value === "/create" ? "/create" : "/dashboard";
+export type ReturnPath = "/dashboard" | "/create" | "/account/profile" | "/account/settings";
+export function returnPath(value: unknown): ReturnPath {
+  return value === "/create" || value === "/account/profile" || value === "/account/settings" ? value : "/dashboard";
 }
 export function validEmail(value: unknown): value is string {
   return typeof value === "string" && value.length <= 254 && /^[^\s@\x00-\x1f\x7f]+@[^\s@\x00-\x1f\x7f]+\.[^\s@\x00-\x1f\x7f]+$/.test(value);

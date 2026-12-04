@@ -1,5 +1,5 @@
 # Implementation roadmap
-All implementation pending. Use local Windows Codex, intermediate coding experience. Human review per milestone; free development tiers, private pilot first.
+Sprints 1 and 2 (Tasks 2.1-2.4) are complete locally within the approved scope. Sprint 3 has not started. Use local Windows Codex, intermediate coding experience. Human review per milestone; free development tiers, private pilot first.
 
 1. Foundation: scaffold Next.js App Router TS/Tailwind/ESLint; design tokens, light/dark/system theme, landing page, responsive shell, tests/build. No live backend yet.
 2. Database/auth: Supabase local/dev setup, migrations + RLS, verified identities, session and recovery, profile and contact preferences. Evaluate SMS provider independently.
@@ -11,3 +11,9 @@ All implementation pending. Use local Windows Codex, intermediate coding experie
 8. QA/pilot: security, device/accessibility/performance, cost caps, brand/privacy review, staging private pilot, feedback and production plan. Public launch separate approval.
 
 Future: PWA, QR/calendar, expanded themes, AI gifts, yearly events, premium features. Do not implement early. Keep CHANGELOG and decisions current.
+
+## Sprint 2 local completion - Task 2.4
+
+Verified local infrastructure, identity schema/least-privilege RLS, genuine email OTP/sessions, My Events, basic profile editing, account appearance and read-only notification status are implemented. SMS/provider selection, protected contact linking/replacement/verification, account deletion, expanded recovery and external delivery remain deferred under the current task restrictions. Existing email OTP can reauthenticate the same account on a new browser; no additional recovery mechanism is claimed.
+
+See TASK_2_4_REPORT.md for actual verification and manual limits. No event tables/workflows or production readiness are implied. Sprint 3 requires a new instruction; do not proceed automatically.

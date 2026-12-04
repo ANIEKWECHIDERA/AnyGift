@@ -1,6 +1,24 @@
 # AnyGift — Make giving effortless.
 
-AnyGift is a mobile-first, year-round gift exchange application. Sprint 1's public frontend and Task 2.1's local Supabase infrastructure are verified. Task 2.1B resolved local networking with Docker Desktop's native Localhost-only setting; no firewall modifications were needed. Task 2.2 adds verified identity database tables and access controls; Task 2.3 implements local passwordless email OTP, cookie sessions and a minimal protected workspace. Gift exchange functionality remains unimplemented.
+AnyGift is a mobile-first, year-round gift exchange application. Sprint 1's public frontend and Task 2.1's local Supabase infrastructure are verified. Task 2.1B resolved local networking with Docker Desktop's native Localhost-only setting; no firewall modifications were needed. Task 2.2 adds verified identity database tables and access controls; Task 2.3 implements local passwordless email OTP and cookie sessions. Task 2.4 adds the authenticated My Events, My Profile and Account Settings workspace. Gift exchange functionality remains unimplemented.
+
+## Account workspace - Task 2.4
+
+After local OTP sign-in, `/dashboard` is My Events with a name-aware greeting, an honest empty state and links to the existing create/join previews. A basic profile prompt appears when the account has no name; there is no compulsory onboarding or draw-eligibility indicator. Mobile navigation stays visible; larger screens use a sidebar.
+
+`/account/profile` loads your own real record and lets you save an optional full name, IANA timezone and English locale. Names are trimmed/NFC-normalized, allow international characters, reject control characters and are limited to 200 Unicode code points. Blank names become null. A searchable native timezone datalist uses available IANA identifiers; supported aliases are canonicalized by server Intl and still checked by PostgreSQL. A device-timezone suggestion is applied only after you save. English is the sole interface language. Verified authentication email is read-only. No avatar path is rendered as an image. Saving profiles/appearance requires JavaScript; sensitive forms use POST fallbacks so pre-hydration/native submissions never put details into URL queries.
+
+`/account/settings` has account appearance, actual read-only notification configuration/verification/consent status, and sign-out. Authentication email never populates a notification contact. Notification/contact workflows and external delivery remain unavailable; there are no nonfunctional save buttons or invented notification counts.
+
+Profile saves use `PATCH /api/account/profile`, requiring exactly full_name/timezone/preferred_locale. Appearance uses `POST /api/account/appearance` with theme_preference only; GET reads the active owner's preference for cross-tab synchronization. Unknown fields are rejected (400), including IDs, status, audit/verification/consent fields and avatar paths. Handlers independently verify Auth identity and active status, derive the target ID from the session, use only the public-key SSR client and preserve RLS. Same-origin JSON and the existing 2 KiB limit apply. Missing/inactive profiles cannot write. No migrations, grants, schema types or dependencies changed.
+
+Appearance policy: visitors retain browser preference/system fallback; active accounts use their stored database preference on every fresh request/sign-in. Both Settings and the public footer use one controller. A manual change applies optimistically, saves through the authorized endpoint, then updates browser storage. A failed save restores the last confirmed account preference and browser value and announces failure. Device light/dark changes never write to the database. Signed-in tabs read their own database preference after storage events. An unsaved profile draft is retained until retry/navigation; it is never reported saved.
+
+The root renders account appearance before paint; system mode uses the CSS media fallback plus the early bootstrap. Public content now renders per request rather than statically so a signed-in account's theme can be correct immediately. Rendered/auth/account responses are private/no-store; static assets remain cacheable. The public design/content is preserved. Each protected page independently checks access; the shared shell and Proxy are not authorization boundaries.
+
+Run the existing local setup above/below, then `npm run dev`; sign in at http://localhost:3000/sign-in and use My Events / My Profile / Settings. New focused command: `npm run test:account:e2e` after `npm run build`. `npm test` runs all suites with one worker to keep real Auth rate-limit usage predictable. See [Task 2.4 report](docs/TASK_2_4_REPORT.md) for actual results, file inventory, screenshots and remaining manual checks. The historical Task 2.3 results below remain prior evidence, not a claim that its slow expiry test was rerun for this task.
+
+Actual Task 2.4 results: **55 browser tests**, **29 infrastructure tests**, **159 pgTAP checks**, **five Auth/REST Node tests**, replay, lint, typecheck, build, SQL lint, loopback health and whitespace checks passed. No final failures/skips. Twelve mobile/desktop light/dark account screenshots are linked in the report. No migrations or dependencies changed.
 
 ## Passwordless authentication ? Task 2.3
 
@@ -22,7 +40,7 @@ Local Auth uses six digits, 600-second expiry, a 60-second resend interval, emai
 
 Only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are needed. `supabase:env` writes actual local public values to ignored `.env.local`; `.env.example` remains trackable. Never put service-role/secret keys in application environment variables. No new dependencies are required.
 
-The auth routes are `POST /auth/request-code`, `POST /auth/verify-code` and `POST /auth/sign-out`; see [API contracts](docs/API_SPEC.md). `src/proxy.ts` refreshes cookies before matched auth/protected requests. Every protected page independently verifies `getUser()` and the current owner profile; missing/failed profiles fail closed. Only active profiles can enter the workspace or update permitted profile columns through REST. Redirects accept exactly `/dashboard` or `/create`. Authentication responses use private/no-store caching.
+The auth routes are `POST /auth/request-code`, `POST /auth/verify-code` and `POST /auth/sign-out`; see [API contracts](docs/API_SPEC.md). `src/proxy.ts` refreshes cookies before matched auth/protected requests. Every protected page independently verifies `getUser()` and the current owner profile; missing/failed profiles fail closed. Only active profiles can enter the workspace or update permitted profile columns through REST. Redirects accept exactly `/dashboard`, `/create`, `/account/profile` or `/account/settings`. Authentication responses use private/no-store caching.
 
 Sign-out revokes the current refresh session and clears local cookies. It does not delete profiles or other sessions. Already-issued JWTs can remain valid until their 3,600-second expiry; neither `getUser()` nor a valid JWT promises immediate revocation of every access token. Fresh database status checks and active-write RLS independently enforce account restrictions.
 
@@ -79,7 +97,9 @@ npm start
 | `/create` | Active-account protected event creation placeholder |
 | `/join` | Invitation/join placeholder |
 | `/sign-in` | Unified email OTP sign-in / registration |
-| `/dashboard` | Active-account protected temporary workspace |
+| `/dashboard` | Active-account My Events workspace |
+| `/account/profile` | Own profile viewing and editing |
+| `/account/settings` | Account appearance, read-only notification status and sign-out |
 | `/account/restricted` | Restricted/unavailable account state with sign-out |
 | `/privacy` | Clearly labelled privacy notice placeholder |
 | `/terms` | Clearly labelled terms placeholder |
@@ -428,7 +448,7 @@ Manual review steps:
 4. Open each navigation destination, confirm its placeholder label, return home and try an unknown URL.
 5. Check 200% browser zoom, screen reader landmarks/headings/control labels, and slow-network/font loading on target browsers.
 
-Task 2.3 is the current milestone. Do not proceed to Task 2.4 without a new instruction.
+Sprint 2 Tasks 2.1-2.4 are complete locally within the approved email/account scope. Sprint 3 requires a new instruction. SMS, contact linking/replacement and public-launch controls remain deferred.
 
 ## Documentation
 

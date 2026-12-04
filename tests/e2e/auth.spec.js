@@ -119,11 +119,11 @@ test("genuine new-user OTP, branded Mailpit email, invalid/consumed code, access
   expect(contact.data.preferred_channel).toBe("in_app");
   const replay = await request.post("/auth/verify-code", { headers, data: { email, code: token } });
   expect(replay.status()).toBe(400);
-  await page.goto("/dashboard"); await expect(page.getByRole("heading", { name: "You’re signed in" })).toBeVisible();
+  await page.goto("/dashboard"); await expect(page.getByRole("heading", { name: "My Events" })).toBeVisible();
   await layouts(page, "workspace", testInfo);
   await page.reload(); await expect(page).toHaveURL("/dashboard");
   await page.goto("/join"); await expect(page).toHaveURL("/join");
-  await page.goto("/dashboard"); await expect(page.getByRole("heading", { name: "You’re signed in" })).toBeVisible();
+  await page.goto("/dashboard"); await expect(page.getByRole("heading", { name: "My Events" })).toBeVisible();
   for (const next of ["https://example.test", "//example.test", "%2f%2fexample.test", "/create%0a", "/%5cexample.test"]) {
     await page.goto(`/sign-in?next=${encodeURIComponent(next)}`); await expect(page).toHaveURL("/dashboard");
   }
@@ -150,7 +150,7 @@ test("real session refresh rotates credentials through Proxy, preserves cookies 
   expect(after.refresh_token !== before.refresh_token).toBe(true);
   expect(after.expires_at > Math.floor(Date.now()/1000)).toBe(true);
   expect(after.user.id === userId).toBe(true);
-  await page.reload(); await expect(page.getByRole("heading", { name: "You’re signed in" })).toBeVisible();
+  await page.reload(); await expect(page.getByRole("heading", { name: "My Events" })).toBeVisible();
   signedInCookies = afterCookies;
 });
 
@@ -219,7 +219,7 @@ test("returning-user OTP retains the same identity and existing profile/contact 
   const token = await fixture.code(email, sent-1000);
   await pasteCode(page, token); await page.getByRole("button", { name: "Verify and continue" }).click();
   await expect(page).toHaveURL("/dashboard");
-  await expect(page.getByText("Fictional returning giver", { exact: true })).toBeVisible();
+  await expect(page.getByText("Welcome back, Fictional returning giver.", { exact: false })).toBeVisible();
   expect((await fixture.admin.from("profiles").select("*").eq("id",userId).single()).data).toEqual(profile);
   expect((await fixture.admin.from("contact_preferences").select("*").eq("user_id",userId).single()).data).toEqual(contacts);
   await page.getByRole("button", { name: "Sign out", exact: true }).click(); await expect(page).toHaveURL("/");
