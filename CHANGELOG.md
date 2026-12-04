@@ -1,4 +1,15 @@
 # Changelog
+## 2026-12-04 — Sprint 2, Task 2.1: infrastructure preparation, live verification blocked
+- Installed pinned Supabase JS 2.120.0, SSR 0.12.7, CLI 3.5.0 and the server-only guard without upgrading the existing frontend dependencies.
+- Initialised local CLI configuration in the current `config.jsonc` format; added an empty migration directory and disabled automatic exposure of future public tables.
+- Prepared local email verification/OTP settings and Mailpit capture; kept phone/external providers and unused services disabled.
+- Added separate lazy browser/server factories, safe public-key validation, request-specific cookie handling and cache headers, plus local startup/environment/health/type-generation helpers.
+- Added 14 passing infrastructure tests for configuration, environment protection and cookie handling. Existing 39 browser tests remain unchanged.
+- Lint, strict type checking, production build and all 39 original Chromium tests passed again; CLI configuration validation has no warnings or remotes.
+- Detected Docker Desktop ignoring the bridge loopback default; stopped the stack and added a pre-start guard plus a reviewable Administrator-only firewall setup script. No firewall change has been applied.
+- PostgreSQL/Auth/Studio/Mailpit live health and database type generation remain blocked; no environment credentials or fabricated types were written. Task 2.1 is not complete.
+- Updated local setup, migration/type workflow, troubleshooting and architecture notes. No application tables, auth flows, hosted links, external delivery, deployments, commits or pushes added.
+
 ## 2026-12-04 — Sprint 1, Task 01: frontend foundation
 - Scaffolded Next.js 16.5.0 App Router, React, strict TypeScript, Tailwind, ESLint, npm and the `@/*` source alias without replacing planning documents.
 - Added the public landing page, shared responsive shell, local Inter typography, Lucide icons and a provisional botanical gift illustration/favicon.

@@ -1,0 +1,180 @@
+import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync, writeFileSync, renameSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { validateSupabaseConfig } from "../src/lib/supabase/env.ts";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const networkName = "anygift-local";
+const bindingOption = "com.docker.network.bridge.host_binding_ipv4";
+const protectedPorts = new Set(["54321", "54322", "54323", "54324"]);
+
+function windowsFirewallProtected() {
+  const output = run("powershell.exe", ["-NoProfile", "-NonInteractive", "-File", join(root, "scripts/Protect-LocalSupabase.ps1")], true);
+  if (!output) return false;
+  try { return JSON.parse(output).protected === true; } catch { return false; }
+}
+
+// Never forward raw CLI status/start output: it includes privileged local keys.
+function run(executable, args, allowFailure = false) {
+  const result = spawnSync(executable, args, {
+    cwd: root,
+    encoding: "utf8",
+    maxBuffer: 32 * 1024 * 1024,
+    windowsHide: true,
+  });
+  if (result.error || result.status !== 0) {
+    if (allowFailure) return null;
+    throw new Error(`Local command failed (${result.error?.code ?? result.status}): ${executable === "docker" ? "Docker" : "Supabase CLI"}. Check Docker Desktop, available ports and the README troubleshooting steps.`);
+  }
+  return result.stdout;
+}
+
+function cli(args) {
+  // npm supplies its CLI path. Invoke the sibling npx entry without a shell,
+  // so paths with spaces work on Windows and no global CLI is used.
+  if (!process.env.npm_execpath) throw new Error("Run this helper through its npm script.");
+  if (process.env.SUPABASE_STACK) throw new Error("Unset SUPABASE_STACK to use this checkout's local project.");
+  const npx = join(dirname(process.env.npm_execpath), "npx-cli.js");
+  return run(process.execPath, [npx, "--no-install", "supabase", ...args, "--workdir", root, "--agent", "no"]);
+}
+
+function status() {
+  const result = JSON.parse(cli(["status", "--output-format", "json"]));
+  return result.env ?? result;
+}
+
+function localUrl(value) {
+  const url = new URL(value);
+  if (!["127.0.0.1", "localhost", "[::1]"].includes(url.hostname) || url.protocol !== "http:") {
+    throw new Error("Expected an HTTP loopback URL from the local CLI.");
+  }
+  return url;
+}
+
+function ensureNetwork() {
+  run("docker", ["info", "--format", "{{.ServerVersion}}"]);
+  let output = run("docker", ["network", "inspect", networkName], true);
+  if (!output) {
+    run("docker", ["network", "create", "--driver", "bridge", "--opt", `${bindingOption}=127.0.0.1`, "--label", "com.anygift.project=anygift", networkName]);
+    output = run("docker", ["network", "inspect", networkName]);
+  }
+  const [network] = JSON.parse(output);
+  if (network.Driver !== "bridge" || network.Options?.[bindingOption] !== "127.0.0.1" || network.Labels?.["com.anygift.project"] !== "anygift") {
+    throw new Error("The existing anygift-local network does not match this project's loopback configuration. It was left unchanged.");
+  }
+  return network;
+}
+
+function inspectServices() {
+  const network = ensureNetwork();
+  const ids = Object.keys(network.Containers ?? {});
+  if (ids.length === 0) throw new Error("No services are running on anygift-local.");
+  const services = JSON.parse(run("docker", ["inspect", ...ids]));
+  const firewallProtected = process.platform === "win32" && windowsFirewallProtected();
+  for (const service of services) {
+    for (const bindings of Object.values(service.NetworkSettings.Ports ?? {})) {
+      for (const binding of bindings ?? []) {
+        if (!["127.0.0.1", "::1"].includes(binding.HostIp) && !(firewallProtected && protectedPorts.has(binding.HostPort))) {
+          throw new Error("A local service has a non-loopback port binding. Stop this stack and review Docker network settings.");
+        }
+      }
+    }
+    if (!service.State.Running || (service.State.Health && service.State.Health.Status !== "healthy")) {
+      throw new Error("A local Supabase container is not healthy.");
+    }
+  }
+  return services;
+}
+
+function writeEnv() {
+  const values = status();
+  const url = localUrl(values.API_URL).origin;
+  const { publishableKey: key } = validateSupabaseConfig(url, values.PUBLISHABLE_KEY || values.ANON_KEY);
+  const path = join(root, ".env.local");
+  let content = existsSync(path) ? readFileSync(path, "utf8") : "# Local development values generated from the local Supabase CLI.\n";
+  for (const [name, value] of Object.entries({ NEXT_PUBLIC_SUPABASE_URL: url, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: key })) {
+    const line = `${name}=${value}`;
+    const expression = new RegExp(`^${name}=.*$`, "m");
+    content = expression.test(content) ? content.replace(expression, () => line) : `${content.trimEnd()}\n${line}\n`;
+  }
+  writeFileSync(path, content, { mode: 0o600 });
+  console.log(`Updated .env.local with the local URL and ${values.PUBLISHABLE_KEY ? "publishable key" : "legacy anon key compatibility mapping"}. No key values printed.`);
+}
+
+async function health() {
+  const services = inspectServices();
+  const database = services.find((service) => service.Name === "/supabase_db_anygift");
+  if (!database) throw new Error("The anygift database container was not found.");
+  run("docker", ["exec", database.Id, "pg_isready", "-U", "postgres", "-d", "postgres"]);
+  const count = run("docker", ["exec", database.Id, "psql", "-U", "postgres", "-d", "postgres", "-At", "-v", "ON_ERROR_STOP=1", "-c", "select count(*) from information_schema.tables where table_schema = 'public' and table_type = 'BASE TABLE';"]).trim();
+  if (count !== "0") throw new Error("Expected no application tables during Task 2.1.");
+  const values = status();
+  const api = localUrl(values.API_URL);
+  const headers = { apikey: values.PUBLISHABLE_KEY || values.ANON_KEY };
+  for (const [name, url] of [
+    ["Data API", new URL("/rest/v1/", api)],
+    ["Auth", new URL("/auth/v1/health", api)],
+    ["Studio", localUrl(values.STUDIO_URL)],
+    ["Local email inbox", localUrl(values.MAILPIT_URL ?? values.INBUCKET_URL)],
+  ]) {
+    const response = await fetch(url, { headers, signal: AbortSignal.timeout(15_000) });
+    if (!response.ok) throw new Error(`${name} health check failed (HTTP ${response.status}).`);
+    console.log(`${name}: available`);
+  }
+  const settingsResponse = await fetch(new URL("/auth/v1/settings", api), { headers, signal: AbortSignal.timeout(15_000) });
+  if (!settingsResponse.ok) throw new Error("Auth settings are unavailable.");
+  const settings = await settingsResponse.json();
+  if (!settings.external?.email || settings.external?.phone || settings.mailer_autoconfirm) {
+    throw new Error("Auth settings must require email verification and disable phone authentication.");
+  }
+  console.log(`PostgreSQL: ready; application tables: ${count}; containers: healthy; network access: loopback binding or verified Windows Firewall restriction`);
+  console.log("Auth configuration: email verification required; phone authentication disabled");
+}
+
+async function main() {
+  switch (process.argv[2]) {
+    case "start":
+      // This Windows Docker Desktop installation ignores bridge host-binding
+      // defaults. Refuse before publishing services unless the reviewed host
+      // firewall fallback has been explicitly installed by an administrator.
+      if (process.platform === "win32" && !windowsFirewallProtected()) {
+        throw new Error("Supabase was not started: this Windows setup requires the approved AnyGift firewall rule. See scripts/Protect-LocalSupabase.ps1 and the README. No host security settings were changed.");
+      }
+      ensureNetwork();
+      console.log("Starting the local Supabase stack. The first run may need to download Docker images.");
+      try {
+        cli(["start", "--network-id", networkName]);
+        inspectServices();
+      } catch (error) {
+        cli(["stop", "--project-id", "anygift"]);
+        throw error;
+      }
+      console.log("Supabase started with local network restrictions verified. Run npm run supabase:env, then npm run supabase:health.");
+      break;
+    case "stop":
+      cli(["stop", "--project-id", "anygift"]);
+      console.log("Stopped the anygift local stack; data volumes retained.");
+      break;
+    case "env": writeEnv(); break;
+    case "health": await health(); break;
+    case "types": {
+      const types = cli(["gen", "types", "--lang", "typescript", "--schema", "public"]);
+      if (!types.includes("export type Database") || !types.includes("export type Json")) {
+        throw new Error("Type generation did not return TypeScript; existing types were left unchanged.");
+      }
+      const destination = join(root, "src/lib/supabase/database.types.ts");
+      const temporary = `${destination}.tmp`;
+      writeFileSync(temporary, types, "utf8");
+      renameSync(temporary, destination);
+      console.log("Regenerated src/lib/supabase/database.types.ts from the local public schema.");
+      break;
+    }
+    default: throw new Error("Use an npm script: supabase:start, supabase:stop, supabase:env, supabase:health or db:types.");
+  }
+}
+
+main().catch((error) => {
+  console.error(error instanceof Error ? error.message : "Local Supabase operation failed.");
+  process.exitCode = 1;
+});
