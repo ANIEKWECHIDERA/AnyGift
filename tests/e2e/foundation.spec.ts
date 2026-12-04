@@ -42,13 +42,19 @@ test("landing content, local assets and browser console", async ({ page }) => {
 });
 
 for (const destination of destinations) {
-  test(`navigation to ${destination.path} clearly labels the placeholder`, async ({ page }) => {
+  test(`navigation to ${destination.path} reaches its current destination`, async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: destination.link, exact: true }).click();
-    await expect(page).toHaveURL(destination.path);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(destination.title);
-    await expect(page.getByRole("heading", { name: "Not implemented yet" })).toBeVisible();
-    await expect(page.locator("input, form")).toHaveCount(0);
+    if (["/create", "/sign-in"].includes(destination.path)) {
+      await expect(page).toHaveURL(destination.path === "/create" ? /\/sign-in\?next=%2Fcreate$/ : "/sign-in");
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sign in");
+      await expect(page.getByLabel("Email address")).toBeVisible();
+    } else {
+      await expect(page).toHaveURL(destination.path);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(destination.title);
+      await expect(page.getByRole("heading", { name: "Not implemented yet" })).toBeVisible();
+      await expect(page.locator("input, form")).toHaveCount(0);
+    }
     await page.getByRole("link", { name: "Back to home" }).click();
     await expect(page).toHaveURL("/");
   });
@@ -126,7 +132,7 @@ test("keyboard navigation, skip link, focus and appearance selection", async ({ 
   await expect(create).toBeFocused();
   expect(await create.evaluate((node) => getComputedStyle(node).outlineStyle)).toBe("solid");
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL("/create");
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Fcreate$/);
   await page.goto("/");
   for (let index = 0; index < 9; index++) await page.keyboard.press("Tab");
   await expect(page.getByLabel("Appearance")).toBeFocused();

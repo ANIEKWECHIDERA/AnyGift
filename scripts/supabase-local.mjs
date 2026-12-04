@@ -3,6 +3,7 @@ import { existsSync, readFileSync, writeFileSync, renameSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateSupabaseConfig } from "../src/lib/supabase/env.ts";
+import { verifyLocalAuthSettings } from "./supabase-auth.mjs";
 import { assertContainerBindings, assertDesktopLocalOnly, assertHostIsolation } from "./supabase-network.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -176,6 +177,9 @@ async function health() {
   }
   console.log("PostgreSQL: ready; identity tables: 2 with RLS enabled; containers: healthy; published ports: loopback only");
   console.log("Auth configuration: email verification required; phone authentication disabled");
+  const auth = services.find((service) => service.Name === "/supabase_auth_anygift");
+  const { hourlyEmailLimit } = verifyLocalAuthSettings(auth?.Config.Env);
+  console.log(`Auth runtime: six digits / 600 seconds; resend 60 seconds; OTP requests and verification 30 per five minutes/IP; email hourly limit ${hourlyEmailLimit}${hourlyEmailLimit === 360000 ? " (CLI built-in Mailpit override; see README)" : ""}.`);
 }
 
 async function main() {

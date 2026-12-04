@@ -1,4 +1,15 @@
 # Changelog
+
+## 2026-12-04 ? Task 2.3: local passwordless email authentication
+
+- Replaced sign-in with a real two-stage Supabase email OTP flow, accessible code input, resend/change-email controls and safe validation/service errors. Branded signup/returning-user emails use the actual provider token and local Mailpit only.
+- Added Next.js Proxy cookie refresh, independent protected-page Auth/profile checks, private caching, strict return paths and same-origin mutations. Added a minimal dashboard, protected create placeholder, restricted-account state and local-session sign-out.
+- Added a separate active-account profile-write RLS migration, preserving the original identity migration, least-privilege column grants, safe owner reads and the sole account initializer. Regenerated actual types; no structural type difference or new tables.
+- Verified runtime six-digit/600-second OTP, 60-second resend and 30 requests/verification attempts per five minutes/IP. Documented CLI 3.5?s built-in Mailpit hourly-limit override (360,000 despite configured 30); health checks now verify runtime settings. No SMTP credentials/external transport or firewall changes retained.
+- Passed 46 browser tests (39 foundation + 7 serial real-auth), 26 infrastructure tests, 159 pgTAP checks, five existing Auth/REST tests, disposable replay, genuine ten-minute expiry and redacted Mailpit email-render tests. ESLint, strict typecheck, production build, local SQL lint, loopback health and whitespace checks passed.
+- Saved and visually checked sign-in, verification and workspace screenshots in both themes; no live code/session material in artifacts. All owned fixture accounts/messages and replay databases were removed.
+- Updated architecture, API, database, security, test/setup documentation and permanent migration grant/RLS instructions. Added no dependencies; no hosted connection, primary reset, external delivery, event features, deployment, commit or push. Stop at Task 2.3.
+
 ## 2026-12-04 — Task 2.2: identity database and row-level security
 - Applied `20261204154846_identity_foundation.sql` locally: three identity enums, profiles/contact_preferences, cascading identity FKs, validation, private Auth initialisation/backfill and database-managed timestamps.
 - Added owner-only RLS reads, five editable profile columns and protected contact writes. Explicitly removed dangerous inherited table grants and their postgres/public defaults; no public role/status assignment or metadata-derived verification/consent.

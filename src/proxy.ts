@@ -1,0 +1,49 @@
+import { createServerClient } from "@supabase/ssr";
+import { NextRequest, NextResponse } from "next/server";
+import { getSupabaseConfig } from "@/lib/supabase/env";
+import type { Database } from "@/lib/supabase/database.types";
+import { privateResponse } from "@/features/auth/http";
+
+export async function proxy(request: NextRequest) {
+  let response = privateResponse(NextResponse.next({ request }));
+  try {
+    const { url, publishableKey } = getSupabaseConfig();
+    const supabase = createServerClient<Database>(url, publishableKey, {
+      cookieOptions: {
+        secure: request.nextUrl.protocol === "https:",
+        sameSite: "lax",
+      },
+      cookies: {
+        getAll: () => request.cookies.getAll(),
+        setAll(values, headers) {
+          const previousCookies = response.cookies.getAll();
+          values.forEach(({ name, value }) => request.cookies.set(name, value));
+          response = privateResponse(NextResponse.next({ request }));
+          Object.entries(headers).forEach(([name, value]) =>
+            response.headers.set(name, value),
+          );
+          previousCookies.forEach((cookie) => response.cookies.set(cookie));
+          values.forEach(({ name, value, options }) =>
+            response.cookies.set(name, value, options),
+          );
+        },
+      },
+      global: {
+        fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }),
+      },
+    });
+    await supabase.auth.getUser();
+  } catch {
+    /* Protected pages independently fail closed. */
+  }
+  return privateResponse(response);
+}
+export const config = {
+  matcher: [
+    "/dashboard/:path*",
+    "/create/:path*",
+    "/sign-in",
+    "/account/restricted",
+    "/auth/:path*",
+  ],
+};

@@ -1,6 +1,50 @@
 # AnyGift — Make giving effortless.
 
-AnyGift is a mobile-first, year-round gift exchange application. Sprint 1's public frontend and Task 2.1's local Supabase infrastructure are verified. Task 2.1B resolved local networking with Docker Desktop's native Localhost-only setting; no firewall modifications were needed. Task 2.2 adds verified identity database tables and access controls; gift exchange services and auth interfaces are not implemented.
+AnyGift is a mobile-first, year-round gift exchange application. Sprint 1's public frontend and Task 2.1's local Supabase infrastructure are verified. Task 2.1B resolved local networking with Docker Desktop's native Localhost-only setting; no firewall modifications were needed. Task 2.2 adds verified identity database tables and access controls; Task 2.3 implements local passwordless email OTP, cookie sessions and a minimal protected workspace. Gift exchange functionality remains unimplemented.
+
+## Passwordless authentication ? Task 2.3
+
+Start the loopback-only local stack and apply pending migrations without resetting data:
+
+```powershell
+npm ci
+npm run supabase:start
+npx --no-install supabase migration up
+npm run supabase:env
+npm run db:types
+npm run supabase:health
+npm run dev
+```
+
+Open http://localhost:3000/sign-in, enter a fictional address such as `giver@example.test`, and select **Continue with email**. Open [local Mailpit](http://127.0.0.1:54324), copy the newest AnyGift six-digit code, and enter it in the same sign-in tab. First verification creates an account using the existing safe-default trigger; later verification reuses it. `/dashboard` shows your own account and sign-out. `/create` remains a protected placeholder; `/join`, the landing page and legal placeholders remain public.
+
+Local Auth uses six digits, 600-second expiry, a 60-second resend interval, email confirmation and signup. Both `confirmation` and `magic_link` templates use `supabase/templates/email-otp.html` with `{{ .Token }}`. Mail stays in Mailpit; no external SMTP is configured. Effective provider limits are 30 OTP requests and 30 verification attempts per five minutes per IP, with SMS disabled. CLI 3.5 overrides the configured `email_sent: 30` to 360,000/hour for its built-in Mailpit transport; this local-only discrepancy is reported by health checks. Custom SMTP requires credentials, so no dummy credentials or external transport were introduced. The 60-second per-recipient cooldown and IP limits remain enforced; production needs explicitly verified delivery limits. A countdown is UI guidance, not enforcement; the provider controls throttling. A resend may invalidate the earlier code. Use only the newest code.
+
+Only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are needed. `supabase:env` writes actual local public values to ignored `.env.local`; `.env.example` remains trackable. Never put service-role/secret keys in application environment variables. No new dependencies are required.
+
+The auth routes are `POST /auth/request-code`, `POST /auth/verify-code` and `POST /auth/sign-out`; see [API contracts](docs/API_SPEC.md). `src/proxy.ts` refreshes cookies before matched auth/protected requests. Every protected page independently verifies `getUser()` and the current owner profile; missing/failed profiles fail closed. Only active profiles can enter the workspace or update permitted profile columns through REST. Redirects accept exactly `/dashboard` or `/create`. Authentication responses use private/no-store caching.
+
+Sign-out revokes the current refresh session and clears local cookies. It does not delete profiles or other sessions. Already-issued JWTs can remain valid until their 3,600-second expiry; neither `getUser()` nor a valid JWT promises immediate revocation of every access token. Fresh database status checks and active-write RLS independently enforce account restrictions.
+
+```powershell
+npm run lint
+npm run typecheck
+npm run build
+npm test
+npm run test:infra
+npm run test:db
+npm run test:auth:e2e
+npm run test:auth:expiry
+npm run test:auth:mail
+npm run supabase:health
+npx --no-install supabase db lint --schema public,private --fail-on error
+```
+
+`npm test` includes the original 39 foundation cases (updated only where sign-in/create behaviour changed) and serial live-auth cases. Run one browser test command at a time: it owns port 3100. `test:auth:e2e` reruns just auth against a production build. `test:auth:expiry` deliberately waits 605 seconds using the actual configured expiry. `test:auth:mail` renders a genuine email through Mailpit and removes its code before saving a preview. Run it separately; do not lower expiry or provider limits for tests. Test-only administrators are restricted to synthetic fixture setup/cleanup. Only exact randomly generated fixture accounts and Mailpit message IDs are deleted. Live codes/tokens stay in memory; auth traces, videos and automatic screenshots are disabled. Saved auth screenshots contain an empty code field or fictional account information.
+
+If sign-in fails, run `supabase:health`, check Mailpit for the newest email, wait at least 60 seconds before resending and check the configured hourly/IP limits. A provider outage returns a safe service error; it never establishes a session. Legal pages are still placeholders. Before production: approved legal content, HTTPS and trusted reverse-proxy origin handling, correct site/redirect URLs, approved external SMTP, abuse controls (including per-client server-side limits/CAPTCHA as appropriate), security review and real-device testing are required. No production delivery/deployment is configured.
+
+Actual Task 2.3 verification on 4 December 2026: **46 browser tests** (39 foundation + 7 auth), **26 infrastructure tests**, **159 pgTAP assertions**, **five existing Auth/REST Node tests**, disposable migration replay, **one genuine expiry test** and **one genuine Mailpit-render test** passed. ESLint, strict typecheck, production build, local SQL lint, environment/network health and whitespace checks passed. No final failures or skips. See the [complete Task 2.3 report](docs/TASK_2_3_REPORT.md) for settings, commands, changed files, screenshots and limitations.
 
 ## Run locally
 
@@ -32,23 +76,25 @@ npm start
 | --- | --- |
 | `/` | Public landing page |
 | `/#how-it-works` | Invite / Draw / Give section |
-| `/create` | Event creation placeholder |
+| `/create` | Active-account protected event creation placeholder |
 | `/join` | Invitation/join placeholder |
-| `/sign-in` | Authentication placeholder; no details collected |
+| `/sign-in` | Unified email OTP sign-in / registration |
+| `/dashboard` | Active-account protected temporary workspace |
+| `/account/restricted` | Restricted/unavailable account state with sign-out |
 | `/privacy` | Clearly labelled privacy notice placeholder |
 | `/terms` | Clearly labelled terms placeholder |
 | Other paths | 404 with a link home |
 
 ## Identity database — Task 2.2
 
-The local migration [20261204154846_identity_foundation.sql](supabase/migrations/20261204154846_identity_foundation.sql) implements only `public.profiles`, `public.contact_preferences` and the three enums `theme_preference`, `account_status`, `notification_channel`. The full [actual schemas and RLS/grant matrix](docs/DATABASE.md) document every column, default, constraint and foreign key. Other domain tables and authentication interfaces remain unimplemented.
+The local migration [20261204154846_identity_foundation.sql](supabase/migrations/20261204154846_identity_foundation.sql) implements only `public.profiles`, `public.contact_preferences` and the three enums `theme_preference`, `account_status`, `notification_channel`. The full [actual schemas and RLS/grant matrix](docs/DATABASE.md) document every column, default, constraint and foreign key. Other domain tables remain unimplemented. Task 2.3 adds the OTP interface described above.
 
 A private Auth INSERT trigger creates safe default identity rows without trusting metadata or copying notification verification/consent. Global names stay nullable until event onboarding. Both foreign keys cascade authorised Auth deletion through profile to contacts; future event retention/anonymisation is a separate decision. Backfill/initialisation is idempotent and preserves existing data.
 
 | Client | Profile read | Profile write | Contact preference read | Contact preference write |
 | --- | --- | --- | --- | --- |
 | Anonymous | Denied | Denied | Denied | Denied |
-| Authenticated owner | Own row only | Five permitted columns only | Own row only | Denied |
+| Authenticated owner | Own row only | Five permitted columns, active accounts only | Own row only | Denied |
 | Other authenticated user | Denied | Denied | Denied | Denied |
 | Trusted service role | Explicit access | Explicit CRUD | Explicit access | Explicit CRUD |
 
@@ -187,7 +233,7 @@ If a future native-binding failure genuinely requires it, provide its complete c
 
 No privileged key, database password or signing material is printed or stored in the example. Unrelated `.env.local` entries are preserved. Restart development or rebuild after changing public variables, since Next.js inlines browser values at build time.
 
-Import clients separately from `@/lib/supabase/browser` and `@/lib/supabase/server`. Both expose `createClient` and default to the generated local `Database` type. The server module uses `server-only`, awaits Next.js cookies, creates a client per request and disables shared fetch caching. A future Route Handler must pass and return its actual `NextResponse` so cookie writes and SSR cache-protection headers travel together. Cookie writes without a response fail explicitly. Session-refresh Proxy, Server Action authentication and identity verification remain future work. No public page imports these clients; the frontend can still run without Supabase.
+Import clients separately from `@/lib/supabase/browser` and `@/lib/supabase/server`. Both expose `createClient` and default to the generated local `Database` type. The server module uses `server-only`, awaits Next.js cookies, creates a client per request and disables shared fetch caching. An authentication Route Handler must pass and return its actual `NextResponse` so cookie writes and SSR cache-protection headers travel together. Cookie writes without a response fail explicitly. Task 2.3 adds session-refresh Proxy and independent page identity/status checks. Landing, join and legal pages still work without Supabase; sign-in requires local Auth for requests.
 
 ### Migration and database type workflow
 
@@ -370,7 +416,7 @@ git diff --check
 
 ## Limitations and manual review
 
-The public app remains a frontend preview. Task 2.1 adds local infrastructure preparation only. Other domain migrations, production authentication flows, event creation, matching, messaging, WhatsApp, external email/SMS, payments and deployment remain outside this task. Privacy and terms pages require legal content and review before launch. The name and provisional wordmark/icon still need clearance.
+The public gift-exchange features remain a frontend preview; local passwordless authentication is implemented through Task 2.3. Other domain migrations, production authentication flows, event creation, matching, messaging, WhatsApp, external email/SMS, payments and deployment remain outside this task. Privacy and terms pages require legal content and review before launch. The name and provisional wordmark/icon still need clearance.
 
 Chromium emulation and automated scans do not establish full WCAG conformance, real-device compatibility or performance targets. Safari/iPhone, Samsung Internet, Android Chrome, WhatsApp's browser, iPad, fold/unfold transitions, screen readers, actual browser zoom and slow-network/performance measurements remain unverified. The 200% check is text resizing, not a claim of manual browser zoom testing.
 
@@ -382,7 +428,7 @@ Manual review steps:
 4. Open each navigation destination, confirm its placeholder label, return home and try an unknown URL.
 5. Check 200% browser zoom, screen reader landmarks/headings/control labels, and slow-network/font loading on target browsers.
 
-Task 2.2 is complete. Review the verification results before starting Task 2.3.
+Task 2.3 is the current milestone. Do not proceed to Task 2.4 without a new instruction.
 
 ## Documentation
 

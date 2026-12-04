@@ -118,3 +118,20 @@ h3 { font-size: 1.125rem; font-weight: 600; margin-bottom: 8px; }
   .occasion-note { align-items: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }
+.auth-section { padding-block: 40px 64px; max-width: 640px; }
+.auth-card { padding: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; min-width: 0; }
+.auth-card h1 { font-size: 1.75rem; }
+.auth-card p { margin-block: 16px; }
+.auth-field { display: grid; gap: 8px; margin-block: 24px; }
+.auth-field label { font-weight: 600; font-size: .875rem; }
+.auth-field input { min-width: 0; width: 100%; min-height: 52px; padding: 12px; border: 1px solid var(--muted); border-radius: 12px; background: var(--background); color: var(--text); font: inherit; }
+.auth-field input[aria-invalid="true"] { border: 2px solid var(--text); }
+.auth-submit { width: 100%; }
+.auth-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-block: 24px; }
+.auth-actions > * { min-width: 0; max-width: 100%; }
+.auth-actions form .button { width: 100%; }
+.account-email { overflow-wrap: anywhere; font-weight: 600; }
+.auth-error { font-weight: 600; }
+.auth-card .supporting a { color: var(--primary); text-decoration: underline; display: inline-flex; align-items: center; min-height: 44px; }
+button:disabled { opacity: .65; cursor: not-allowed; }
+@media (max-width: 359px) { .auth-card { padding: 16px; } .auth-actions { flex-direction: column; } }

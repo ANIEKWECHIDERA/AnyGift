@@ -9,10 +9,9 @@ export function createCookieMethods(
     getAll,
     setAll(cookiesToSet, cacheHeaders) {
       // Server Components cannot persist cookies or response headers. Fail
-      // explicitly if a future auth operation tries to refresh there before
-      // session-refresh Proxy infrastructure has been implemented.
+      // explicitly if an auth operation tries to refresh outside the Proxy.
       if (!response) {
-        throw new Error("Supabase cookie updates require a writable NextResponse. Session refresh in Server Components needs the future auth Proxy.");
+        throw new Error("Supabase cookie updates require a writable NextResponse. Session refresh belongs in Proxy.");
       }
       Object.entries(cacheHeaders).forEach(([name, value]) => response.headers.set(name, value));
       cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));

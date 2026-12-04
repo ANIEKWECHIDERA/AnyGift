@@ -40,3 +40,17 @@ Prefix /api/v1. Authenticated server session except safe invitation preview and 
 | GET /events/:id/summary | authorised member; reveal only if permitted |
 
 Error codes: AUTH_REQUIRED, ACCESS_DENIED, INVITATION_INVALID, INVITATION_EXPIRED, INVITATION_ALREADY_CLAIMED, EVENT_FULL, REGISTRATION_CLOSED, PROFILE_INCOMPLETE, INSUFFICIENT_PARTICIPANTS, DRAW_ALREADY_COMPLETED, INVALID_ASSIGNMENT, IMPOSSIBLE_MATCHING_RULES, MATCHING_SEARCH_LIMIT_REACHED, EVENT_VERSION_CONFLICT, REAUTHENTICATION_REQUIRED, RATE_LIMIT_EXCEEDED, SERVICE_UNAVAILABLE. Implement Zod or equivalent schemas and contract tests per sprint. Authentication routes use Supabase Auth supported flow; no custom OTP storage.
+
+## Implemented Task 2.3 authentication routes
+
+These local App Router routes are outside the proposed future `/api/v1` domain API and use a deliberately small auth-specific response shape. No future business endpoints are implemented.
+
+| Method/path | Input | Success | Errors |
+| --- | --- | --- | --- |
+| POST `/auth/request-code` | JSON `{email}` | 200 `{cooldown:60}`; generic request acknowledgement | 400 invalid/origin/body; 429 throttled with Retry-After; 503 safe service failure |
+| POST `/auth/verify-code` | JSON `{email,code,next?}`; code is a six-character digit string | 200 `{destination}` plus real session cookies | 400 malformed/invalid/expired/consumed; 429 throttled; 503 service failure |
+| POST `/auth/sign-out` | Same-origin HTML form POST; no input | 303 relative Location `/`, cleared cookies; Supabase scope `local` | 403 origin; 503 sign-out service failure |
+
+Request/verify bodies are capped at 2 KiB. JSON error shape is `{error:string}` with no raw provider details. All responses are private/no-store; OTPs are never in URLs. Allowed destinations are exactly `/dashboard` or `/create`; everything else falls back to dashboard. Mutation Origin must match actual HTTP Host and request protocol; forwarded host is ignored.
+
+`/sign-in` is public for email OTP and redirects verified active users to their allowed destination. `/dashboard` and `/create` independently verify Auth identity and active profile; anonymous users go to sign-in with an allowed next path. Restricted/unavailable profiles go to `/account/restricted` and can sign out. `/`, `/join`, `/privacy`, `/terms` remain public. Legal content and event features remain placeholders.
