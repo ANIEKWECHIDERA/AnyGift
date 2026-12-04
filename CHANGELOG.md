@@ -1,4 +1,14 @@
 # Changelog
+## 2026-12-04 — Task 2.1B: native loopback networking and live infrastructure verified
+- Used Docker Desktop 4.101.0's existing Localhost-only port-binding setting; no Docker setting, firewall profile or firewall rule was modified. The old firewall-required setup is superseded.
+- Strengthened startup/health checks with a harmless preflight container, strict published TCP-port validation, actual Windows listeners, positive IPv4/IPv6 localhost tests and negative tests through every preferred non-loopback interface. Network audit failures stop this project's stack.
+- Verified all four host ports on 127.0.0.1/::1 and eight successful loopback TCP checks. All 32 non-loopback connection attempts timed out; none connected. Combined with actual listener/binding checks, this supports host isolation; independent physical-device LAN testing remains manual.
+- Started seven local containers and verified PostgreSQL, the API, Auth, Studio and Mailpit; zero application tables and no pending application migrations. Local SQL lint passed.
+- Generated ignored .env.local using the actual local publishable key and generated database.types.ts from the running local public schema; browser/server factories now default to those types.
+- Added seven network-guard tests alongside the preserved 14 infrastructure tests. Full regression results are recorded in README.
+- Final results: lint, strict typecheck and production build passed; all 39 unchanged Chromium tests and 21 infrastructure tests passed. Live health, environment consistency/Git exclusion, configuration validation, migration history and local SQL lint passed.
+- Retained the unused firewall fallback for review only. No business schema, auth flows, hosted links, external messages, dependency upgrades, deployments, commits or pushes.
+
 ## 2026-12-04 — Sprint 2, Task 2.1: infrastructure preparation, live verification blocked
 - Installed pinned Supabase JS 2.120.0, SSR 0.12.7, CLI 3.5.0 and the server-only guard without upgrading the existing frontend dependencies.
 - Initialised local CLI configuration in the current `config.jsonc` format; added an empty migration directory and disabled automatic exposure of future public tables.

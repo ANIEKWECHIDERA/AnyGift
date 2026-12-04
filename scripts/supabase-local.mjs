@@ -3,16 +3,51 @@ import { existsSync, readFileSync, writeFileSync, renameSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateSupabaseConfig } from "../src/lib/supabase/env.ts";
+import { assertContainerBindings, assertDesktopLocalOnly, assertHostIsolation } from "./supabase-network.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const networkName = "anygift-local";
 const bindingOption = "com.docker.network.bridge.host_binding_ipv4";
-const protectedPorts = new Set(["54321", "54322", "54323", "54324"]);
+const config = JSON.parse(readFileSync(join(root, "supabase/config.jsonc"), "utf8"));
+const developmentPorts = [config.api.port, config.db.port, config.studio.port, config.local_smtp.port];
 
-function windowsFirewallProtected() {
-  const output = run("powershell.exe", ["-NoProfile", "-NonInteractive", "-File", join(root, "scripts/Protect-LocalSupabase.ps1")], true);
-  if (!output) return false;
-  try { return JSON.parse(output).protected === true; } catch { return false; }
+function assertNativeDesktopSetting() {
+  if (process.platform !== "win32") return;
+  if (!process.env.APPDATA) throw new Error("Docker Desktop settings could not be located.");
+  const settings = JSON.parse(readFileSync(join(process.env.APPDATA, "Docker/settings-store.json"), "utf8"));
+  assertDesktopLocalOnly(settings);
+}
+
+function inspectHostIsolation(ports) {
+  if (process.platform !== "win32") return null;
+  const report = JSON.parse(run("powershell.exe", ["-NoProfile", "-NonInteractive", "-File", join(root, "scripts/Inspect-LocalSupabaseNetwork.ps1"), "-Ports", ports.join(",")]));
+  assertHostIsolation(report, ports);
+  console.log(`Host isolation: IPv4/IPv6 loopback connectivity verified; ${report.nonLoopbackAddresses.length} non-loopback addresses checked per port, none connected; no non-loopback TCP or UDP listeners.`);
+  return report;
+}
+
+async function networkPreflight() {
+  assertNativeDesktopSetting();
+  const network = ensureNetwork();
+  if (Object.keys(network.Containers ?? {}).length) {
+    inspectServices();
+    inspectHostIsolation(developmentPorts);
+    return;
+  }
+  // Verify the live Desktop forwarding path before starting anything with
+  // credentials. This empty Mailpit probe sends no messages and is removed
+  // automatically when stopped. A settings file alone is never the proof.
+  const probePort = config.studio.port;
+  const id = run("docker", ["run", "--detach", "--rm", "--name", "anygift-network-preflight", "--network", networkName, "--label", "com.anygift.project=anygift-network-preflight", "--publish", `${probePort}:8025`, "public.ecr.aws/supabase/mailpit:v1.31.3"]).trim();
+  try {
+    const services = JSON.parse(run("docker", ["inspect", id]));
+    assertContainerBindings(services, [probePort]);
+    inspectHostIsolation([probePort]);
+    const response = await fetch(`http://127.0.0.1:${probePort}`, { signal: AbortSignal.timeout(10_000) });
+    if (!response.ok) throw new Error("The empty preflight HTTP service is unavailable on localhost.");
+  } finally {
+    run("docker", ["stop", id]);
+  }
 }
 
 // Never forward raw CLI status/start output: it includes privileged local keys.
@@ -71,15 +106,8 @@ function inspectServices() {
   const ids = Object.keys(network.Containers ?? {});
   if (ids.length === 0) throw new Error("No services are running on anygift-local.");
   const services = JSON.parse(run("docker", ["inspect", ...ids]));
-  const firewallProtected = process.platform === "win32" && windowsFirewallProtected();
+  assertContainerBindings(services, developmentPorts);
   for (const service of services) {
-    for (const bindings of Object.values(service.NetworkSettings.Ports ?? {})) {
-      for (const binding of bindings ?? []) {
-        if (!["127.0.0.1", "::1"].includes(binding.HostIp) && !(firewallProtected && protectedPorts.has(binding.HostPort))) {
-          throw new Error("A local service has a non-loopback port binding. Stop this stack and review Docker network settings.");
-        }
-      }
-    }
     if (!service.State.Running || (service.State.Health && service.State.Health.Status !== "healthy")) {
       throw new Error("A local Supabase container is not healthy.");
     }
@@ -103,13 +131,29 @@ function writeEnv() {
 }
 
 async function health() {
-  const services = inspectServices();
+  let services;
+  try {
+    assertNativeDesktopSetting();
+    services = inspectServices();
+    inspectHostIsolation(developmentPorts);
+  } catch (error) {
+    cli(["stop", "--project-id", "anygift"]);
+    throw error;
+  }
   const database = services.find((service) => service.Name === "/supabase_db_anygift");
   if (!database) throw new Error("The anygift database container was not found.");
   run("docker", ["exec", database.Id, "pg_isready", "-U", "postgres", "-d", "postgres"]);
   const count = run("docker", ["exec", database.Id, "psql", "-U", "postgres", "-d", "postgres", "-At", "-v", "ON_ERROR_STOP=1", "-c", "select count(*) from information_schema.tables where table_schema = 'public' and table_type = 'BASE TABLE';"]).trim();
   if (count !== "0") throw new Error("Expected no application tables during Task 2.1.");
   const values = status();
+  const localEnv = readFileSync(join(root, ".env.local"), "utf8");
+  const envValue = (name) => localEnv.match(new RegExp(`^${name}=(.*)$`, "m"))?.[1].trim();
+  const environment = validateSupabaseConfig(envValue("NEXT_PUBLIC_SUPABASE_URL"), envValue("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"));
+  if (environment.url !== localUrl(values.API_URL).origin || environment.publishableKey !== (values.PUBLISHABLE_KEY || values.ANON_KEY)) {
+    throw new Error("Local environment values do not match the running CLI configuration. Run npm run supabase:env.");
+  }
+  run("git", ["check-ignore", ".env.local"]);
+  console.log("Environment: public configuration matches the running local CLI; .env.local is Git-ignored.");
   const api = localUrl(values.API_URL);
   const headers = { apikey: values.PUBLISHABLE_KEY || values.ANON_KEY };
   for (const [name, url] of [
@@ -128,24 +172,19 @@ async function health() {
   if (!settings.external?.email || settings.external?.phone || settings.mailer_autoconfirm) {
     throw new Error("Auth settings must require email verification and disable phone authentication.");
   }
-  console.log(`PostgreSQL: ready; application tables: ${count}; containers: healthy; network access: loopback binding or verified Windows Firewall restriction`);
+  console.log(`PostgreSQL: ready; application tables: ${count}; containers: healthy; published ports: loopback only`);
   console.log("Auth configuration: email verification required; phone authentication disabled");
 }
 
 async function main() {
   switch (process.argv[2]) {
     case "start":
-      // This Windows Docker Desktop installation ignores bridge host-binding
-      // defaults. Refuse before publishing services unless the reviewed host
-      // firewall fallback has been explicitly installed by an administrator.
-      if (process.platform === "win32" && !windowsFirewallProtected()) {
-        throw new Error("Supabase was not started: this Windows setup requires the approved AnyGift firewall rule. See scripts/Protect-LocalSupabase.ps1 and the README. No host security settings were changed.");
-      }
-      ensureNetwork();
-      console.log("Starting the local Supabase stack. The first run may need to download Docker images.");
       try {
+        await networkPreflight();
+        console.log("Starting the local Supabase stack. The first run may need to download Docker images.");
         cli(["start", "--network-id", networkName]);
         inspectServices();
+        inspectHostIsolation(developmentPorts);
       } catch (error) {
         cli(["stop", "--project-id", "anygift"]);
         throw error;

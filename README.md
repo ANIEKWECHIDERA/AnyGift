@@ -1,6 +1,6 @@
 # AnyGift — Make giving effortless.
 
-AnyGift is a mobile-first, year-round gift exchange application. Sprint 1's public frontend is complete. Sprint 2, Task 2.1 adds local Supabase tooling and client infrastructure; live infrastructure verification is currently blocked by Docker Desktop network binding behaviour and the required Administrator firewall setup. Gift exchange services are not implemented.
+AnyGift is a mobile-first, year-round gift exchange application. Sprint 1's public frontend and Task 2.1's local Supabase infrastructure are verified. Task 2.1B resolved local networking with Docker Desktop's native Localhost-only setting; no firewall modifications were needed. Gift exchange services are not implemented.
 
 ## Run locally
 
@@ -41,40 +41,24 @@ npm start
 
 ## Local Supabase infrastructure — Task 2.1
 
-### Current status and blocker
+Task 2.1B resolved the networking blocker on 4 December 2026. The local PostgreSQL, API, Auth, Studio and Mailpit services are running and verified. There are no application tables, custom SQL migrations, test users, authentication flows or external delivery integrations.
 
-Node.js 24.13.0, npm 11.8.0, Git 2.51.0, Docker Engine 29.10.1 and Docker Desktop 4.101.0 were detected. The Linux Docker daemon is operational. Supabase CLI 3.5.0 initialisation and configuration validation succeeded with no warnings and no hosted remotes.
+### Prerequisites and native network setup
 
-The first CLI startup reached running containers, but Docker published Studio on `0.0.0.0` and `::` despite a project-specific bridge with `com.docker.network.bridge.host_binding_ipv4=127.0.0.1`. The startup guard stopped the stack. A separate container running only `sleep`, with no database server, reproduced this Docker Desktop behaviour. All Supabase services are now stopped; the stopped diagnostic container `anygift-binding-probe` and downloaded images remain locally.
+Use Node.js 24, npm and Docker Desktop with Linux containers. Verified versions: Node.js 24.13.0, npm 11.8.0, Git 2.51.0, Docker Engine 29.10.1, Docker Desktop 4.101.0 and the project-local Supabase CLI 3.5.0. Initial container downloads need several GB of disk space. No hosted Supabase account, login, link or paid service is needed.
 
-The CLI has no supported host-binding setting for this backend. A narrowly scoped Windows Firewall fallback has been prepared in `scripts/Protect-LocalSupabase.ps1`, but **has not been applied**. This session lacks an Administrator token. Applying the rule requires explicit approval and an Administrator PowerShell window. The startup helper now refuses before creating containers when that rule is absent on Windows. Never bypass this guard by starting the raw CLI on this machine.
+On Windows, open **Docker Desktop → Settings → Resources → Network → Port binding behavior**, select **Localhost only**, then **Apply & restart** if changing it. This native setting (`portBindingBehavior=local-only-port-binding`) was already enabled when Task 2.1B inspected this machine; the agent did not change it. Normal setup needs no Administrator PowerShell and no firewall rule. The setting applies to new Docker containers across Desktop, so consider other projects before changing it. [Docker port-binding settings reference](https://docs.docker.com/desktop/enterprise/hardened-desktop/settings-management/settings-reference/#port-binding-behavior).
 
-PostgreSQL readiness, Studio, Auth, Mailpit and schema-derived types have **not been verified**. `supabase:health` and `db:types` were attempted and failed because the stack is stopped. No `.env.local` or fabricated database types were created. Task 2.1 remains incomplete until this blocker is resolved and live checks pass.
+The earlier project bridge option controlled the Engine network default but did not establish the effective Windows forwarding boundary. The former guard also required a firewall rule unconditionally on Windows, overlooking Desktop's native setting. Task 2.1B measured the actual forwarding path and replaced that prerequisite with stronger runtime checks. The previous wildcard-publication observation is retained in CHANGELOG; its historical Desktop setting cannot be reconstructed from the current file.
 
-### Prerequisites and startup
+### Startup, environment and shutdown
 
-Use Node.js 24, npm and a running Docker Desktop with Linux containers. Allow several GB of disk space and time for the initial free Docker image downloads. No hosted Supabase account, login, project link or paid service is needed.
+From this checkout in a normal PowerShell terminal with Docker daemon access:
 
 ```powershell
 npm ci
 docker version
-npx --no-install supabase --version
 npx --no-install supabase config validate
-```
-
-The committed configuration is already initialised. Do not run `init --force` over it. This project uses the stable CLI backend, not the experimental stack offered by the CLI.
-
-After approval, review and run the following **once in Administrator PowerShell** from this checkout:
-
-```powershell
-.\scripts\Protect-LocalSupabase.ps1 -Apply
-```
-
-The script creates one named inbound block rule for TCP ports **54321–54324**, for non-loopback IPv4 and IPv6 sources, on all firewall profiles. It leaves loopback source addresses available and changes no global firewall defaults. An existing rule with this name is inspected rather than overwritten. Without `-Apply`, the script only validates the rule. Keep Windows Firewall enabled; stop Supabase before disabling or removing the rule. If these ports are changed, review both the configuration and firewall policy first.
-
-Then, in a normal development terminal:
-
-```powershell
 npm run supabase:start
 npm run supabase:env
 npm run supabase:health
@@ -82,38 +66,66 @@ npm run db:types
 npm run dev
 ```
 
-The startup helper creates/reuses the labelled `anygift-local` bridge, checks network protection and container health, and invokes the **project-scoped CLI through npx**. Windows uses the reviewed firewall fallback if Docker publishes wildcard ports; other platforms require actual loopback bindings. Helpers suppress raw CLI output containing privileged local credentials. No public health/debug endpoint is added to the application.
+Configuration is already initialised. Do not run `init --force` over it. The stable CLI backend is used, not the experimental stack. All helper CLI calls go through project-scoped `npx --no-install supabase`; raw start/status output containing privileged local credentials is captured rather than printed. No application health/debug endpoint was added.
 
-Configured local addresses, available only after successful startup:
+| Service | Actual local address | Publication |
+| --- | --- | --- |
+| Next.js frontend | http://localhost:3000 | Started separately with `npm run dev` |
+| Supabase API gateway | http://127.0.0.1:54321 | TCP on IPv4/IPv6 loopback only |
+| PostgreSQL | `127.0.0.1:54322`, database `postgres` | TCP on IPv4/IPv6 loopback only |
+| Studio | http://127.0.0.1:54323 | TCP on IPv4/IPv6 loopback only |
+| Mailpit captured-email inbox | http://127.0.0.1:54324 | TCP on IPv4/IPv6 loopback only |
+| Auth, PostgREST and postgres-meta | Behind the API/Studio or internal Docker network | No separate host ports |
 
-| Service | Address |
-| --- | --- |
-| Next.js public frontend | http://localhost:3000 |
-| Supabase API | http://127.0.0.1:54321 |
-| PostgreSQL | `127.0.0.1:54322`, database `postgres` |
-| Studio | http://127.0.0.1:54323 |
-| Mailpit development inbox | http://127.0.0.1:54324 |
+IPv6 loopback equivalents use `http://[::1]:<port>`; PostgreSQL uses TCP rather than HTTP. No UDP host ports are published. Realtime, Storage, Edge Runtime, analytics and the pooler are disabled until needed. Email verification is required, with six-digit codes, a ten-minute expiry and a 60-second resend interval. Mailpit captures future local test email. No external SMTP server, SMS provider, WhatsApp authentication or OTP flow is configured.
 
-These are configured destinations, not a claim that services are currently accessible. There is no external SMTP server, SMS provider or WhatsApp authentication. Email verification is required, with six-digit codes, a ten-minute expiry and a 60-second resend interval, ready for later OTP work. No OTP flow or test user has been implemented. Mailpit captures future local test email instead of delivering it externally. Realtime, Storage, Edge Runtime, analytics and the pooler remain disabled until needed.
+Stop only this project's stack while retaining data:
+
+```powershell
+npm run supabase:stop
+```
+
+Avoid `--no-backup` (deletes data) and `--all` (affects other projects). The guard also stops this project's stack if a startup or health network audit fails.
+
+### What the startup guard actually verifies
+
+The labelled `anygift-local` bridge remains configured with the loopback default. Before a fresh Windows startup, the helper checks Desktop's native Localhost-only setting and launches an empty, temporary Mailpit probe on the Studio port. It verifies the probe's published bindings, actual Windows TCP/UDP listeners, IPv4 and IPv6 localhost connections, rejected connections to every available preferred non-loopback IPv4/IPv6 address, and localhost HTTP. The probe sends no messages, contains no keys or user data, and is stopped/removed automatically.
+
+After starting Supabase, the same checks cover **every actual published development port**. Unexpected ports/protocols, wildcard or non-loopback bindings/listeners, failed loopback tests, reachable interfaces or incomplete evidence fail the guard. A settings file or firewall rule alone cannot pass it. The health command repeats the network audit before checking services. Windows inspection uses only read-only PowerShell networking commands; no host firewall or global Docker setting is modified.
+
+On 4 December 2026, all four development ports had Windows listeners owned by Docker Desktop's backend on `127.0.0.1` and `::1`. Eight loopback TCP probes succeeded; all 32 probes through eight preferred non-loopback addresses timed out, with none connecting. Timeouts alone are not treated as proof; the native setting, container bindings and absence of non-loopback Windows listeners provide the additional evidence. No UDP listeners existed on those four ports. Docker container metadata independently showed loopback-only publication. This proves the measured host-side boundary; a second physical device was not available for an independent LAN test.
+
+Manual external-device check, on a second machine connected to the same Wi-Fi/LAN:
+
+1. Find this development machine's LAN IPv4 address with `Get-NetIPAddress -InterfaceAlias 'Wi-Fi' -AddressFamily IPv4` (use the correct adapter name for Ethernet).
+2. On the second Windows machine, run `54321..54324 | ForEach-Object { Test-NetConnection -ComputerName <HOST_LAN_IPV4> -Port $_ }`. Every `TcpTestSucceeded` must be false. Browser requests to the same address/ports must fail as well.
+3. If the network supplies an IPv6 address, repeat for that non-loopback IPv6 address. For link-local IPv6 use the interface scope appropriate to the second device.
+4. Confirm localhost still works on the development machine. If any external connection succeeds, stop Supabase and investigate before using it.
+
+### Firewall fallback review
+
+`scripts/Protect-LocalSupabase.ps1` remains unchanged as an **unused, unverified fallback**, not a setup requirement. No AnyGift firewall rule is installed or has been applied by the agent. Do not run it for the native solution.
+
+For review, it would create one named inbound **TCP-only** block rule on ports 54321–54324 across Domain, Private and Public profiles. It affects no UDP ports. Its IPv4 ranges exclude 127.0.0.0/8 and its IPv6 range starts at ::2 to preserve ::1. It has no program restriction, so its intended scope includes Docker Desktop's backend listeners on those ports. That intended coverage is not proof of effective filtering: it would still require listener/connectivity tests and an independent device test. Existing rules are inspected and never overwritten; unrelated rules and global profiles are untouched.
+
+If a future native-binding failure genuinely requires it, provide its complete contents for review and obtain fresh explicit approval first. Only after approval, an Administrator PowerShell terminal could run `& 'C:\Users\Chidera Aniekwe\Projects\AnyGift\scripts\Protect-LocalSupabase.ps1' -Apply`. To reverse that fallback after stopping Supabase, an administrator could run `Remove-NetFirewallRule -Name 'AnyGift-Supabase-Block-Network-Inbound'`; this reversal has not been executed. The current startup guard does not accept rule existence as a substitute for native binding evidence.
 
 ### Environment variables and client use
 
-`.env.example` is trackable; `.env.local`, signing material and CLI state are ignored. `npm run supabase:env` reads local CLI status in memory and writes only:
+`.env.example` is trackable. The actual `.env.local` was created from running local CLI status and is excluded by Git. Only these public entries were written:
 
 - `NEXT_PUBLIC_SUPABASE_URL` ← local `API_URL`.
-- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` ← local `PUBLISHABLE_KEY` (`sb_publishable_...`). If a CLI only provides legacy `ANON_KEY`, map its anon JWT to this same variable. The validator checks its `anon` role and rejects privileged keys.
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` ← actual local `PUBLISHABLE_KEY` (`sb_publishable_...`). If a CLI supplies only legacy `ANON_KEY`, its anon JWT maps to this same variable; privileged roles are rejected.
 
-Do not use `SECRET_KEY`, `SERVICE_ROLE_KEY`, `sb_secret_...`, JWT signing material or database passwords in frontend variables. No such values are written to `.env.example` or printed by the helpers. Unrelated `.env.local` entries are preserved. Restart development or rebuild after changing public variables; Next.js inlines browser values at build time.
+No privileged key, database password or signing material is printed or stored in the example. Unrelated `.env.local` entries are preserved. Restart development or rebuild after changing public variables, since Next.js inlines browser values at build time.
 
-Import browser code from `@/lib/supabase/browser` and server code from `@/lib/supabase/server` separately. Both expose `createClient`; the server module has a `server-only` guard, awaits Next.js cookies and creates a fresh instance per request with uncached fetches. Nothing imports these utilities from the public landing page.
-
-Server cookie reads work without a writable response. A future Route Handler must pass its actual `NextResponse` and return that same response so cookie changes and the SSR package's cache-protection headers travel together. A cookie write without a response fails explicitly. This is a deliberate infrastructure boundary: session-refresh Proxy, Server Action auth integration and verified identity flows are deferred. These helpers alone do not implement authentication or authorisation.
+Import clients separately from `@/lib/supabase/browser` and `@/lib/supabase/server`. Both expose `createClient` and default to the generated local `Database` type. The server module uses `server-only`, awaits Next.js cookies, creates a client per request and disables shared fetch caching. A future Route Handler must pass and return its actual `NextResponse` so cookie writes and SSR cache-protection headers travel together. Cookie writes without a response fail explicitly. Session-refresh Proxy, Server Action authentication and identity verification remain future work. No public page imports these clients; the frontend can still run without Supabase.
 
 ### Migration and database type workflow
 
-`supabase/migrations/` is tracked and empty. No application tables, policies, seed users or custom SQL migrations were added. Auto-exposure of future public tables is disabled; future migrations must explicitly grant appropriate access and enable RLS alongside tests.
+`supabase/migrations/` is tracked and contains no SQL migrations. No business tables, policies or seed users were added. Auto-exposure of future public tables is disabled; later migrations need explicit grants, RLS and tests.
 
-For a later **approved schema task**, create a migration with `npx --no-install supabase migration new <name>`, review its SQL/RLS/grants, and apply it locally with `npx --no-install supabase migration up`. CLI 3 targets the local stack by default; do not add `--remote`, run `link`, or use `db push` for this task. Do not reset data without approval.
+For a later **approved schema task**, create a migration using `npx --no-install supabase migration new <name>`, review its SQL/RLS/grants, then apply locally using `npx --no-install supabase migration up`. CLI 3 targets the local stack by default. Do not add `--remote`, link a hosted project, run `db push` or reset data without separate approval.
 
 ```powershell
 npx --no-install supabase migration list
@@ -121,69 +133,67 @@ npx --no-install supabase db lint --schema public --fail-on warning
 npm run db:types
 ```
 
-`db:types` invokes `npx --no-install supabase gen types --lang typescript --schema public`, targeting the current local project. It replaces `src/lib/supabase/database.types.ts` only after successful generation; failed commands leave existing types untouched. This CLI version uses local-by-default targeting rather than the older `--local` flag. Types are currently absent because generation could not run against the stopped stack. The client factories default their schema generic to `unknown`, keeping table access unavailable until verified types exist. After generation, import `Database` and call `createClient<Database>()` when adding approved data queries.
+`db:types` runs `npx --no-install supabase gen types --lang typescript --schema public` and replaces `src/lib/supabase/database.types.ts` only after successful output validation. Types were generated from the actual running local schema; its public tables, views, functions and enums are empty. The file is reproducible tooling output, not a manually fabricated schema. CLI 3 uses local-by-default targeting rather than the older `--local` flag.
 
-Stop this project's services while retaining local data:
+### Verification and troubleshooting
 
-```powershell
-npm run supabase:stop
-```
+Task 2.1B verification results are recorded below and in CHANGELOG. `supabase:health` checks container state and network isolation, PostgreSQL readiness, absence of application tables, API/Auth endpoints, Auth settings, Studio and Mailpit. It sends no OTP or email.
 
-Do not use `--no-backup` or `--all`. The first deletes data and the second affects other projects.
+- Docker pipe denied: ensure Docker Desktop is running in Linux-container mode and the terminal has daemon access. Coding sandboxes may need a permitted execution context; Administrator PowerShell is not otherwise required.
+- Native setting missing or preflight fails: select **Localhost only**, Apply & restart Desktop, then rerun `supabase:start`. Do not bypass the guard or disable Windows Firewall.
+- Port conflict: inspect `docker ps` and listeners for ports 54321–54324. Do not stop unrelated services. A failed startup retains local data.
+- Health/type generation failure: start the secured stack first. Do not paste raw CLI status/debug output, which may contain privileged credentials, into logs or tickets.
+- Interrupted preflight: inspect `docker ps` for `anygift-network-preflight`; it is an empty test inbox and can be stopped. Normal completion removes it automatically. The stopped earlier `anygift-binding-probe` remains from Task 2.1.
+- The Windows host listener audit is verified on this machine; external-device, other-OS and other Docker backend verification remain manual. Do not infer those results from unit tests.
+- Helpers/tests emit a harmless Node `MODULE_TYPELESS_PACKAGE_JSON` notice. Existing ESLint 9 deprecation and browser runner `NO_COLOR`/`FORCE_COLOR` notices remain unchanged.
 
-### Troubleshooting and verification limits
+### Task 2.1B actual verification results — 4 December 2026
 
-- Docker pipe access denied: verify Docker Desktop is running in Linux-container mode and the terminal has daemon access. A coding sandbox may require a permitted execution context; this is separate from an Administrator token.
-- Startup refuses for a missing firewall rule: services remain stopped. Review the script and obtain approval for the Administrator setup step; do not bypass the guard or disable firewall profiles.
-- Port conflict or startup failure: inspect `docker ps` and check the four configured ports. The helper stops its own partial stack on startup failure and retains data. Raw CLI debug/status output can contain keys; do not paste it into logs or tickets.
-- Health/type generation fails: start the secured stack first. The health helper checks container state, published ports, PostgreSQL readiness, absence of application tables, API/Auth endpoints, Auth settings, Studio and the captured-email inbox. It sends no OTP or email.
-- Environment helper fails: it requires running local CLI status. It rejects a non-loopback URL and privileged keys rather than writing them. No hosted fallback is used.
-- Native Node execution of the small TypeScript utility in infrastructure tests/helpers emits a harmless `MODULE_TYPELESS_PACKAGE_JSON` warning; the Next.js package format was preserved. The existing ESLint 9 deprecation notice remains unchanged.
-
-After the blocker is resolved, rerun health and type generation, then lint, typecheck, build, infrastructure tests and all 39 frontend tests. Also confirm localhost access works and a second device on the LAN cannot reach ports 54321–54324. Firewall rule installation and its real network effect are currently unverified.
-
-Task 2.1 additions: `.env.example`; `supabase/config.jsonc`, `.gitignore` and `migrations/.gitkeep`; `src/lib/supabase/{browser,server,cookies,env}.ts`; `scripts/supabase-local.mjs`; `scripts/Protect-LocalSupabase.ps1`; `tests/infrastructure/supabase.test.mjs`. Modified: root `.gitignore`, `package.json`, `package-lock.json`, README, CHANGELOG and the architecture implementation note. No frontend source or existing browser tests were changed.
-
-### Task 2.1 verification record — 4 December 2026
-
-| Check | Actual result |
+| Command/check | Result |
 | --- | --- |
 | `npm run lint` | Passed, zero warnings |
-| `npm run typecheck` | Passed |
-| `npm run build` | Passed; public routes still prerendered |
-| `npm test` | All original 39 Chromium tests passed in 41.3 seconds |
-| `npm run test:infra` | 14 passed, zero skipped |
-| `npx --no-install supabase config validate` | Valid/complete; no errors, warnings or remotes |
-| First `npm run supabase:start` | Failed the post-start network guard; stack stopped with data retained |
-| Final `npm run supabase:start` | Refused before startup because the reviewed firewall rule is absent |
-| `npm run supabase:health` | Failed: no running local services; live health not verified |
-| `npm run db:types` | Failed: local stack stopped; no types file created |
-| Firewall script | PowerShell syntax parsed successfully; no rule applied, behaviour not verified |
-| Final `docker ps` | No running containers or published ports |
+| `npm run typecheck` | Passed with actual generated types |
+| `npm run build` | Passed with .env.local; public routes remain static |
+| `npm test` | All original 39 Chromium tests passed in 31.8 seconds |
+| `npm run test:infra` | 21 passed, none failed or skipped |
+| `npm run supabase:start` | Passed native forwarding preflight and all post-start network checks |
+| `npm run supabase:health` | Passed network, environment, PostgreSQL, API, Auth, Studio and Mailpit checks |
+| `npm run supabase:env` | Actual local publishable configuration written without printing key values |
+| `npm run db:types` | Generated src/lib/supabase/database.types.ts from the local public schema |
+| `npx --no-install supabase config validate` | Valid/complete, no errors/warnings/remotes |
+| `npx --no-install supabase migration list` | Local target, no application migrations; .gitkeep skipped as a non-SQL placeholder |
+| `npx --no-install supabase db lint --schema public --fail-on warning` | Passed; no schema errors |
+| Port/listener inspection | Four TCP ports on 127.0.0.1 and ::1; no UDP listeners on those ports |
+| Connectivity | 8 loopback TCP connections succeeded; 32 non-loopback attempts timed out, none connected |
+| Firewall fallback | Absent; script unchanged and unused |
+| Git/environment checks | .env.local ignored and untracked; generated schema types trackable |
 
-The existing browser tests and frontend source are unchanged. No auth/signup, email delivery or business SQL tests were run because those features are outside Task 2.1. Migration application and SQL lint remain unverified with the services stopped. The browser runner still emits the inherited `NO_COLOR` / `FORCE_COLOR` warning.
+One initial Task 2.1B preflight failed because the measurement used an IPv4-only TcpClient for an IPv6 address. The probe was stopped automatically. The measurement was corrected to select the address's socket family; all subsequent real IPv4/IPv6 checks passed without relaxing the guard.
 
-Setup and inspection commands executed included `node --version`, `npm --version`, `git --version`, `git status --short`, `git log -1 --oneline`, `git ls-files`, `rg --files`, `Get-Content`, `docker version`, `docker info`, `docker ps`, `docker image ls`, and project network/container inspection. npm registry version/compatibility checks preceded:
+## Task 2.1B files and commands
+
+Updated: `scripts/supabase-local.mjs`, `src/lib/supabase/browser.ts`, `src/lib/supabase/server.ts`, README, CHANGELOG and the architecture implementation note. Added: `scripts/supabase-network.mjs`, `scripts/Inspect-LocalSupabaseNetwork.ps1`, `tests/infrastructure/network.test.mjs` and the actual generated `src/lib/supabase/database.types.ts`. `.env.local` was generated locally and remains ignored. No dependency versions, frontend source, business migrations, existing browser tests or firewall rules were changed.
+
+Inspection and verification used `docker version`, `docker info`, `docker network inspect anygift-local`, `docker ps`, `docker inspect`, the Desktop port-binding setting, read-only Windows listener/interface/firewall queries, a temporary empty container probe, and:
 
 ```powershell
-npm install --save-exact @supabase/supabase-js@2.120.0 @supabase/ssr@0.12.7 server-only@0.0.1
-npm install --save-dev --save-exact supabase@3.5.0
-npx --no-install supabase init
-npx --no-install supabase config validate
 npm run supabase:start
-npx --no-install supabase stop --project-id anygift
-npm run db:types
+npm run supabase:env
 npm run supabase:health
+npm run db:types
+npx --no-install supabase config validate
+npx --no-install supabase migration list
+npx --no-install supabase db lint --schema public --fail-on warning
 npm run lint
 npm run typecheck
 npm run build
 npm test
 npm run test:infra
+git check-ignore .env.local
 git diff --check
-git check-ignore .env.local supabase/.temp/cli-latest supabase/signing_keys.json
 ```
 
-CLI help for init/start/status/stop/config/telemetry/migration list/db lint/type generation was inspected. Read-only Windows firewall/profile/Administrator checks, PowerShell script syntax parsing, and a no-server Docker binding probe were also executed. Initial sandbox daemon access and CLI settings writes were denied; permitted execution contexts resolved those access errors. No production or remote database command was executed. Installation reported zero audited vulnerabilities.
+No remote project, external send, business table, auth flow, deployment, commit or push was performed. Stop at Task 2.1; Task 2.2 requires a new instruction.
 
 ## Structure and changed files
 
@@ -303,7 +313,7 @@ Manual review steps:
 4. Open each navigation destination, confirm its placeholder label, return home and try an unknown URL.
 5. Check 200% browser zoom, screen reader landmarks/headings/control labels, and slow-network/font loading on target browsers.
 
-Stop at Task 2.1. Resolve the local network blocker and review its verification results before starting Task 2.2.
+Task 2.1 is complete. Review the verification results before starting Task 2.2.
 
 ## Documentation
 
