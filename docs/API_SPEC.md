@@ -88,3 +88,19 @@ Same owner/key + equivalent normalized initial payload returns the same event/cu
 Direct event/member queries require explicit safe columns. RLS restricts owner/confirmed-participant events, own membership or owner roster; raw administrative notes and creation key/hash are denied by column grants. SELECT * is not a supported ordinary projection. No raw writes exist for API roles. The owner roster RPC does not return global profiles or contacts. Unknown/unrelated admin targets receive the same denial.
 
 Malformed RPC UUID/JSON arguments can be rejected by PostgREST before function entry; future HTTP adapters must validate and normalize those transport errors too. Inside the function, configuration data/parse exceptions are sanitized to 22023.
+
+## Implemented Task 3.2 versioned event API
+
+These contracts supersede the proposed event settings/lifecycle rows above for the implemented milestone. All calls require a genuine active account; only organiser-owned events are returned. Responses: `{success:true,data:...}` or `{success:false,error:{code,message,fields?}}`. Private/no-store, no SQL/internal details. Mutations require matching Origin/Host/protocol, JSON and <=16 KiB. The existing auth/account response formats are unchanged.
+
+| Method/path | Body | Result |
+| --- | --- | --- |
+| POST `/api/v1/events` | `{creation_key: UUID}` only | 201 `{event_id,organiser_membership_id,version,status}` from existing atomic draft RPC; safe identical retry |
+| GET `/api/v1/events` | none | 200 safe owner summary array, newest first; no fabricated counts |
+| GET `/api/v1/events/:id` | none | 200 one safe owner summary |
+| PATCH `/api/v1/events/:id` | `{expected_version: integer,config: editable patch}` | 200 saved summary; strict server and SQL validation of full merged result |
+| POST `/api/v1/events/:id/publish` | `{expected_version: integer}` only | 200 registration_open summary after transaction succeeds, or safe retry result |
+
+Summary fields: id, name, description, theme, status, exchange_date, exchange_time, exchange_at, timezone, exchange_type, location, budget_type, budget_min, budget_max, currency, registration_mode, participant_limit, organiser_participates, registration_deadline, anonymous_chat_enabled, identity_reveal_enabled, instructions, version, created_at, updated_at, published_at. Nullable initial fields remain null. Amounts are decimal strings; date is YYYY-MM-DD; local time HH:mm[:ss]; timestamps explicit-offset ISO instants. Draft patch fields are the configuration fields above excluding id/status/version/protected timestamps; money strings only. Unknown keys, including organiser/member/cover fields, fail.
+
+Errors: 400 INVALID_INPUT (optional field errors), 401 UNAUTHENTICATED, 403 FORBIDDEN/ORIGIN_REJECTED, 404 NOT_FOUND (identical for nonexistent/other owner), 409 VERSION_CONFLICT/LIFECYCLE_CONFLICT, 503 UNAVAILABLE. Version conflict never auto-merges. Publication retry with original immediately-prior version is safe; draft updates after publication fail. No other lifecycle endpoints exist. The initial POST deliberately uses a constant empty configuration; the UI validates minimum details before this call, then saves them with PATCH.

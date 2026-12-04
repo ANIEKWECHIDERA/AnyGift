@@ -106,7 +106,7 @@ test("genuine new-user OTP, branded Mailpit email, invalid/consumed code, access
   await pasteCode(page, token);
   await page.getByRole("button", { name: "Verify and continue" }).click();
   await expect(page).toHaveURL("/create");
-  await expect(page.getByRole("heading", { name: "Not implemented yet" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Create a gift exchange", exact: true })).toBeVisible();
   signedInCookies = await context.cookies();
   const identity = session(signedInCookies);
   userId = identity.user.id;

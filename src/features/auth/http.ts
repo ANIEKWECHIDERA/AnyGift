@@ -19,7 +19,7 @@ export function sameOrigin(request: NextRequest): boolean {
       !["cross-site", "none"].includes(request.headers.get("sec-fetch-site") ?? "");
   } catch { return false; }
 }
-export async function readBody(request: NextRequest): Promise<Record<string, unknown> | null> {
+export async function readBody(request: NextRequest, maxBytes = 2048): Promise<Record<string, unknown> | null> {
   if (!sameOrigin(request) || request.headers.get("content-type")?.split(";")[0] !== "application/json") return null;
   const reader = request.body?.getReader();
   if (!reader) return null;
@@ -30,7 +30,7 @@ export async function readBody(request: NextRequest): Promise<Record<string, unk
       const { done, value } = await reader.read();
       if (done) break;
       length += value.length;
-      if (length > 2048) { await reader.cancel(); return null; }
+      if (length > maxBytes) { await reader.cancel(); return null; }
       chunks.push(value);
     }
     const bytes = new Uint8Array(length);

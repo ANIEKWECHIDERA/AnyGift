@@ -1,7 +1,9 @@
 export const RESEND_SECONDS = 60;
-export type ReturnPath = "/dashboard" | "/create" | "/account/profile" | "/account/settings";
+export type ReturnPath = "/dashboard" | "/create" | "/account/profile" | "/account/settings" | `/create/${string}` | `/events/${string}`;
 export function returnPath(value: unknown): ReturnPath {
-  return value === "/create" || value === "/account/profile" || value === "/account/settings" ? value : "/dashboard";
+  if (value === "/create" || value === "/account/profile" || value === "/account/settings") return value;
+  if (typeof value === "string" && /^\/(create|events)\/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)) return value as ReturnPath;
+  return "/dashboard";
 }
 export function validEmail(value: unknown): value is string {
   return typeof value === "string" && value.length <= 254 && /^[^\s@\x00-\x1f\x7f]+@[^\s@\x00-\x1f\x7f]+\.[^\s@\x00-\x1f\x7f]+$/.test(value);

@@ -1,7 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { profileAccess } from "./validation";
+import { profileAccess, type ReturnPath } from "./validation";
 import { cache } from "react";
 
 export const account = cache(async function account() {
@@ -15,7 +15,7 @@ export const account = cache(async function account() {
     return { kind: access, user, profile };
   } catch { return { kind: "unavailable" as const }; }
 });
-export async function requireActive(path: "/dashboard" | "/create" | "/account/profile" | "/account/settings") {
+export async function requireActive(path: ReturnPath) {
   const state = await account();
   if (state.kind === "anonymous") redirect(`/sign-in?next=${encodeURIComponent(path)}`);
   if (state.kind !== "active") redirect("/account/restricted");

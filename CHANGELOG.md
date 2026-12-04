@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-04 - Task 3.2: event creation wizard
+
+- Added the five-step authenticated creation/resume wizard, complete review/edit links, honest save/failure/conflict states, safe initial creation retries, explicit save/exit and separate database-confirmed publication. Reused the account workspace, public-key SSR clients and appearance system.
+- Added versioned owner-only event endpoints, minimal real My Events records and summary pages. Joining remains public and clearly labelled as a future workflow. No complete dashboard, invitations, participant registration or draws.
+- Added one new local migration for explicit optional date/time intent, publication timestamp, least-privilege owner summaries and locked draft update/publication RPCs. Preserved all applied migrations, RLS, grants, creation hashes, retention and deferred organiser/capacity guards. Updated generated types from PostgreSQL and verified disposable replay.
+- Clarified that exchange dates/times/deadlines are optional, superseding the Task 3.1 publication gate. Added DST gap/fold handling, canonical IANA casing, exact decimal-string money, all four budget modes and the approved NGN/USD/GBP/EUR currencies without conversion.
+- Added @js-temporal/polyfill 0.5.1 (transitive jsbi 4.3.2), with no existing dependency upgrades. Added 47 SQL assertions, genuine JWT transaction/security coverage, four model cases and six genuine-OTP browser cases. Preserved the original 55 browser and 332 SQL checks; only obsolete placeholder assertions and inventories changed.
+- Passed lint/typecheck/build, 379 pgTAP, 5 Auth/REST, 8 original event/JWT, 10 wizard/JWT, 33 infrastructure tests, migration replay, SQL lint and 61 browser cases. Canonical timezone regression, uninterrupted genuine OTP expiry (605-second wait), Mailpit rendering and guarded local health passed. Initial failed attempts/corrections are recorded in TASK_3_2_REPORT.md.
+- Captured 32 mobile/desktop light/dark screenshots for all five steps, saved draft, publication confirmation and My Events. Updated setup, architecture, database, business, API, security, design, test and roadmap documentation. No firewall/guard weakening, primary reset, hosted link, paid service, external delivery, commit, push or deployment. Stop before Task 3.3.
+
 ## 2026-12-04 - Task 3.1: event and membership database foundation
 
 - Added only events/event_members, seven approved enums, UUID/FK/numeric/timestamptz definitions, canonical budgets/incomplete drafts, static complete-event gates and justified indexes. Deferred active_draw/invitation relationships without placeholder tables.

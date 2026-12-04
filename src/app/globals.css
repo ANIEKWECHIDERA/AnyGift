@@ -189,3 +189,54 @@ button:disabled { opacity: .65; cursor: not-allowed; }
   .workspace-actions { flex-direction: column; width: 100%; }
   .completion-prompt { flex-direction: column; gap: 4px; }
 }
+/* Event creation: compact forms and review rows share workspace tokens. */
+.event-wizard { min-width: 0; }
+.wizard-progress { list-style: none; padding: 0; margin: 24px 0 12px; display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 4px; }
+.wizard-progress button { width: 100%; border: 0; border-radius: 12px; padding: 8px 2px; background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: .7rem; line-height: 1.4; cursor: pointer; overflow-wrap: anywhere; min-height: 66px; }
+.wizard-progress button[aria-current="step"] { background: var(--accent); color: var(--primary); font-weight: 650; }
+.wizard-progress button:disabled { cursor: default; }
+.step-number { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; flex: 0 0 auto; border: 1px solid var(--border); border-radius: 50%; color: var(--text); }
+.wizard-save-state { color: var(--muted); font-size: .875rem; margin: 8px 0 16px; }
+.wizard-panel { min-width: 0; margin: 0; }
+.wizard-panel > h2 { margin: 0 0 24px; }
+.wizard-panel textarea { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; width: 100%; max-width: 100%; min-height: 100px; resize: vertical; }
+.wizard-panel input, .wizard-panel select { min-width: 0; width: 100%; max-width: 100%; }
+.wizard-panel input[type="date"], .wizard-panel input[type="time"], .wizard-panel input[type="datetime-local"] { appearance: none; }
+.wizard-panel input[type="radio"] { width: 18px; min-height: 18px; accent-color: var(--primary); margin: 0; }
+.theme-choices { display: flex; flex-wrap: wrap; gap: 12px; border: 0; padding: 0; margin: 0 0 24px; min-width: 0; }
+.theme-choices legend { margin-bottom: 8px; font-weight: 500; }
+.theme-choice { display: flex; align-items: center; gap: 8px; flex: 1 1 150px; padding: 14px; min-height: 56px; border: 1px solid var(--border); border-radius: 12px; cursor: pointer; }
+.theme-choice:has(:checked) { border-color: var(--primary); background: var(--accent); }
+.wizard-note { border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 24px 0; background: var(--accent); overflow-wrap: anywhere; }
+.wizard-note h3, .wizard-note p:first-child { margin-top: 0; }
+.wizard-note p:last-child { margin-bottom: 0; }
+.wizard-primary-actions, .wizard-draft-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.wizard-primary-actions { justify-content: space-between; }
+.wizard-primary-actions .button { flex: 1 1 120px; }
+.text-button { border: 0; background: transparent; color: var(--primary); padding: 8px 0; min-height: 44px; font: inherit; font-size: .875rem; text-decoration: underline; text-underline-offset: 4px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.wizard-draft-actions { justify-content: space-between; }
+.event-review, .review-section { min-width: 0; }
+.review-section { padding: 16px 0; border-bottom: 1px solid var(--border); }
+.review-section:last-child { border: 0; }
+.review-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.review-heading h3 { margin: 0; }
+.review-section dl { margin-bottom: 0; }
+.review-section dl > div { display: grid; gap: 4px; margin: 16px 0; }
+.review-section dt { color: var(--muted); font-size: .875rem; }
+.review-section dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.matching-rules { padding-left: 20px; }
+.wizard-note .matching-rules { list-style: none; padding: 0; }
+.matching-rules li { margin: 10px 0; }
+.wizard-note .matching-rules li { display: flex; align-items: baseline; gap: 8px; }
+.matching-rules svg { flex-shrink: 0; }
+.event-list { display: grid; gap: 20px; margin-top: 24px; }
+.event-card { min-width: 0; overflow-wrap: anywhere; }
+.publication-confirmation { display: flex; gap: 12px; align-items: flex-start; }
+.publication-confirmation svg { flex-shrink: 0; }
+.publication-confirmation h2 { margin-top: 0; }
+@media (min-width: 640px) {
+  .wizard-two-col { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+  .wizard-progress button { font-size: .8rem; }
+  .review-section dl > div { grid-template-columns: minmax(120px,1fr) minmax(0,2fr); gap: 20px; }
+  .wizard-primary-actions .button { flex: 0 1 auto; }
+}

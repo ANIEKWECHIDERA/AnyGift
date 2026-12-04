@@ -1,5 +1,5 @@
 # Implementation roadmap
-Sprints 1 and 2 (Tasks 2.1-2.4) are complete locally within the approved scope. Sprint 3 Task 3.1 is complete locally; Task 3.2 has not started. Use local Windows Codex, intermediate coding experience. Human review per milestone; free development tiers, private pilot first.
+Sprints 1 and 2 (Tasks 2.1-2.4) are complete locally within the approved scope. Sprint 3 Task 3.1 is complete locally; Task 3.2 is complete locally; see TASK_3_2_REPORT.md. Use local Windows Codex, intermediate coding experience. Human review per milestone; free development tiers, private pilot first.
 
 1. Foundation: scaffold Next.js App Router TS/Tailwind/ESLint; design tokens, light/dark/system theme, landing page, responsive shell, tests/build. No live backend yet.
 2. Database/auth: Supabase local/dev setup, migrations + RLS, verified identities, session and recovery, profile and contact preferences. Evaluate SMS provider independently.
@@ -21,3 +21,7 @@ See TASK_2_4_REPORT.md for actual verification and manual limits. No event table
 ## Sprint 3 Task 3.1 local completion
 
 Event/membership tables, seven enums, structural/lifecycle checks, restrictive identity retention, exact owner consistency, safe reads and atomic idempotent draft creation are implemented. Runtime-generated types and database/JWT/replay/regression results are recorded in TASK_3_1_REPORT.md. My Events and create/join interfaces remain unchanged and unintegrated. Task 3.2 (including actual event editing/publication workflows) requires a new instruction. Registration concurrency, invitations, gift profiles, exclusions, draw, messaging and delivery remain later milestones; no production readiness is implied.
+
+## Sprint 3 Task 3.2 scope
+
+Five-step creation, versioned draft save/resume, separate atomic publication, precise optional calendar/timezone representation, minimal owned My Events and event summaries are implemented locally. Final verification results are in TASK_3_2_REPORT.md. Stop after this milestone. Task 3.3 full My Events/organiser dashboard, registration/invitations, approvals, gifting, matching and delivery remain unimplemented.

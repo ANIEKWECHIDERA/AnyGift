@@ -1,7 +1,8 @@
-import { PlaceholderPage } from "@/components/placeholder-page";
 import { requireActive } from "@/features/auth/account";
-export const metadata = { title: "Create a gift exchange — Coming soon" };
+import { WorkspaceShell } from "@/features/account/workspace-shell";
+import { EventWizard } from "@/features/events/wizard";
+export const metadata = { title: "Create a gift exchange" };
 export default async function CreatePage() {
-  await requireActive("/create");
-  return <PlaceholderPage title="Create a gift exchange" description="Your next thoughtful tradition starts here." detail="Event creation is coming in a future update. This preview cannot create events, invite people or draw names." />;
+  const { profile } = await requireActive("/create");
+  return <WorkspaceShell name={profile.full_name} active="events"><EventWizard timezone={profile.timezone}/></WorkspaceShell>;
 }

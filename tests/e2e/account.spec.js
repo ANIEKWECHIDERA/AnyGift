@@ -56,7 +56,7 @@ test("real OTP opens My Events with a null-name greeting and navigable empty sta
   await expect(page.getByRole("link", { name: "Complete your profile" })).toBeVisible();
   cookies = await context.cookies(); userId = session(cookies).user.id;
   await page.getByRole("link", { name: "Create a gift exchange", exact: true }).click();
-  await expect(page).toHaveURL("/create"); await expect(page.getByRole("heading", { name: "Not implemented yet" })).toBeVisible();
+  await expect(page).toHaveURL("/create"); await expect(page.getByRole("heading", { name: "Create a gift exchange", exact: true })).toBeVisible();
   await page.goto("/dashboard"); await page.getByRole("link", { name: "Join an event", exact: true }).click(); await expect(page).toHaveURL("/join");
   await page.goto("/dashboard");
   const nav = page.getByRole("navigation", { name: "Account navigation" });

@@ -1,8 +1,21 @@
 # AnyGift — Make giving effortless.
 
-AnyGift is a mobile-first, year-round gift exchange application. Sprint 1's public frontend and Task 2.1's local Supabase infrastructure are verified. Task 2.1B resolved local networking with Docker Desktop's native Localhost-only setting; no firewall modifications were needed. Task 2.2 adds verified identity database tables and access controls; Task 2.3 implements local passwordless email OTP and cookie sessions. Task 2.4 adds the authenticated My Events, My Profile and Account Settings workspace. Task 3.1 adds the event/membership database foundation and protected draft-creation RPC; gift exchange interfaces and workflows remain unimplemented.
+AnyGift is a mobile-first, year-round gift exchange application. Sprint 1's public frontend and Task 2.1's local Supabase infrastructure are verified. Task 2.1B resolved local networking with Docker Desktop's native Localhost-only setting; no firewall modifications were needed. Task 2.2 adds verified identity database tables and access controls; Task 2.3 implements local passwordless email OTP and cookie sessions. Task 2.4 adds the authenticated My Events, My Profile and Account Settings workspace. Task 3.1 adds the event/membership database foundation and protected draft-creation RPC; Task 3.2 adds the five-step event creation wizard, draft persistence, publication and minimal organiser-owned My Events.
 
-## Event/membership database foundation - Task 3.1
+
+## Event creation wizard - Task 3.2
+
+Start Docker Desktop with its existing native Localhost-only setting, then run `npm ci`, `npm run supabase:start`, `npx --no-install supabase migration up`, `npm run supabase:env`, `npm run db:types` and `npm run dev`. Use the actual generated, Git-ignored .env.local; never add a service key. Open http://localhost:3000, sign in with a fictional development email and retrieve its genuine code from Mailpit http://127.0.0.1:54324. API http://127.0.0.1:54321, Studio http://127.0.0.1:54323 and PostgreSQL 127.0.0.1:54322 remain loopback-only. Existing installation/troubleshooting/stop instructions below still apply.
+
+Create at `/create`; resume at `/create/[eventId]`; minimal summary at `/events/[eventId]`; My Events at `/dashboard` lists only genuine owned records. Five steps cover details, budget, participation, preferences and review. Continue saves at boundaries; Back preserves unsaved fields; Save draft / Save draft and exit are distinct from Publish. Refresh restores saved database values. A version conflict preserves entered values and requires explicit reload; no automatic overwrite. Publication opens registration without drawing or sending invitations. `/join` remains a public preview.
+
+Exchange date/time/deadline are optional. A time requires a date; date-only intent is stored separately from an instant, including explicit midnight. IANA/DST conversion rejects nonexistent times and asks for a first/second occurrence for repeated times. Four budget modes use exact decimal strings and NGN/USD/GBP/EUR; changing currency never converts amounts. Capacity 3-50 counts only a participating organiser; the draw minimum is not a publication prerequisite. Settings for messaging/reveal configure future features only.
+
+Verification: `npm run lint`, `npm run typecheck`, `npm run build`, `npm test`, `npm run test:db`, `npm run test:infra`, `npm run supabase:health`, `npm run test:auth:expiry`, `npm run test:auth:mail`, `npx --no-install supabase db lint --local --level warning --agent no`, `git diff --check`. `npm run test:events:wizard` runs the new standalone JWT suite; `npm run test:sql` runs SQL only. Migration replay uses a disposable database and never resets the primary. See [TASK_3_2_REPORT.md](docs/TASK_3_2_REPORT.md) for exact results, API contracts, limitations and screenshots under artifacts/task-3-2.
+
+The earlier Task 3.1 section is a historical milestone snapshot: create/publication and My Events are now implemented as described here. Full organiser/participant dashboards, registration/invitations, audit integration, draw, messaging and external delivery remain deferred. No remote link, deployment or paid service is configured.
+
+## Event/membership database foundation - Task 3.1 (historical snapshot)
 
 Only `events` and `event_members` were added, with seven enums, explicit constraints/indexes, RLS and read-column grants. My Events still shows its honest empty state and does not query these tables. Create/join remain placeholders; no wizard, publication, registration, invitation or draw operations exist.
 

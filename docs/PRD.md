@@ -21,3 +21,7 @@ QR codes, calendar integration, installable PWA, expanded themes, annual duplica
 
 ## User journeys
 Organiser: sign in → create event (details, budget, registration, preferences, review) → publish → invite/approve → review roster/exclusions → draw → monitor/repair → exchange → optional reveal → archive. Participant: invitation → review → accept/decline → verify → profile → approval if required → waiting dashboard → draw notification → spin/skip → recipient → chat/preparation → receipt → summary. Handle expired/revoked links, full event, pending/rejected approval, incomplete profile, network failure, cancelled event and forbidden access explicitly.
+
+## Task 3.2 confirmed publication clarification
+
+The creation wizard has five steps: event details, gift budget, participation, event preferences, review/publish. Exchange date, exchange time and registration deadline are independently optional (a time requires a date). Name, valid IANA timezone, exchange type, capacity and complete selected budget are required before wizard saves/publication. This supersedes Task 3.1's stricter non-draft date/deadline gate. Publication opens registration even with fewer than three participants; three eligible participants are required only for the future draw. Publication sends nothing and creates no assignments. Invitations, joining and the full organiser dashboard remain deferred.
