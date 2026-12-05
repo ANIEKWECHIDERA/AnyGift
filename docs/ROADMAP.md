@@ -1,5 +1,5 @@
 # Implementation roadmap
-Sprints 1 and 2 (Tasks 2.1-2.4) are complete locally within the approved scope. Sprint 3 Task 3.1 is complete locally; Task 3.2 is complete locally; see TASK_3_2_REPORT.md. Use local Windows Codex, intermediate coding experience. Human review per milestone; free development tiers, private pilot first.
+Sprints 1 and 2 (Tasks 2.1-2.4) are complete locally within the approved scope. Sprint 3 Task 3.1 is complete locally; Tasks 3.2 and 3.3 are complete locally; see TASK_3_3_REPORT.md for verification. Use local Windows Codex, intermediate coding experience. Human review per milestone; free development tiers, private pilot first.
 
 1. Foundation: scaffold Next.js App Router TS/Tailwind/ESLint; design tokens, light/dark/system theme, landing page, responsive shell, tests/build. No live backend yet.
 2. Database/auth: Supabase local/dev setup, migrations + RLS, verified identities, session and recovery, profile and contact preferences. Evaluate SMS provider independently.
@@ -25,3 +25,7 @@ Event/membership tables, seven enums, structural/lifecycle checks, restrictive i
 ## Sprint 3 Task 3.2 scope
 
 Five-step creation, versioned draft save/resume, separate atomic publication, precise optional calendar/timezone representation, minimal owned My Events and event summaries are implemented locally. Final verification results are in TASK_3_2_REPORT.md. Stop after this milestone. Task 3.3 full My Events/organiser dashboard, registration/invitations, approvals, gifting, matching and delivery remain unimplemented.
+
+## Sprint 3 Task 3.3 local management
+
+Organiser Overview/People/More, role-aware My Events filters, pre-draw settings and close/reopen/cancel operations are implemented locally with protected metadata, locks, versioning, exact retries, capacity and DB-clock availability. Draw/Updates stay explicit future pages; participant-only access is a minimal authorised summary. See TASK_3_3_REPORT.md for final verification. Task 3.4 and all invitation/registration/approval/gifting/matching/communication/post-draw workflows are not started.

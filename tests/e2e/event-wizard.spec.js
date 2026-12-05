@@ -10,7 +10,7 @@ const origin="http://127.0.0.1:3100",headers={origin};
 let fixture,cookies,ownerId,publishedId,draftId;
 function sql(input){const result=spawnSync("docker",["exec","-i","supabase_db_anygift","psql","-U","postgres","-d","postgres","-X","-v","ON_ERROR_STOP=1","-At"],{input,encoding:"utf8",windowsHide:true});if(result.status!==0)throw new Error("Scoped browser fixture SQL failed (details withheld)");return result.stdout.trim();}
 const literal=id=>{if(!/^[a-f0-9-]{36}$/.test(id))throw new Error("Invalid fixture UUID");return `'${id}'`;};
-test.beforeAll(()=>{fixture=localAuth();mkdirSync("artifacts/task-3-2",{recursive:true});});
+test.beforeAll(()=>{fixture=localAuth();mkdirSync("test-results/task-3-2-regression",{recursive:true});});
 test.afterAll(async()=>{if(ownerId)sql(`delete from public.events where organiser_id=${literal(ownerId)};`);if(fixture)await fixture.cleanup();});
 test.afterEach(async({page})=>{await page.locator("#auth-code").evaluateAll(nodes=>nodes.forEach(node=>{node.value="";})).catch(()=>{});});
 async function attach(context){await context.addCookies(cookies);}
@@ -23,7 +23,7 @@ async function screenshots(page,name){
       if(width===390||width===1440){
         const result=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa","wcag22aa"]).analyze();expect(result.violations).toEqual([]);
         await page.evaluate(()=>{if(document.activeElement instanceof HTMLElement)document.activeElement.blur();window.scrollTo(0,0);});
-        await page.screenshot({path:`artifacts/task-3-2/${name}-${theme}-${width}.png`,fullPage:true});
+        await page.screenshot({path:`test-results/task-3-2-regression/${name}-${theme}-${width}.png`,fullPage:true});
       }
     }
   }

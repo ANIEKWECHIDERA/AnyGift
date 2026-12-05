@@ -3,6 +3,7 @@ export type ReturnPath = "/dashboard" | "/create" | "/account/profile" | "/accou
 export function returnPath(value: unknown): ReturnPath {
   if (value === "/create" || value === "/account/profile" || value === "/account/settings") return value;
   if (typeof value === "string" && /^\/(create|events)\/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)) return value as ReturnPath;
+  if (typeof value === "string" && /^\/events\/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\/(people|draw|updates|settings)$/i.test(value)) return value as ReturnPath;
   return "/dashboard";
 }
 export function validEmail(value: unknown): value is string {

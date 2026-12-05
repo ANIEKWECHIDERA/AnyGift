@@ -29,5 +29,5 @@ export function initials(name: string | null): string {
 }
 
 export function isWorkspacePath(path: string) {
-  return ["/dashboard", "/account/profile", "/account/settings", "/create"].includes(path) || /^\/(create|events)\/[0-9a-f-]{36}$/i.test(path);
+  return ["/dashboard", "/account/profile", "/account/settings", "/create"].includes(path) || (/^\/create\/[0-9a-f-]{36}$/i.test(path) || /^\/events\/[0-9a-f-]{36}(\/(people|draw|updates|settings))?$/i.test(path));
 }

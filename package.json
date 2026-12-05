@@ -16,7 +16,7 @@
     "supabase:env": "node scripts/supabase-local.mjs env",
     "supabase:health": "node scripts/supabase-local.mjs health",
     "db:types": "node scripts/supabase-local.mjs types",
-    "test:db": "node scripts/supabase-local.mjs db-test && npm run test:auth && npm run test:events && npm run test:events:wizard && npm run test:db:replay",
+    "test:db": "node scripts/supabase-local.mjs db-test && npm run test:auth && npm run test:events && npm run test:events:wizard && npm run test:events:management && npm run test:db:replay",
     "test:auth": "node --test tests/integration/auth-identity.test.mjs",
     "test:db:replay": "node scripts/test-identity-replay.mjs",
     "test:auth:expiry": "node --test tests/integration/otp-expiry.test.mjs",
@@ -25,6 +25,7 @@
     "test:account:e2e": "playwright test tests/e2e/account.spec.js --workers=1",
     "test:events": "node --test tests/integration/events.test.mjs",
     "test:events:wizard": "node --test tests/integration/event-wizard.test.mjs",
+    "test:events:management": "node --test tests/integration/event-management.test.mjs",
     "test:sql": "node scripts/supabase-local.mjs db-test"
   },
   "dependencies": {

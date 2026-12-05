@@ -53,14 +53,14 @@ isOneToOne: false
                   ]
                 },"events": {
                   Row: {
-                    "anonymous_chat_enabled": boolean,"archived_at": string | null,"budget_max": number | null,"budget_min": number | null,"budget_type": Database["public"]['Enums']["budget_type"],"cover_image_path": string | null,"created_at": string,"creation_key": string,"creation_request_hash": string,"currency": string | null,"description": string | null,"exchange_at": string | null,"exchange_date": string | null,"exchange_time": string | null,"exchange_type": Database["public"]['Enums']["exchange_type"] | null,"id": string,"identity_reveal_enabled": boolean,"identity_revealed_at": string | null,"instructions": string | null,"location": string | null,"name": string | null,"organiser_id": string,"organiser_participates": boolean,"participant_limit": number,"published_at": string | null,"registration_deadline": string | null,"registration_mode": Database["public"]['Enums']["registration_mode"],"status": Database["public"]['Enums']["event_status"],"theme": Database["public"]['Enums']["event_theme"],"timezone": string | null,"updated_at": string,"version": number
+                    "anonymous_chat_enabled": boolean,"archived_at": string | null,"budget_max": number | null,"budget_min": number | null,"budget_type": Database["public"]['Enums']["budget_type"],"cancellation_reason": string | null,"cancelled_at": string | null,"cover_image_path": string | null,"created_at": string,"creation_key": string,"creation_request_hash": string,"currency": string | null,"description": string | null,"exchange_at": string | null,"exchange_date": string | null,"exchange_time": string | null,"exchange_type": Database["public"]['Enums']["exchange_type"] | null,"id": string,"identity_reveal_enabled": boolean,"identity_revealed_at": string | null,"instructions": string | null,"location": string | null,"management_receipt": Json | null,"name": string | null,"organiser_id": string,"organiser_participates": boolean,"participant_limit": number,"published_at": string | null,"registration_deadline": string | null,"registration_mode": Database["public"]['Enums']["registration_mode"],"status": Database["public"]['Enums']["event_status"],"theme": Database["public"]['Enums']["event_theme"],"timezone": string | null,"updated_at": string,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "anonymous_chat_enabled"?: boolean,"archived_at"?: string | null,"budget_max"?: number | null,"budget_min"?: number | null,"budget_type"?: Database["public"]['Enums']["budget_type"],"cover_image_path"?: string | null,"created_at"?: string,"creation_key": string,"creation_request_hash": string,"currency"?: string | null,"description"?: string | null,"exchange_at"?: string | null,"exchange_date"?: string | null,"exchange_time"?: string | null,"exchange_type"?: Database["public"]['Enums']["exchange_type"] | null,"id"?: string,"identity_reveal_enabled"?: boolean,"identity_revealed_at"?: string | null,"instructions"?: string | null,"location"?: string | null,"name"?: string | null,"organiser_id": string,"organiser_participates"?: boolean,"participant_limit"?: number,"published_at"?: string | null,"registration_deadline"?: string | null,"registration_mode"?: Database["public"]['Enums']["registration_mode"],"status"?: Database["public"]['Enums']["event_status"],"theme"?: Database["public"]['Enums']["event_theme"],"timezone"?: string | null,"updated_at"?: string,"version"?: number
+                    "anonymous_chat_enabled"?: boolean,"archived_at"?: string | null,"budget_max"?: number | null,"budget_min"?: number | null,"budget_type"?: Database["public"]['Enums']["budget_type"],"cancellation_reason"?: string | null,"cancelled_at"?: string | null,"cover_image_path"?: string | null,"created_at"?: string,"creation_key": string,"creation_request_hash": string,"currency"?: string | null,"description"?: string | null,"exchange_at"?: string | null,"exchange_date"?: string | null,"exchange_time"?: string | null,"exchange_type"?: Database["public"]['Enums']["exchange_type"] | null,"id"?: string,"identity_reveal_enabled"?: boolean,"identity_revealed_at"?: string | null,"instructions"?: string | null,"location"?: string | null,"management_receipt"?: Json | null,"name"?: string | null,"organiser_id": string,"organiser_participates"?: boolean,"participant_limit"?: number,"published_at"?: string | null,"registration_deadline"?: string | null,"registration_mode"?: Database["public"]['Enums']["registration_mode"],"status"?: Database["public"]['Enums']["event_status"],"theme"?: Database["public"]['Enums']["event_theme"],"timezone"?: string | null,"updated_at"?: string,"version"?: number
                   }
                   Update: {
-                    "anonymous_chat_enabled"?: boolean,"archived_at"?: string | null,"budget_max"?: number | null,"budget_min"?: number | null,"budget_type"?: Database["public"]['Enums']["budget_type"],"cover_image_path"?: string | null,"created_at"?: string,"creation_key"?: string,"creation_request_hash"?: string,"currency"?: string | null,"description"?: string | null,"exchange_at"?: string | null,"exchange_date"?: string | null,"exchange_time"?: string | null,"exchange_type"?: Database["public"]['Enums']["exchange_type"] | null,"id"?: string,"identity_reveal_enabled"?: boolean,"identity_revealed_at"?: string | null,"instructions"?: string | null,"location"?: string | null,"name"?: string | null,"organiser_id"?: string,"organiser_participates"?: boolean,"participant_limit"?: number,"published_at"?: string | null,"registration_deadline"?: string | null,"registration_mode"?: Database["public"]['Enums']["registration_mode"],"status"?: Database["public"]['Enums']["event_status"],"theme"?: Database["public"]['Enums']["event_theme"],"timezone"?: string | null,"updated_at"?: string,"version"?: number
+                    "anonymous_chat_enabled"?: boolean,"archived_at"?: string | null,"budget_max"?: number | null,"budget_min"?: number | null,"budget_type"?: Database["public"]['Enums']["budget_type"],"cancellation_reason"?: string | null,"cancelled_at"?: string | null,"cover_image_path"?: string | null,"created_at"?: string,"creation_key"?: string,"creation_request_hash"?: string,"currency"?: string | null,"description"?: string | null,"exchange_at"?: string | null,"exchange_date"?: string | null,"exchange_time"?: string | null,"exchange_type"?: Database["public"]['Enums']["exchange_type"] | null,"id"?: string,"identity_reveal_enabled"?: boolean,"identity_revealed_at"?: string | null,"instructions"?: string | null,"location"?: string | null,"management_receipt"?: Json | null,"name"?: string | null,"organiser_id"?: string,"organiser_participates"?: boolean,"participant_limit"?: number,"published_at"?: string | null,"registration_deadline"?: string | null,"registration_mode"?: Database["public"]['Enums']["registration_mode"],"status"?: Database["public"]['Enums']["event_status"],"theme"?: Database["public"]['Enums']["event_theme"],"timezone"?: string | null,"updated_at"?: string,"version"?: number
                   }
                   Relationships: [
                     {
@@ -120,6 +120,15 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"event_members_safe":
+{ Args: { "p_event_id": string }; Returns: Json
+                           },
+"event_workspace":
+{ Args: { "p_event_id"?: string }; Returns: Json
+                           },
+"manage_event_registration":
+{ Args: { "p_action": string,"p_event_id": string,"p_expected_version": number,"p_reason"?: string }; Returns: Json
+                           },
 "owned_event_summaries":
 { Args: { "p_event_id"?: string }; Returns: Json
                            },
@@ -127,6 +136,9 @@ isOneToOne: false
 { Args: { "p_event_id": string,"p_expected_version": number }; Returns: Json
                            },
 "update_draft_event":
+{ Args: { "p_event_id": string,"p_expected_version": number,"p_patch": Json }; Returns: Json
+                           },
+"update_published_event":
 { Args: { "p_event_id": string,"p_expected_version": number,"p_patch": Json }; Returns: Json
                            }
           }

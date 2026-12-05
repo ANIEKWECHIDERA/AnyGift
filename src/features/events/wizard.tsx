@@ -11,14 +11,14 @@ function Field({ field, label, help, error, children }: { field: keyof DraftForm
 }
 class SaveError extends Error { constructor(message: string, public conflict = false, public fields?: Errors) { super(message); } }
 const creationStorage = "anygift:event-creation-request:v1";
-export function EventWizard({ initial, timezone }: { initial?: EventSummary; timezone: string }) {
+export function EventWizard({ initial, timezone, settings = false }: { initial?: EventSummary; timezone: string; settings?: boolean }) {
   const router = useRouter();
   const [form,setForm] = useState<DraftForm>(() => initial ? formFrom(initial,timezone) : newForm(timezone));
   const [saved,setSaved] = useState(() => JSON.stringify(initial ? formFrom(initial,timezone) : newForm(timezone)));
   const [event,setEvent] = useState<EventSummary | undefined>(initial);
   const [step,setStep] = useState(0), [furthest,setFurthest] = useState(initial ? 4 : 0);
   const [busy,setBusy] = useState(false), [errors,setErrors] = useState<Errors>({});
-  const [message,setMessage] = useState(initial ? "Saved draft loaded." : "No draft saved yet. Add an event name to get started.");
+  const [message,setMessage] = useState(initial ? settings ? "Saved event settings loaded." : "Saved draft loaded." : "No draft saved yet. Add an event name to get started.");
   const [failed,setFailed] = useState(false), [conflict,setConflict] = useState(false);
   const [recovery,setRecovery] = useState<string | null>(null);
   const mounted = useRef(false);
@@ -40,7 +40,7 @@ export function EventWizard({ initial, timezone }: { initial?: EventSummary; tim
   }
   function go(index: number) {
     if (index > step) {
-      const validation = validateForm(form);
+      const validation = validateForm(form,settings);
       const invalid = stepFields.slice(0,index).findIndex(fields => fields.some(key => validation.errors[key]));
       if (invalid >= 0) {
         setErrors(validation.errors); setStep(invalid); setFailed(true);
@@ -59,7 +59,7 @@ export function EventWizard({ initial, timezone }: { initial?: EventSummary; tim
     return result.data;
   }
   async function save(): Promise<EventSummary | null> {
-    const validation = validateForm(form);
+    const validation = validateForm(form,settings);
     if (!validation.config) {
       setErrors(validation.errors); const index = stepFields.findIndex(fields => fields.some(key => validation.errors[key])); if (index >= 0) setStep(index);
       throw new SaveError("Check the highlighted fields. An event name, valid timezone, exchange type and valid settings are needed before saving.");
@@ -67,6 +67,7 @@ export function EventWizard({ initial, timezone }: { initial?: EventSummary; tim
     setErrors({});
     let current = event;
     if (!current) {
+      if (settings) throw new SaveError("Load an existing published event before editing settings.");
       if (!creationKey.current) {
         try {
           const stored = sessionStorage.getItem(creationStorage);
@@ -83,14 +84,17 @@ export function EventWizard({ initial, timezone }: { initial?: EventSummary; tim
       current = result.data as EventSummary; setEvent(current);
       window.history.replaceState(null,"",`/create/${current.id}`);
     }
-    const updated = await request(`/api/v1/events/${current.id}`,"PATCH",{ expected_version:current.version,config:validation.config }) as EventSummary;
+    const updated = await request(`/api/v1/events/${current.id}${settings ? "/settings" : ""}`,"PATCH",{ expected_version:current.version,config:validation.config }) as EventSummary;
     setEvent(updated); setSaved(JSON.stringify(form)); setMessage("All changes saved."); setRecovery(null);
-    try { sessionStorage.removeItem(creationStorage); } catch { /* Confirmed save remains resumable by its URL. */ }
+    if (settings) router.refresh();
+    if (!settings) {
+      try { sessionStorage.removeItem(creationStorage); } catch { /* Confirmed draft save remains resumable by its URL. */ }
+    }
     return updated;
   }
   async function act(intent: "continue" | "save" | "exit" | "publish") {
     if (pending.current || conflict) return;
-    pending.current=true; setBusy(true); setFailed(false); setMessage(intent === "publish" ? "Saving and publishing…" : "Saving draft…");
+    pending.current=true; setBusy(true); setFailed(false); setMessage(intent === "publish" ? "Saving and publishing…" : settings ? "Saving event settings…" : "Saving draft…");
     try {
       if (intent === "publish") {
         const validation = validateForm(form,true);
@@ -99,7 +103,7 @@ export function EventWizard({ initial, timezone }: { initial?: EventSummary; tim
       const current = publishVersion.current !== null && event ? event : await save();
       if (!current) return;
       if (intent === "continue") go(Math.min(step+1,4));
-      if (intent === "exit") { allowNavigation.current=true; router.push("/dashboard"); }
+      if (intent === "exit") { allowNavigation.current=true; router.push(settings && current ? `/events/${current.id}` : "/dashboard"); }
       if (intent === "publish") {
         publishVersion.current ??= current.version;
         const published = await request(`/api/v1/events/${current.id}/publish`,"POST",{ expected_version:publishVersion.current }) as EventSummary;
@@ -115,16 +119,17 @@ export function EventWizard({ initial, timezone }: { initial?: EventSummary; tim
     const shared = { ...props(key),value:form[key],onChange:(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>)=>change(key,e.target.value),maxLength:max*2 };
     return <Field field={key} label={label} error={errors[key]} help={help}>{multiline ? <textarea {...shared} rows={3} /> : <input {...shared} autoComplete="off" />}</Field>;
   }
+  const labels = settings ? [...steps.slice(0,4),"Review settings"] : steps;
   const preview = { budget_type:form.budget_type,budget_min:form.budget_min || null,budget_max:form.budget_max || null,currency:form.currency };
   return <div className="event-wizard">
-    <Link href="/dashboard" className="nav-link"><ArrowLeft size={16} aria-hidden="true" /> My Events</Link>
+    {settings ? <><h1>Event settings</h1><p className="workspace-intro">Edit this pre-draw event. Save changes when you’re ready.</p></> : <><Link href="/dashboard" className="nav-link"><ArrowLeft size={16} aria-hidden="true" /> My Events</Link>
     <p className="eyebrow text-primary">A little planning. A lot of joy.</p><h1>Create a gift exchange</h1>
-    <p className="workspace-intro">Bring your people together. Save your draft at any step and return when you’re ready.</p>
-    <nav aria-label="Event creation progress"><ol className="wizard-progress">{steps.map((label,index) => <li key={label}><button type="button" disabled={busy || index>furthest} onClick={()=>go(index)} aria-label={`Step ${index+1}: ${label}`} aria-current={step===index ? "step" : undefined}><span className="step-number">{index<step ? <Check size={16} aria-label="Completed" /> : index+1}</span><span>{["Details","Budget","People","Options","Review"][index]}</span></button></li>)}</ol></nav>
-    <div className="wizard-save-state" role="status" aria-live="polite">{busy ? "Saving…" : dirty ? "Unsaved changes" : event ? "Saved draft" : "Not saved"}{event && <> · Version {event.version}</>}</div>
-    <form method="post" action="/api/v1/events" noValidate onSubmit={e=>{e.preventDefault();void act(step===4 ? "publish" : "continue");}} aria-busy={busy}>
+    <p className="workspace-intro">Bring your people together. Save your draft at any step and return when you’re ready.</p></>}
+    <nav aria-label={settings ? "Event settings progress" : "Event creation progress"}><ol className="wizard-progress">{labels.map((label,index) => <li key={label}><button type="button" disabled={busy || index>furthest} onClick={()=>go(index)} aria-label={`Step ${index+1}: ${label}`} aria-current={step===index ? "step" : undefined}><span className="step-number">{index<step ? <Check size={16} aria-label="Completed" /> : index+1}</span><span>{["Details","Budget","People","Options","Review"][index]}</span></button></li>)}</ol></nav>
+    <div className="wizard-save-state" role="status" aria-live="polite">{busy ? "Saving…" : dirty ? "Unsaved changes" : event ? settings ? "Saved settings" : "Saved draft" : "Not saved"}{event && <> · Version {event.version}</>}</div>
+    <form method="post" action="/api/v1/events" noValidate onSubmit={e=>{e.preventDefault();void act(step===4 ? settings ? "save" : "publish" : "continue");}} aria-busy={busy}>
       <fieldset disabled={busy || conflict} className="wizard-panel workspace-card">
-        <legend className="sr-only">{steps[step]}</legend><p className="supporting text-primary">Step {step+1} of 5</p><h2 ref={heading} tabIndex={-1}>{steps[step]}</h2>
+        <legend className="sr-only">{labels[step]}</legend><p className="supporting text-primary">Step {step+1} of 5</p><h2 ref={heading} tabIndex={-1}>{labels[step]}</h2>
         {step===0 && <>
           {text("name","Event name",100,false,"Required. Use 3–100 characters.")}
           {text("description","Description (optional)",1000,true,"Tell people what this exchange is about. Up to 1,000 characters.")}
@@ -161,13 +166,13 @@ export function EventWizard({ initial, timezone }: { initial?: EventSummary; tim
           {text("instructions","Additional event instructions (optional)",2000,true,"Up to 2,000 characters.")}
           <aside className="wizard-note"><h3>Every draw follows these rules</h3><ul className="matching-rules">{matchingRules.map(rule=><li key={rule}><Check size={16} aria-hidden="true"/>{rule}</li>)}</ul><p className="supporting text-muted">These matching rules are mandatory and cannot be changed.</p></aside>
         </>}
-        {step===4 && <><p className="text-muted">Check the details before inviting a little generosity into everyone’s year.</p>{validateForm(form).config && <EventReview event={validateForm(form).config!} edit={go}/>}<aside className="wizard-note"><p>Publishing opens registration. It does not generate assignments, send invitations or start a draw.</p><p>Published events cannot be edited through this draft wizard.</p></aside></>}
-        <div className="wizard-primary-actions">{step>0 && <button type="button" className="button button-secondary" onClick={()=>go(step-1)}><ArrowLeft size={16} aria-hidden="true"/>Back</button>}<button type="submit" className="button button-primary">{busy ? "Please wait…" : step===4 ? "Publish event" : "Continue"}{step<4 && <ArrowRight size={16} aria-hidden="true"/>}</button></div>
-        <div className="wizard-draft-actions"><button type="button" className="text-button" onClick={()=>void act("save")}><Save size={16} aria-hidden="true"/>Save draft</button><button type="button" className="text-button" onClick={()=>void act("exit")}>Save draft and exit</button></div>
+        {step===4 && <><p className="text-muted">Check the details before inviting a little generosity into everyone’s year.</p>{validateForm(form).config && <EventReview event={validateForm(form).config!} edit={go}/>}<aside className="wizard-note">{settings ? <p>Saving settings preserves the current lifecycle status and membership records. Registration controls are on Overview.</p> : <><p>Publishing opens registration. It does not generate assignments, send invitations or start a draw.</p><p>Published events cannot be edited through this draft wizard.</p></>}</aside></>}
+        <div className="wizard-primary-actions">{step>0 && <button type="button" className="button button-secondary" onClick={()=>go(step-1)}><ArrowLeft size={16} aria-hidden="true"/>Back</button>}<button type="submit" className="button button-primary">{busy ? "Please wait…" : step===4 ? settings ? "Save event settings" : "Publish event" : "Continue"}{step<4 && <ArrowRight size={16} aria-hidden="true"/>}</button></div>
+        <div className="wizard-draft-actions">{!(settings && step===4) && <button type="button" className="text-button" onClick={()=>void act("save")}><Save size={16} aria-hidden="true"/>{settings ? "Save event settings" : "Save draft"}</button>}<button type="button" className="text-button" onClick={()=>void act("exit")}>{settings ? "Save and return to event" : "Save draft and exit"}</button></div>
       </fieldset>
     </form>
     {message && <p className="save-feedback" role={failed ? "alert" : "status"}>{message}</p>}
-    {conflict && <div className="wizard-note" role="alert"><p>Your entered values remain on this page. Copy anything you want to keep, then load the saved event. No newer changes will be overwritten.</p><button type="button" className="button button-secondary" onClick={()=>{allowNavigation.current=true;window.history.replaceState(null,"",`/create/${recovery || event?.id}`);window.location.reload();}}>Reload saved event</button></div>}
+    {conflict && <div className="wizard-note" role="alert"><p>Your entered values remain on this page. Copy anything you want to keep, then load the saved event. No newer changes will be overwritten.</p><button type="button" className="button button-secondary" onClick={()=>{allowNavigation.current=true;window.history.replaceState(null,"",settings ? `/events/${event?.id}/settings` : `/create/${recovery || event?.id}`);window.location.reload();}}>Reload saved event</button></div>}
     <noscript><p>JavaScript is required to create and save an event. You can still navigate your account workspace.</p></noscript>
   </div>;
 }

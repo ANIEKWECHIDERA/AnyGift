@@ -104,3 +104,25 @@ These contracts supersede the proposed event settings/lifecycle rows above for t
 Summary fields: id, name, description, theme, status, exchange_date, exchange_time, exchange_at, timezone, exchange_type, location, budget_type, budget_min, budget_max, currency, registration_mode, participant_limit, organiser_participates, registration_deadline, anonymous_chat_enabled, identity_reveal_enabled, instructions, version, created_at, updated_at, published_at. Nullable initial fields remain null. Amounts are decimal strings; date is YYYY-MM-DD; local time HH:mm[:ss]; timestamps explicit-offset ISO instants. Draft patch fields are the configuration fields above excluding id/status/version/protected timestamps; money strings only. Unknown keys, including organiser/member/cover fields, fail.
 
 Errors: 400 INVALID_INPUT (optional field errors), 401 UNAUTHENTICATED, 403 FORBIDDEN/ORIGIN_REJECTED, 404 NOT_FOUND (identical for nonexistent/other owner), 409 VERSION_CONFLICT/LIFECYCLE_CONFLICT, 503 UNAVAILABLE. Version conflict never auto-merges. Publication retry with original immediately-prior version is safe; draft updates after publication fail. No other lifecycle endpoints exist. The initial POST deliberately uses a constant empty configuration; the UI validates minimum details before this call, then saves them with PATCH.
+
+## Implemented Task 3.3 management API
+
+This supersedes the Task 3.2 owner-only GET restriction. Existing creation, draft PATCH and publication contracts remain unchanged. All endpoints independently verify Auth/current active status and appropriate event authority. Same-origin JSON mutations, <=16 KiB, cookie propagation and private/no-store responses remain.
+
+| Method/path | Input | Success/access |
+| --- | --- | --- |
+| GET /api/v1/events | filter: all, organising, participating or drafts; default all | 200 authorised event-view array, deduplicated; invalid filter 400 |
+| GET /api/v1/events/:id | none | 200 owner or confirmed participant view; inaccessible/nonexistent 404 |
+| GET /api/v1/events/:id/members | none | 200 safe actual roster, controlling owner only |
+| PATCH /api/v1/events/:id/settings | {expected_version,config} | 200 safe summary, only owned open/closed events; original PATCH stays draft-only |
+| POST /api/v1/events/:id/close-registration | {expected_version,confirmed:true} | 200 committed/retried close summary |
+| POST /api/v1/events/:id/reopen-registration | {expected_version,confirmed:true} | 200 committed/retried reopen summary; invalid/expired dates 400 |
+| POST /api/v1/events/:id/cancel | {expected_version,confirmed:true,reason?:string or null} | 200 committed/retried cancellation; nonempty reason required for published event |
+
+Unknown fields fail; reason is allowed only for cancellation. Version is a positive PostgreSQL integer. The settings whitelist is identical to the wizard configuration, never IDs, organiser, status, version assignment, timestamps, reveal/archive/draw references, cover uploads or creation/retry metadata. Reuse all four budget modes, exact decimal strings, NGN/USD/GBP/EUR and optional explicit calendar/instant intent. Full resulting published validity is checked again under the database lock.
+
+GET event views extend the original safe summary with viewer_is_organiser, viewer_is_participant, occupied_places, available_places, server_now, registration_availability (available/not_open/deadline_passed/full), cancelled_at; cancellation_reason exists only for the controlling owner. Mutation summaries retain the original safe summary shape; refresh GET to obtain current management metadata. Member fields: id (membership ID), display_name, is_organiser, is_participant, membership_status, approval_status, joined_at, accepted_at. No user IDs, private notes or contacts.
+
+Errors retain INVALID_INPUT 400, UNAUTHENTICATED 401, FORBIDDEN/ORIGIN_REJECTED 403, NOT_FOUND 404, VERSION_CONFLICT/LIFECYCLE_CONFLICT 409, UNAVAILABLE 503. Participants receive 404 on owner-only targets, just like unrelated accounts; API permission never comes from navigation visibility. Database routines use 42501/P0002/40001/55000/22023 mapped to safe messages, never raw SQL. Cancel/close/reopen exact retries are tied to the protected last-operation receipt. Changing cancellation reason on a lost-response retry conflicts. No permanent deletion/restoration or post-draw management endpoint exists.
+
+Workspace: /events/[eventId] Overview; /people read-only roster; /settings More/settings; /draw and /updates explicitly unavailable. /dashboard?filter=... selects My Events views. Each page independently enforces identity/active status/event authority. Participants get Overview only; direct organiser subpage attempts fail.

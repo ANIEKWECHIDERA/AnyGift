@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-04 - Task 3.3: event dashboard and management
+
+- Added organiser Overview/People/Draw/Updates/More navigation, event identity/status/role, safe account/sign-out links, refreshed event identity after settings saves, authorised event switching and responsive event workspace. Draw/Updates remain explicitly unavailable.
+- Added actual role-aware All/Organising/Participating/Drafts filtering, deterministic ordering, deduplicated dual roles and minimal confirmed-participant summaries. Read-only People omits account IDs, contacts and confidential membership notes.
+- Reused wizard validation/forms for published pre-draw settings through a separate settings endpoint/RPC; kept the original draft PATCH contract. Added full validity/capacity checks and atomic organiser participation updates under existing event locks/versions.
+- Added close/reopen/cancel transactions, exact last-operation retry receipts, database-clock effective registration availability and protected cancellation metadata. Published cancellation requires explicit confirmation and a confidential reason; shared records remain and cancelled events are read-only. No scheduler, notification or draw is triggered.
+- Added one local migration, actual generated types, explicit least-privilege RPC grants, 66 pgTAP checks, 12 genuine management/JWT tests, seven real-auth browser cases and three infrastructure/model checks. Existing 379 SQL, 23 integration, 61 browser and 33 infrastructure cases remain. Historical wizard screenshots are preserved by moving current regression captures to ignored output.
+- Passed 445 pgTAP, 35 integration checks across four suites, 36 infrastructure and 68 browser cases; lint/typecheck/build, six-migration disposable replay, SQL lint, genuine OTP expiry and Mailpit rendering passed. Final live-announcement/contrast/nonce regression, loopback health and byte-identical type stability passed; see TASK_3_3_REPORT.md for initial failures/corrections. Captured 40 requested mobile/desktop light/dark screenshots.
+- Updated setup, API, architecture, database, business, design, security, tests, roadmap and completion report. No dependency changes, guard/firewall weakening, primary reset, hosted link, paid service, external send, commit, push or deployment. Stop before Task 3.4.
+
 ## 2026-12-04 - Task 3.2: event creation wizard
 
 - Added the five-step authenticated creation/resume wizard, complete review/edit links, honest save/failure/conflict states, safe initial creation retries, explicit save/exit and separate database-confirmed publication. Reused the account workspace, public-key SSR clients and appearance system.

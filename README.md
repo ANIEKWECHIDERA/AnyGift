@@ -3,7 +3,20 @@
 AnyGift is a mobile-first, year-round gift exchange application. Sprint 1's public frontend and Task 2.1's local Supabase infrastructure are verified. Task 2.1B resolved local networking with Docker Desktop's native Localhost-only setting; no firewall modifications were needed. Task 2.2 adds verified identity database tables and access controls; Task 2.3 implements local passwordless email OTP and cookie sessions. Task 2.4 adds the authenticated My Events, My Profile and Account Settings workspace. Task 3.1 adds the event/membership database foundation and protected draft-creation RPC; Task 3.2 adds the five-step event creation wizard, draft persistence, publication and minimal organiser-owned My Events.
 
 
-## Event creation wizard - Task 3.2
+
+## Event dashboard and management - Task 3.3
+
+After the existing local setup, apply `npx --no-install supabase migration up`, regenerate with `npm run db:types`, then `npm run dev -- --hostname 127.0.0.1`. Sign in with a genuine local email code from Mailpit. Supabase remains local-only on API 54321, DB 54322, Studio 54323 and Mailpit 54324; no new environment variables or credentials.
+
+My Events at `/dashboard` offers All/Organising/Participating/Drafts with actual event roles and deterministic newest-created/UUID ordering. Dual-role organisers appear once in All. Published `/events/[eventId]` now opens organiser Overview, with People, Draw, Updates and More navigation. `/people` shows safe actual memberships; `/settings` reuses the wizard to edit published pre-draw settings. Draw/Updates are explicit future-feature pages. Confirmed participant-only memberships get a minimal authorised Overview without organiser powers. Drafts continue in `/create/[eventId]`.
+
+Overview shows real capacity and database-clock availability. An expired open deadline leaves stored status open but displays unavailable; refresh for a new timestamped check. Close/reopen/cancel require confirmation and expected versions. Reopening or saving published settings requires correcting/removing expired optional dates/deadline. Published cancellation needs a confidential reason; history/memberships remain, the reason is organiser-only and cancelled settings are read-only. No notifications or draws are triggered.
+
+The original draft PATCH contract stays draft-only. Published changes use PATCH `/api/v1/events/:id/settings`; new members/close-registration/reopen-registration/cancel endpoints follow the same private versioned JSON/origin rules. SQL locks and exact retry receipts prevent silent overwrite/double transitions. See [Task 3.3 report](docs/TASK_3_3_REPORT.md), [API contracts](docs/API_SPEC.md) and [screenshots](artifacts/task-3-3/README.md).
+
+Run the existing lint/typecheck/build/test/test:db/test:infra/health commands. New focused command: `npm run test:events:management`; browser subset: `npx --no-install playwright test tests/e2e/event-management.spec.js --workers=1` after a completed build, with no other browser server running. Preserve `.env.local` exclusions. No primary reset, hosted link, commit, push or deployment. Stop after Task 3.3; invitations, registration/approval/removal, gifting, matching, messaging, notification/audit integration and post-draw operations remain deferred.
+
+## Event creation wizard - Task 3.2 (historical milestone)
 
 Start Docker Desktop with its existing native Localhost-only setting, then run `npm ci`, `npm run supabase:start`, `npx --no-install supabase migration up`, `npm run supabase:env`, `npm run db:types` and `npm run dev`. Use the actual generated, Git-ignored .env.local; never add a service key. Open http://localhost:3000, sign in with a fictional development email and retrieve its genuine code from Mailpit http://127.0.0.1:54324. API http://127.0.0.1:54321, Studio http://127.0.0.1:54323 and PostgreSQL 127.0.0.1:54322 remain loopback-only. Existing installation/troubleshooting/stop instructions below still apply.
 
