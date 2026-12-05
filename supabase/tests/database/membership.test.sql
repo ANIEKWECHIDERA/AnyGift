@@ -4,7 +4,7 @@ select has_column('public','event_members','registration_history','completed reg
 select has_column('public','join_requests','registration_round','request belongs to one round');
 select has_column('public','invitations','rejoining_member_id','account binding uses existing membership');
 select has_column('public','invitations','rejoining_from_version','authorisation binds exact terminal state');
-select is((select count(*)::integer from pg_tables where schemaname='public'),6,'no premature audit/notification tables');
+select is((select count(*)::integer from pg_tables where schemaname='public'),8,'only approved tables, no premature audit/notification tables');
 select ok(not has_column_privilege(role,'public.event_members','registration_history',privilege),role||' cannot access history via raw '||privilege)
  from unnest(array['anon','authenticated']) role cross join unnest(array['SELECT','INSERT','UPDATE']) privilege;
 select ok(has_column_privilege('service_role','public.event_members','registration_history','SELECT'),'existing trusted read-only inspection grant retained');

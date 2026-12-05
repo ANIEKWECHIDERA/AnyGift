@@ -1,6 +1,6 @@
 # Database specification
 
-> Current Sprint 3 implementation: [SPRINT_3_SUMMARY.md](SPRINT_3_SUMMARY.md). Earlier milestone sections describe their historical checkpoint.
+> Current gifting foundation: [TASK_4_1_REPORT.md](TASK_4_1_REPORT.md). Sprint 3 scope is recorded in [SPRINT_3_SUMMARY.md](SPRINT_3_SUMMARY.md); earlier milestone sections are historical.
 
 ## Implemented identity schema — Task 2.2, 4 December 2026
 
@@ -340,3 +340,17 @@ Applied locally: `20261205093130_membership_management.sql`, after the ten prese
 - New authenticated RPCs: membership_management(uuid), remove_event_participant(uuid,integer,integer,text), authorise_member_rejoining(uuid,integer,integer,uuid,integer DEFAULT 7), accept_member_rejoining(uuid,integer,integer,text). All normal authority derives from Auth identity; no submitted organiser/user ID is trusted.
 
 Owner-only management includes private reasons and snapshots; participant history removes removal_reason and invitation_id. Existing raw safe column grants/RLS remain; ordinary raw history reads/writes and raw invitation/request access are denied. Existing service_role read-only events/members inspection remains trusted; it cannot execute normal mutation RPCs. All new SECURITY DEFINER entry points are postgres-owned, use empty search_path and restricted authenticated EXECUTE. No audit-log platform is claimed. See [SPRINT_3_SUMMARY.md](SPRINT_3_SUMMARY.md) and API_SPEC.md for transitions, privileges and receipt/version policy.
+
+## Task 4.1 actual gifting database foundation
+
+Current schema has eight public RLS tables. Three CLI-generated local migrations follow the eleven unchanged Sprint 3 migrations: `20261205104205_gifting_profile_foundation.sql`, `20261205105308_gifting_input_hardening.sql`, `20261205110456_gifting_save_type_clarity.sql`. The latter two preserve applied history while tightening URL validation/maintenance locking and satisfying strict SQL lint. No primary reset or assignment/media/audit table was added.
+
+`gift_profiles` has 18 columns: id UUID PK; event_id UUID events CASCADE; member_id UUID UNIQUE with (event_id,member_id) FK to event_members(event_id,id) CASCADE; nullable gift_preference_mode enum wishlist/surprise; favourite_colours text[] NOT NULL DEFAULT {}; nullable hobbies, favourite_brands, clothing_size, shoe_size, gifts_to_avoid, gift_restrictions, personal_note; nullable completed_at timestamptz and confirmed_epoch bigint as a pair; positive version int default1; private save_receipt JSONB; database-managed created_at/updated_at timestamptz. Unique(event_id,id) also indexes event FK/cascade lookups. Ownership/creation identity is immutable.
+
+`wishlist_items` has eight columns: id UUID PK, gift_profile_id UUID FK gift_profiles CASCADE, item_name text NOT NULL, optional description/product_url, display_order int1-4, database-managed created_at/updated_at. DEFERRABLE INITIALLY DEFERRED UNIQUE(gift_profile_id,display_order) enforces four slots and supports swaps without changing item IDs. All rows are active suggestions; there is no hidden soft-delete list. Composite member FK prevents cross-event profiles. Deferred profile/item triggers enforce zero items for null/surprise mode and structural validity whenever completed_at exists. Parent-event lock triggers protect trusted direct maintenance as well as ordinary RPC event-first locking.
+
+Limits (Unicode characters except canonical ASCII URLs): item120, description500, URL2048, at most10 colours of40 each, hobbies500, brands300, clothing80, shoes80, avoid500, restrictions500, note1000. Meaningful names/colours cannot be blank; optional blank text becomes null. Multiline text permits newline/tab/CR; names/sizes/colours reject controls. URLs require canonical ordinary HTTP(S), no credentials, controls/backslashes/encoded controls/malformed percent escapes; application WHATWG normalisation supports international host/path input. No URL is fetched.
+
+`event_members.gifting_epoch` is a protected positive bigint default1. Its trigger advances only when accepted gift-participation eligibility changes. An old completed timestamp survives as history but cannot confer readiness unless confirmed_epoch matches the current epoch. Profiles/items survive withdrawal/removal/non-participation, remain inaccessible while ineligible, and need explicit fresh confirmation after rejoining/owner participation resumes. Current account inactivity also excludes readiness; reactivation without a new membership period retains that period's confirmation.
+
+Normal roles have no raw table or column privileges, including service_role. Owner-only RLS SELECT policies are defence in depth; authenticated reads/writes use three filtered RPCs. Only my_gift_profile, save_my_gift_profile and event_gifting_completion are new public RPCs. Private helpers/trigger functions are denied except the authenticated policy predicates; no private schema USAGE is added. Full exact schema/constraints/privilege/retry/version contracts are in [TASK_4_1_REPORT.md](TASK_4_1_REPORT.md).

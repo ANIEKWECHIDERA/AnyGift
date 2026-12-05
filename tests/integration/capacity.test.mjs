@@ -29,6 +29,6 @@ test("bounded genuine JWT capacity stress at 3, 10, 25 and 50 with both organise
  });
  const sample=f.owned.at(-1);
  const plans=sql(`explain (analyze,buffers,format json) select count(*) from public.event_members where event_id=${literal(sample)} and is_participant and membership_status='accepted' and approval_status in ('approved','not_required');`);
- mkdirSync("artifacts/task-3-6",{recursive:true});writeFileSync("artifacts/task-3-6/capacity-results.json",JSON.stringify({measured_at:new Date().toISOString(),environment:"Local Docker Desktop; RPC latency includes HTTP, not Auth setup or context reads",results:measurements,occupancy_query_plan:JSON.parse(plans)},null,2)+"\n");
+ mkdirSync("test-results/task-3-6-capacity-regression",{recursive:true});writeFileSync("test-results/task-3-6-capacity-regression/capacity-results.json",JSON.stringify({measured_at:new Date().toISOString(),environment:"Local Docker Desktop; RPC latency includes HTTP, not Auth setup or context reads",results:measurements,occupancy_query_plan:JSON.parse(plans)},null,2)+"\n");
  }finally{await f.cleanup();}
 });

@@ -39,7 +39,7 @@ test("approved foundation migration scope retains explicit grants and disables s
   assert.equal(config.db.migrations.enabled, true);
   assert.equal(config.db.seed.enabled, false);
   assert.deepEqual(config.db.seed.sql_paths, []);
-  assert.deepEqual(readdirSync(new URL("../../supabase/migrations/", import.meta.url)).filter((name) => name.endsWith(".sql")), ["20261204154846_identity_foundation.sql", "20261204190000_active_profile_writes.sql", "20261204190001_event_membership_foundation.sql", "20261204190002_event_creation_input_hardening.sql", "20261204203610_event_wizard_operations.sql", "20261204215146_event_management.sql", "20261205002808_invitation_management.sql", "20261205013204_participant_registration.sql", "20261205014112_registration_workspace_views.sql", "20261205015831_registration_secret_proof.sql", "20261205093130_membership_management.sql"]);
+  assert.deepEqual(readdirSync(new URL("../../supabase/migrations/", import.meta.url)).filter((name) => name.endsWith(".sql")), ["20261204154846_identity_foundation.sql", "20261204190000_active_profile_writes.sql", "20261204190001_event_membership_foundation.sql", "20261204190002_event_creation_input_hardening.sql", "20261204203610_event_wizard_operations.sql", "20261204215146_event_management.sql", "20261205002808_invitation_management.sql", "20261205013204_participant_registration.sql", "20261205014112_registration_workspace_views.sql", "20261205015831_registration_secret_proof.sql", "20261205093130_membership_management.sql", "20261205104205_gifting_profile_foundation.sql", "20261205105308_gifting_input_hardening.sql", "20261205110456_gifting_save_type_clarity.sql"]);
 });
 
 test("only safe environment placeholders are tracked; local values and private keys are ignored", () => {

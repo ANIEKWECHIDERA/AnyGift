@@ -1,6 +1,6 @@
 # Acceptance and test plan
 
-> Current Sprint 3 implementation: [SPRINT_3_SUMMARY.md](SPRINT_3_SUMMARY.md). Earlier milestone sections describe their historical checkpoint.
+> Current gifting foundation: [TASK_4_1_REPORT.md](TASK_4_1_REPORT.md). Sprint 3 scope is recorded in [SPRINT_3_SUMMARY.md](SPRINT_3_SUMMARY.md); earlier milestone sections are historical.
 
 ## Task 2.2 executed checks — 4 December 2026
 
@@ -150,3 +150,11 @@ The SQL suite retains the 597 baseline checks with actual column inventories upd
 Deadline tests use an explicit authoritative clock for exact microsecond equality and move the deadline within the held event transaction after observing waiting backends; no arbitrary timing sleep is used to prove a race. Exchange date-only versus explicit midnight and international/DST gap/fold tests remain. Registration deadlines have no date-only representation. Performance observations include real local RPC/HTTP samples and EXPLAIN ANALYZE; they are not production guarantees.
 
 Run lint, typecheck, production build, npm test (after build), test:db, test:infra, supabase:health, test:auth:mail, slow test:auth:expiry, `npx --no-install supabase db lint --schema public --schema private --fail-on warning --agent no`, actual db:types stability and git diff --check. Do not overlap builds/browser servers. Final actual counts, corrections, unperformed manual checks and measured results are recorded in TASK_3_6_REPORT.md; avoid summing focused reruns as unique coverage.
+
+## Task 4.1 gifting verification
+
+New `npm run test:gifting` uses genuine local Auth JWTs and protected RPC/REST operations. It covers lazy/not-started reads, drafts/explicit wishlist/Surprise me completion, exact limits/URL failures, atomic invalid saves, stable item identities/reorder/remove, discard confirmation, exact retries/no-ops/stale versions, ownership/privacy/raw ACLs, member ineligibility and rejoining/owner-resumption confirmation, closed/deadline/post-draw rules and shared retention. Distinct blocked PostgreSQL backends prove concurrent creation (including same key), competing updates/fourth-item changes, and existing-profile update races with withdrawal/removal/cancellation/owner participation. Final persisted profile/item/eligibility/version state is inspected.
+
+New gifting pgTAP tests cover schema/enums/keys/constraints, RLS/ACL/function security, raw structural failures and current completion. Existing671 assertions retain their coverage with only approved table/member-column inventories updated. Five pure-contract tests cover Unicode boundaries, explicit mode completion, URL canonicalisation/bypasses and protected/order fields; existing49 infrastructure cases remain. Three new real-OTP SSR/API browser cases retain all85 previous cases and verify own API access, private indicators, strict input/origin/version checks and the still-upcoming Gifting page. No screenshot of real credentials/private participant data is produced. Old Task3.6 browser and capacity outputs now go to ignored regression directories to preserve historical artifacts.
+
+Run lint, typecheck, production build, npm test, test:db (now includes test:gifting and fourteen-migration disposable replay), test:infra, supabase:health, test:auth:expiry, test:auth:mail, actual type regeneration/stability, SQL lint(public/private fail-on warning) and git diff --check. Do not overlap a build with browser servers. Test:db retains all 96 prior JWT/REST cases including both60-account stress runs. Final actual counts and limitations are in [TASK_4_1_REPORT.md](TASK_4_1_REPORT.md); do not count focused reruns as extra unique tests.

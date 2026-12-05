@@ -1,6 +1,6 @@
 # Security and privacy
 
-> Current Sprint 3 implementation: [SPRINT_3_SUMMARY.md](SPRINT_3_SUMMARY.md). Earlier milestone sections describe their historical checkpoint.
+> Current gifting foundation: [TASK_4_1_REPORT.md](TASK_4_1_REPORT.md). Sprint 3 scope is recorded in [SPRINT_3_SUMMARY.md](SPRINT_3_SUMMARY.md); earlier milestone sections are historical.
 
 ## Task 2.2 implemented identity boundary
 
@@ -118,3 +118,13 @@ New entry points retain empty search_path SECURITY DEFINER, explicit authenticat
 New JSON endpoints enforce same-origin/CSRF, bounded 4 KiB bodies, confirmation, strict keys and non-disclosing errors. Tests cover cross-account, anon/service-role, suspended/deletion_pending, unconfirmed email, raw REST writes, owner invariants, stale versions, wrong stage/lifecycle, preserved history and separate-backend races. Authorisation is not a public token; ordinary preview/claim/decline/regenerate explicitly rejects bound grants. Existing original-secret proof, encrypted continuation and phone guards remain intact.
 
 Cancellation has no new participation pathway; success retries acknowledge actual current state without a new transition. Runtime Supabase loopback guard remains unchanged. No real contacts, external sends or privileged keys enter screenshots. Upstream bearer URL/body/cookie log redaction, distributed throttling, full audit/outbox, privacy retention/erasure, secure phone verification and independent device/security review remain launch dependencies. These tests do not prove complete security or production readiness.
+
+## Task 4.1 private gifting boundary
+
+Only current active accepted/approved gift-participation owners may retrieve/save private per-event preferences. Event ownership or participation in the same event never grants another member's preference access. Both tables have explicit revoke-all (PUBLIC/anon/authenticated/service_role/Auth admin), RLS SELECT predicates restricted to eligible owner and no mutation policy. Ordinary operations use authenticated-only filtered SECURITY DEFINER RPCs with postgres owner, empty search_path, qualified objects, active-profile/event locks and strict field/version checks. Raw SELECT/writes remain denied even to an eligible owner or service-role API client. Policy predicates are tested separately using an uncommitted rollback-only SELECT grant; deployed privileges are not widened.
+
+A protected membership epoch invalidates old confirmation across participation periods without deleting sensitive records. Readiness checks actual current structure/active membership/account/lifecycle/confirmation, never completed_at alone. Parent-event locks coordinate preferences with removal, withdrawal, rejoining, participation and cancellation. Owner indicators contain only member_id/state and counts. Existing People/My Events/registration/public previews do not gain preferences. No assigned-giver permission or post-draw edit is introduced.
+
+Same-origin JSON,64KiB bounds, exact keys, Unicode/control/URL validation and safe non-disclosing errors apply independently of the database. Product links are normalised with WHATWG URL and stored as constrained ASCII HTTP(S); credentials, control/backslash bypasses and malformed escapes are rejected. No fetch, metadata scraping, redirect following or image request is performed. Future rendering must use escaped plain text and external anchors with noopener/noreferrer and no-referrer; never trusted HTML or a server URL-fetch proxy.
+
+Shared retention FKs remain restrictive. Withdrawal/removal/inactivity does not erase a profile; inactive data is inaccessible through active-owner operations. Explicit wishlist removal deletes those suggestions; no complete edit/audit history exists. Privacy retention/erasure, audit/outbox, secure phone verification, production abuse/log redaction and assignment-aware access remain launch/later-task work. No new secret, environment variable, provider, bucket, external send, hosted project or network exposure was added. See [TASK_4_1_REPORT.md](TASK_4_1_REPORT.md).

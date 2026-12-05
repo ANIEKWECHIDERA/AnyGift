@@ -27,14 +27,14 @@ isOneToOne: true
                   ]
                 },"event_members": {
                   Row: {
-                    "accepted_at": string,"approval_status": Database["public"]['Enums']["approval_status"],"approved_at": string | null,"created_at": string,"display_name": string | null,"event_id": string,"id": string,"invitation_id": string | null,"is_organiser": boolean,"is_participant": boolean,"joined_at": string,"membership_status": Database["public"]['Enums']["membership_status"],"registration_history": NonNullable<Json>,"removal_reason": string | null,"removed_at": string | null,"updated_at": string,"user_id": string,"version": number,"withdrawn_at": string | null
+                    "accepted_at": string,"approval_status": Database["public"]['Enums']["approval_status"],"approved_at": string | null,"created_at": string,"display_name": string | null,"event_id": string,"gifting_epoch": number,"id": string,"invitation_id": string | null,"is_organiser": boolean,"is_participant": boolean,"joined_at": string,"membership_status": Database["public"]['Enums']["membership_status"],"registration_history": NonNullable<Json>,"removal_reason": string | null,"removed_at": string | null,"updated_at": string,"user_id": string,"version": number,"withdrawn_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "accepted_at"?: string,"approval_status"?: Database["public"]['Enums']["approval_status"],"approved_at"?: string | null,"created_at"?: string,"display_name"?: string | null,"event_id": string,"id"?: string,"invitation_id"?: string | null,"is_organiser"?: boolean,"is_participant"?: boolean,"joined_at"?: string,"membership_status"?: Database["public"]['Enums']["membership_status"],"registration_history"?: NonNullable<Json>,"removal_reason"?: string | null,"removed_at"?: string | null,"updated_at"?: string,"user_id": string,"version"?: number,"withdrawn_at"?: string | null
+                    "accepted_at"?: string,"approval_status"?: Database["public"]['Enums']["approval_status"],"approved_at"?: string | null,"created_at"?: string,"display_name"?: string | null,"event_id": string,"gifting_epoch"?: number,"id"?: string,"invitation_id"?: string | null,"is_organiser"?: boolean,"is_participant"?: boolean,"joined_at"?: string,"membership_status"?: Database["public"]['Enums']["membership_status"],"registration_history"?: NonNullable<Json>,"removal_reason"?: string | null,"removed_at"?: string | null,"updated_at"?: string,"user_id": string,"version"?: number,"withdrawn_at"?: string | null
                   }
                   Update: {
-                    "accepted_at"?: string,"approval_status"?: Database["public"]['Enums']["approval_status"],"approved_at"?: string | null,"created_at"?: string,"display_name"?: string | null,"event_id"?: string,"id"?: string,"invitation_id"?: string | null,"is_organiser"?: boolean,"is_participant"?: boolean,"joined_at"?: string,"membership_status"?: Database["public"]['Enums']["membership_status"],"registration_history"?: NonNullable<Json>,"removal_reason"?: string | null,"removed_at"?: string | null,"updated_at"?: string,"user_id"?: string,"version"?: number,"withdrawn_at"?: string | null
+                    "accepted_at"?: string,"approval_status"?: Database["public"]['Enums']["approval_status"],"approved_at"?: string | null,"created_at"?: string,"display_name"?: string | null,"event_id"?: string,"gifting_epoch"?: number,"id"?: string,"invitation_id"?: string | null,"is_organiser"?: boolean,"is_participant"?: boolean,"joined_at"?: string,"membership_status"?: Database["public"]['Enums']["membership_status"],"registration_history"?: NonNullable<Json>,"removal_reason"?: string | null,"removed_at"?: string | null,"updated_at"?: string,"user_id"?: string,"version"?: number,"withdrawn_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -75,6 +75,32 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"gift_profiles": {
+                  Row: {
+                    "clothing_size": string | null,"completed_at": string | null,"confirmed_epoch": number | null,"created_at": string,"event_id": string,"favourite_brands": string | null,"favourite_colours": (string)[],"gift_preference_mode": Database["public"]['Enums']["gift_preference_mode"] | null,"gift_restrictions": string | null,"gifts_to_avoid": string | null,"hobbies": string | null,"id": string,"member_id": string,"personal_note": string | null,"save_receipt": Json | null,"shoe_size": string | null,"updated_at": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "clothing_size"?: string | null,"completed_at"?: string | null,"confirmed_epoch"?: number | null,"created_at"?: string,"event_id": string,"favourite_brands"?: string | null,"favourite_colours"?: (string)[],"gift_preference_mode"?: Database["public"]['Enums']["gift_preference_mode"] | null,"gift_restrictions"?: string | null,"gifts_to_avoid"?: string | null,"hobbies"?: string | null,"id"?: string,"member_id": string,"personal_note"?: string | null,"save_receipt"?: Json | null,"shoe_size"?: string | null,"updated_at"?: string,"version"?: number
+                  }
+                  Update: {
+                    "clothing_size"?: string | null,"completed_at"?: string | null,"confirmed_epoch"?: number | null,"created_at"?: string,"event_id"?: string,"favourite_brands"?: string | null,"favourite_colours"?: (string)[],"gift_preference_mode"?: Database["public"]['Enums']["gift_preference_mode"] | null,"gift_restrictions"?: string | null,"gifts_to_avoid"?: string | null,"hobbies"?: string | null,"id"?: string,"member_id"?: string,"personal_note"?: string | null,"save_receipt"?: Json | null,"shoe_size"?: string | null,"updated_at"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "gift_profiles_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "gift_profiles_member_same_event"
+      columns: ["event_id","member_id"]
+isOneToOne: false
+      referencedRelation: "event_members"
+      referencedColumns: ["event_id","id"]
     }
                   ]
                 },"invitations": {
@@ -173,6 +199,26 @@ isOneToOne: false
                   Relationships: [
 
                   ]
+                },"wishlist_items": {
+                  Row: {
+                    "created_at": string,"description": string | null,"display_order": number,"gift_profile_id": string,"id": string,"item_name": string,"product_url": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description"?: string | null,"display_order": number,"gift_profile_id": string,"id"?: string,"item_name": string,"product_url"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string | null,"display_order"?: number,"gift_profile_id"?: string,"id"?: string,"item_name"?: string,"product_url"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "wishlist_items_gift_profile_id_fkey"
+      columns: ["gift_profile_id"]
+isOneToOne: false
+      referencedRelation: "gift_profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -196,6 +242,9 @@ isOneToOne: false
 "decline_event_invitation":
 { Args: { "p_token": string }; Returns: Json
                            },
+"event_gifting_completion":
+{ Args: { "p_event_id": string }; Returns: Json
+                           },
 "event_invitations":
 { Args: { "p_event_id": string,"p_request_id"?: string }; Returns: Json
                            },
@@ -210,6 +259,7 @@ isOneToOne: false
 "created_at": string,
 "display_name": string | null,
 "event_id": string,
+"gifting_epoch": number,
 "id": string,
 "invitation_id": string | null,
 "is_organiser": boolean,
@@ -251,6 +301,9 @@ isOneToOne: false
 "my_event_summaries":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"my_gift_profile":
+{ Args: { "p_event_id": string }; Returns: Json
+                           },
 "owned_event_summaries":
 { Args: { "p_event_id"?: string }; Returns: Json
                            },
@@ -272,6 +325,9 @@ isOneToOne: false
 "revoke_event_invitation":
 { Args: { "p_expected_version": number,"p_invitation_id": string }; Returns: Json
                            },
+"save_my_gift_profile":
+{ Args: { "p_complete"?: boolean,"p_config": Json,"p_discard_wishlist"?: boolean,"p_event_id": string,"p_expected_event_version": number,"p_expected_version": number,"p_request_id": string }; Returns: Json
+                           },
 "update_draft_event":
 { Args: { "p_event_id": string,"p_expected_version": number,"p_patch": Json }; Returns: Json
                            },
@@ -283,7 +339,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "account_status": "active"|"suspended"|"deletion_pending","approval_status": "not_required"|"pending"|"approved"|"rejected","budget_type": "fixed"|"range"|"maximum"|"none","event_status": "draft"|"registration_open"|"registration_closed"|"draw_completed"|"exchange_in_progress"|"completed"|"archived"|"cancelled","event_theme": "christmas"|"classic","exchange_type": "physical"|"virtual","invitation_delivery": "copy"|"manual_whatsapp"|"manual_email","invitation_status": "active"|"revoked"|"expired"|"claimed"|"declined","invitation_type": "general"|"individual","join_request_status": "pending"|"approved"|"rejected"|"withdrawn","membership_status": "accepted"|"withdrawn"|"removed","notification_channel": "whatsapp"|"email"|"in_app","registration_mode": "open"|"approval_required","theme_preference": "system"|"light"|"dark"
+            "account_status": "active"|"suspended"|"deletion_pending","approval_status": "not_required"|"pending"|"approved"|"rejected","budget_type": "fixed"|"range"|"maximum"|"none","event_status": "draft"|"registration_open"|"registration_closed"|"draw_completed"|"exchange_in_progress"|"completed"|"archived"|"cancelled","event_theme": "christmas"|"classic","exchange_type": "physical"|"virtual","gift_preference_mode": "wishlist"|"surprise","invitation_delivery": "copy"|"manual_whatsapp"|"manual_email","invitation_status": "active"|"revoked"|"expired"|"claimed"|"declined","invitation_type": "general"|"individual","join_request_status": "pending"|"approved"|"rejected"|"withdrawn","membership_status": "accepted"|"withdrawn"|"removed","notification_channel": "whatsapp"|"email"|"in_app","registration_mode": "open"|"approval_required","theme_preference": "system"|"light"|"dark"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -399,7 +455,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "account_status": ["active", "suspended", "deletion_pending"],"approval_status": ["not_required", "pending", "approved", "rejected"],"budget_type": ["fixed", "range", "maximum", "none"],"event_status": ["draft", "registration_open", "registration_closed", "draw_completed", "exchange_in_progress", "completed", "archived", "cancelled"],"event_theme": ["christmas", "classic"],"exchange_type": ["physical", "virtual"],"invitation_delivery": ["copy", "manual_whatsapp", "manual_email"],"invitation_status": ["active", "revoked", "expired", "claimed", "declined"],"invitation_type": ["general", "individual"],"join_request_status": ["pending", "approved", "rejected", "withdrawn"],"membership_status": ["accepted", "withdrawn", "removed"],"notification_channel": ["whatsapp", "email", "in_app"],"registration_mode": ["open", "approval_required"],"theme_preference": ["system", "light", "dark"]
+            "account_status": ["active", "suspended", "deletion_pending"],"approval_status": ["not_required", "pending", "approved", "rejected"],"budget_type": ["fixed", "range", "maximum", "none"],"event_status": ["draft", "registration_open", "registration_closed", "draw_completed", "exchange_in_progress", "completed", "archived", "cancelled"],"event_theme": ["christmas", "classic"],"exchange_type": ["physical", "virtual"],"gift_preference_mode": ["wishlist", "surprise"],"invitation_delivery": ["copy", "manual_whatsapp", "manual_email"],"invitation_status": ["active", "revoked", "expired", "claimed", "declined"],"invitation_type": ["general", "individual"],"join_request_status": ["pending", "approved", "rejected", "withdrawn"],"membership_status": ["accepted", "withdrawn", "removed"],"notification_channel": ["whatsapp", "email", "in_app"],"registration_mode": ["open", "approval_required"],"theme_preference": ["system", "light", "dark"]
           }
         }
 } as const

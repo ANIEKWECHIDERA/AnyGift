@@ -1,5 +1,31 @@
 # AnyGift — Make giving effortless.
 
+## Sprint 4 Task 4.1 - private gifting database foundation
+
+Event-specific gifting profiles and 0-4 wishlist suggestions now have protected database/API operations. Accepted active gift participants can lazily save drafts and explicitly complete Wishlist (1-4 suggestions) or Surprise me (zero suggestions); all personal preferences are optional. Participation changes invalidate old confirmation without deleting saved preferences. Organisers can retrieve completion states only, never another person's wishes/preferences.
+
+The participant Gifting page intentionally remains **Not available yet** until Task4.2. This milestone provides backend contracts, not a finished gifting form, readiness dashboard, assigned-giver access or draw. Current schema, API, privacy, completion/retry/version policy, tests and manual backend instructions are in [TASK_4_1_REPORT.md](docs/TASK_4_1_REPORT.md). Earlier milestone sections below are historical. No dependency or environment variable was added.
+
+Use the existing loopback-only Docker Desktop setup:
+
+```powershell
+npm ci
+npm run supabase:start
+npx --no-install supabase db push --local --yes --agent no
+npm run supabase:env
+npm run db:types
+npm run supabase:health
+npm run dev -- --hostname 127.0.0.1
+```
+
+Apply the three Task4.1 migrations in order without resetting primary data. Existing .env.local remains ignored and actual. Local app3000, API54321, PostgreSQL54322, Studio54323 and Mailpit54324 remain on this machine; do not expose/tunnel them. Stop services with npm run supabase:stop.
+
+New endpoints: GET/PUT `/api/v1/events/:id/my-profile` for the current eligible participant, and GET `/api/v1/events/:id/gifting-completion` for minimal controlling-owner indicators. Global account profile is separate. PUT is a complete snapshot with expected profile/event versions, stable request UUID, explicit complete/discard booleans and allowed config. Keep returned item IDs for editing; switching to Surprise me with saved items requires explicit discard. Never use a privileged key in the frontend. Future link rendering must escape plain text and use safe external anchors; this backend never fetches product links.
+
+Verify with `npm run lint`, `npm run typecheck`, `npm run build`, `npm test`, `npm run test:db`, `npm run test:infra`, `npm run supabase:health`, slow `npm run test:auth:expiry`, `npm run test:auth:mail`, SQL lint and whitespace checks. Focused backend command: `npm run test:gifting`; API browser subset: `npx --no-install playwright test tests/e2e/gifting.spec.js --workers=1`. Build before browser tests. Replay uses a disposable database; normal/stress fixtures clean up only their owned data.
+
+Task4.2/4.3, photos, recipient access, post-draw editing/notifications, matching/assignments, external delivery, full audit/retention workflows and production deployment remain deferred. No hosted link, purchase, primary reset, external send, commit, push or deployment occurred.
+
 ## Sprint 3 completion - Task 3.6
 
 People now supports protected pre-draw participant removal with a required internal reason and two-stage account-bound rejoining. The organiser authorises an existing rejected/withdrawn/removed member; that same active verified account must explicitly accept while registration and capacity permit. Authorisation reserves nothing and sends nothing. The original member, completed registration rounds and private request decisions are retained. Internal reasons never appear in participant views. Cancelled participant views explicitly state the event no longer operates.

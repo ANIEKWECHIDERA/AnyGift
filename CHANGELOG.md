@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-05 - Task 4.1: private gifting profile and wishlist foundation
+
+- Added eight-table RLS foundation with private gift_profiles/wishlist_items, exact field/URL/slot constraints, same-event membership integrity, lazy drafts, explicit completion and transactional identity-preserving wishlist saves.
+- Added protected participation epochs, rejoining/owner-resumption reconfirmation, profile/event versions, safe last-save retries and no-op detection; preferences remain private and retained across inactive participation.
+- Added own gifting GET/PUT and minimal owner completion GET APIs, canonical shared validation and authorised server utilities. The frontend Gifting page remains upcoming; no assigned-giver access, draw, photos, product fetching or notifications.
+- Added three CLI-generated local migrations without changing prior applied files, actual generated types, SQL/JWT/concurrency/input/real-OTP API tests, fourteen-migration replay and eight-table health inventory. No dependency or environment changes; previous guard and historical artifacts preserved.
+- Passed 88 browser, 839 pgTAP, 115 genuine JWT/REST and 54 infrastructure tests, real OTP expiry/Mailpit, lint/typecheck/build, fourteen-migration replay, strict SQL lint, type stability, whitespace and live IPv4/IPv6 isolation. Focused reruns overlap these counts.
+- Actual final commands/results and manual limitations are documented in docs/TASK_4_1_REPORT.md. Stop after Task4.1; no hosted infrastructure, primary reset, external send, commit, push or deployment.
+
 ## 2026-12-05 - Task 3.6: membership management and Sprint 3 verification
 
 - Added owner-only pre-draw removal with mandatory private reasons, preserved memberships and atomic capacity release; owner ownership cannot be removed or withdrawn.
