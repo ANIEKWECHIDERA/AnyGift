@@ -1,6 +1,17 @@
 # Architecture
 
-> Current implementation and Sprint 4 consolidation: [SPRINT_4_SUMMARY.md](SPRINT_4_SUMMARY.md). Actual Task 4.3 verification: [TASK_4_3_REPORT.md](TASK_4_3_REPORT.md). Earlier milestone sections and proposals are historical; current implemented sections take precedence.
+## Task 5.1 confidential storage boundary
+
+Confidential committed draw history lives exclusively in the existing private database schema. Public API exposure remains `public`; no application draw module, route, operational commit RPC or server privileged client is introduced. Existing explicit event, membership, gifting and readiness projections omit mappings and internal draw metadata. Generated types cover public schema only. The three protected event columns are schema metadata, not a client read contract.
+
+Immediate constraints handle row relationships and uniqueness; deferred private checks establish complete final draw/version/event state. Parent-event locks serialize private storage writes. Callers of future transactions must acquire the event lock explicitly before row writes: a BEFORE trigger cannot eliminate all row-lock inversion caused by an already started UPDATE. Normal clients cannot enter this storage path.
+
+Private mappings/rosters are historical. Durable first-draw references and database triggers guard registration/settings even if application lifecycle code later changes. Registration availability and the existing STABLE preliminary-readiness lifecycle gate now also check first history, preserving their response shapes. No second readiness implementation was added.
+
+The future commit design, account/Auth locking prerequisites, durable request-ledger proposal, safe receipts and reveal/audit boundaries are specified in [DRAW_TRANSACTION_DESIGN.md](DRAW_TRANSACTION_DESIGN.md). Those operations remain unimplemented. Event version alone cannot serialize out-of-band Auth/account moderation. No operational draw-race guarantee is asserted by schema constraint concurrency tests.
+
+
+> Current database milestone: [TASK_5_1_REPORT.md](TASK_5_1_REPORT.md); future operations: [DRAW_TRANSACTION_DESIGN.md](DRAW_TRANSACTION_DESIGN.md). Existing gifting/UI contract: [SPRINT_4_SUMMARY.md](SPRINT_4_SUMMARY.md). Earlier milestone sections and proposals are historical; current implemented sections take precedence.
 Modular monolith: Next.js App Router + React + strict TypeScript; Tailwind CSS, shadcn/ui, Lucide; CSS/SVG motion; PostgreSQL/Supabase Auth, Storage, Realtime; Meta Cloud API notifications, Resend email; SMS verification/delivery provider TBD; Supabase Cron and durable outbox/queue worker; Vercel hosting subject to plan eligibility; Turnstile, Sentry, Git/GitHub, Vitest, Playwright. Use free tiers in development, upgrade for launch; no paid activation without approval.
 
 Browser → Next.js server endpoints → PostgreSQL protected transactions; separate worker reads committed outbox → Meta/Resend → signed webhooks. Realtime emits sanitised events or opaque invalidation signals, never raw private rows. Server verifies identity, role, event and state; database enforces invariant constraints. Use server-only modules for privileged credentials. No shared caching of private data.

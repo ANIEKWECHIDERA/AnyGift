@@ -1,6 +1,19 @@
 # Acceptance and test plan
 
-> Current implementation and Sprint 4 consolidation: [SPRINT_4_SUMMARY.md](SPRINT_4_SUMMARY.md). Actual Task 4.3 verification: [TASK_4_3_REPORT.md](TASK_4_3_REPORT.md). Earlier milestone sections and proposals are historical; current implemented sections take precedence.
+## Task 5.1 assignment foundation verification
+
+Run `npm run test:assignments` for genuine JWT privacy, durable lifecycle and independent-connection constraints. `npm run test:db` includes all previous pgTAP/JWT/REST suites, this suite and dynamically discovered disposable migration replay. `npm test` preserves previous104 browser tests and adds committed-assignment payload privacy using genuine OTP sessions. Task4.3 screenshot reruns write ignored test-results paths, preserving historical artifacts. The gifting screenshot helper waits for a genuine successful appearance-save response before capture, retaining both theme and accessibility assertions. No new UI is implemented.
+
+Assignment pgTAP covers schema/enums/keys/ACLs/RLS, counts3-50, same-event roster/draw FKs, initial/repair shape, active/version uniqueness, immutable fields/history, self/duplicate/reciprocal/non-roster constraints, malformed independent candidates, complete3 and50 configurations, negative final-state checks forced with SET CONSTRAINTS, valid successor/cancelled schema fixtures and permanent first references. Local fixture helpers are transaction-temporary, not installed RPCs. Intermediate negative assembly is rolled back and never counted as a successful draw. Genuine integration fixtures complete gifting and register through existing RPCs before physical, fixed-cycle private construction.
+
+Concurrency tests observe independent backend waits on the parent lock. Two complete initial fixtures compete and exactly one commits; duplicate giver, recipient, reciprocal and roster insertions all fail against a valid committed full draw, leaving it unchanged. A full committed draw already occupies all giver/recipient slots: the reciprocal race can fail an earlier giver/recipient unique constraint. The isolated pgTAP reciprocal probe specifically exercises the unordered-pair index. These are storage constraint races, not future organiser-triggered draw or solver races. Incomplete COMMIT rollback leaves no partial records.
+
+A live pending application cannot coexist with an active complete fixture. Pending approval after draw is therefore not simulated by corrupting stored state; future draw-operation approval races remain Task5.3 coverage. Account/Auth concurrency documentation must not be mistaken for implementation tests. All earlier capacity, membership, gifting and readiness snapshot races remain included.
+
+Also run lint, typecheck, build, infrastructure tests, live health, SQL lint (public/private), generated type stability, disposable replay, git diff --check and genuine OTP expiry/Mailpit checks. Actual totals and initial corrected failures are recorded in TASK_5_1_REPORT.md; focused reruns overlap full totals. Physical admin cleanup is narrowly scoped, retains restrictive FKs and removes only owned random fixtures.
+
+
+> Current database milestone: [TASK_5_1_REPORT.md](TASK_5_1_REPORT.md); future operations: [DRAW_TRANSACTION_DESIGN.md](DRAW_TRANSACTION_DESIGN.md). Existing gifting/UI contract: [SPRINT_4_SUMMARY.md](SPRINT_4_SUMMARY.md). Earlier milestone sections and proposals are historical; current implemented sections take precedence.
 
 ## Task 2.2 executed checks — 4 December 2026
 

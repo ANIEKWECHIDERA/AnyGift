@@ -1,6 +1,15 @@
 # API contracts (proposed)
 
-> Current implementation and Sprint 4 consolidation: [SPRINT_4_SUMMARY.md](SPRINT_4_SUMMARY.md). Actual Task 4.3 verification: [TASK_4_3_REPORT.md](TASK_4_3_REPORT.md). Earlier milestone sections and proposals are historical; current implemented sections take precedence.
+## Task 5.1 confidentiality contracts
+
+No draw initiation, candidate commit, personal reveal, organiser reveal, repair or reset endpoint/RPC is added. POST `/api/v1/events/:id/draw` remains unavailable. The existing GET `/api/v1/events/:id/draw/readiness` preserves its Task4.3 response exactly, including `matching_feasibility: not_evaluated`; readiness_available additionally requires no durable first draw. It exposes no draw IDs, mapping IDs, algorithm metadata, reasons or recipient association.
+
+Existing My Events/event workspace, People, participant workspace, own gifting and public invitation projections remain explicit. Protected `events.active_draw_id`, `first_draw_id`, `first_draw_at` are not public response fields and are not selectable through ordinary REST, including service-role API clients. Public schema types do not grant access. `private.draw_runs`, `draw_members`, `assignments` are not exposed REST schemas and have no client grants. Private validators/trigger helpers are not callable RPCs. Post-draw own gifting retrieval retains its existing unavailable response; no recipient-profile selector was added. All private HTTP responses retain no-store behavior.
+
+Future safe operation receipts and explicitly authorised reveal contracts are proposals in DRAW_TRANSACTION_DESIGN.md; they are not available API contracts.
+
+
+> Current database milestone: [TASK_5_1_REPORT.md](TASK_5_1_REPORT.md); future operations: [DRAW_TRANSACTION_DESIGN.md](DRAW_TRANSACTION_DESIGN.md). Existing gifting/UI contract: [SPRINT_4_SUMMARY.md](SPRINT_4_SUMMARY.md). Earlier milestone sections and proposals are historical; current implemented sections take precedence.
 Prefix /api/v1. Authenticated server session except safe invitation preview and provider webhooks. Use validated typed inputs, no raw database errors; response {success:true,data:...} or {success:false,error:{code,message,details?}}. Use 400 invalid input, 401 missing auth, 403 denied, 404 inaccessible resource where appropriate, 409 state/version conflict, 429 throttled, 503 temporary failure. Mutating endpoints enforce CSRF/origin protections for cookie sessions, idempotency where consequential. Never trust actor/event role from request body.
 
 | Method/path (relative) | Inputs / result / access |

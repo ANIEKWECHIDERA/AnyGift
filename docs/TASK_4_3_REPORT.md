@@ -1,5 +1,7 @@
 # Task 4.3 - preliminary readiness and Sprint 4 completion report
 
+> Verification correction discovered during Task 5.1 (5 December 2026): the former hardcoded disposable replay list contained fourteen migrations, omitting `20261205140423_event_preliminary_readiness.sql`. The historical claim that all fifteen replayed was inaccurate. Task 5.1 replaces that list with ordered discovery and asserts readiness and confidential draw objects exist. See TASK_5_1_REPORT.md for the corrected executed replay result.
+
 5 December 2026 (Africa/Lagos). Clean starting checkpoint738f084. Existing Tasks4.1-4.2 and all fourteen applied migrations were preserved. The single new migration is applied only to the verified loopback-only local stack. No hosted link, purchase, external delivery, primary reset, commit, push or deployment occurred. Sprint5 is not started.
 
 ## Implementation, routes and contracts

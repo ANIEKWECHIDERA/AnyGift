@@ -1,6 +1,33 @@
 # Database specification
 
-> Current implementation and Sprint 4 consolidation: [SPRINT_4_SUMMARY.md](SPRINT_4_SUMMARY.md). Actual Task 4.3 verification: [TASK_4_3_REPORT.md](TASK_4_3_REPORT.md). Earlier milestone sections and proposals are historical; current implemented sections take precedence.
+## Implemented confidential assignment architecture - Task 5.1
+
+This section supersedes the older logical draw-table proposals. Executable migrations: `20261205152521_confidential_assignment_foundation.sql` and `20261205153854_assignment_validator_lint.sql`. The second removes a redundant loop-variable declaration identified by SQL lint; it preserves the applied first migration and all permissions. All earlier migrations are unchanged. There remain eight public application tables, plus these three confidential private tables.
+
+| Table | Actual fields |
+| --- | --- |
+| `private.draw_runs` | `id uuid PK` default generated; `event_id uuid`; `version_number integer`; `draw_type private.draw_type`; `previous_draw_id uuid nullable`; `participant_count integer`; `algorithm_version text`; `initiated_by uuid`; `status private.draw_status`; `reason text nullable`; `created_at timestamptz` default statement time |
+| `private.draw_members` | `draw_id uuid`, `event_id uuid`, `member_id uuid`, `gifting_epoch bigint`, `created_at timestamptz` default statement time; PK `(draw_id,member_id)` |
+| `private.assignments` | `id uuid PK` default generated; `event_id uuid`, `draw_id uuid`, `giver_member_id uuid`, `recipient_member_id uuid`, `revealed_at timestamptz nullable`, `created_at timestamptz` default statement time |
+
+Enums: draw type `initial, repair`; draw status `active, superseded, cancelled`. There is no pending/failed attempt status. Only complete successful history may commit. Run counts are 3-50, versions positive and unique per event. Initial is version1 without predecessor or reason; repair requires version>1, a non-self predecessor and trimmed nonempty protected reason <=1000 characters. Algorithm version is a 1-100 character identifier, not a claim that a production algorithm exists. Epoch is positive. All timestamps must be finite; reveal time cannot precede creation.
+
+Run/event and run/predecessor composite FKs enforce same-event references. Each successor must immediately follow its superseded predecessor, so successful versions are contiguous. A partial unique index permits at most one active run per event. `events.active_draw_id`, `events.first_draw_id`, `events.first_draw_at` are protected, without ordinary SELECT or write privileges. Circular composite event/run FKs are deferred to permit atomic assembly. `first_draw_at` matches the initial run's creation timestamp. Both first fields are present together; the first timestamp cannot precede event creation. Changing draw references requires the next event version. First history cannot subsequently be removed or replaced, and clearing active metadata cannot reopen ordinary registration.
+
+Roster composite FKs prove both draw/event and member/event; assignments prove draw/event and giver/recipient membership in that exact draw. No personal preferences or contacts are snapshotted. Unique draw/giver and draw/recipient enforce one each, `giver<>recipient` prevents self assignment, and the unique `(draw_id,least(giver,recipient),greatest(giver,recipient))` UUID expression index prevents reciprocal pairs. UUID ordering works on the installed PostgreSQL17.12. Restrictive history FKs prevent cascading loss through member, profile, event or Auth deletion.
+
+Private `validate_assignment_candidate(uuid,uuid[],jsonb)` independently verifies event existence, a distinct same-event 3-50 roster and exact unique giver/recipient coverage with no outside, self or reciprocal edges. JSON objects contain exactly the two canonical UUID string fields. It is structural validation, not permission, current account/gifting eligibility, exclusions, search or feasibility evaluation.
+
+Deferred constraint triggers on runs, rosters, mappings and events call `assert_draw_integrity` at the final transaction state (or `SET CONSTRAINTS ALL IMMEDIATE`). It checks counts, every stored candidate, first/active references, latest active/cancelled status, contiguous predecessors and initiating owner. An active result covers the entire occupied roster and current epochs, including inactive accepted members; it cannot silently omit a blocker. Current pending applications prevent an active result. Current account moderation does not retroactively erase valid history. Future commit must separately revalidate all trusted eligibility and gifting under the lock strategy in [DRAW_TRANSACTION_DESIGN.md](DRAW_TRANSACTION_DESIGN.md).
+
+Existing status-only read-only lifecycle fixtures are retained for previous coverage. The database does not infer successful draw history from status alone; these markers have no private draw records and cannot be produced by an ordinary draw API. New Task5.1 lifecycle fixtures use complete actual durable history. A pending application cannot coexist with a valid active complete roster, so a pending-approval-after-draw fixture is intentionally not fabricated.
+
+Mapping and roster updates/deletions are blocked. Run core fields never change; only active->superseded/cancelled is prepared. Revealed metadata may transition NULL->timestamp once, without changing mappings; no application retrieval/reveal operation exists. Ordinary membership writes and pre-draw settings freeze once first history exists. Future exceptional repair needs a separately reviewed migration/authority path and new complete version, not an overwrite. No audit/retention workflow is claimed.
+
+All new tables have RLS, owner `postgres`, no client policies and no schema USAGE or table/type/function grants for PUBLIC/anon/authenticated/service_role/authenticator/supabase_auth_admin. Private helpers use empty search_path. Service event SELECT is narrowed from table-wide permission to the previous35 columns to avoid inheriting the new three references. Private tables are excluded from public generated types. See SECURITY.md for the physical maintenance boundary and privileged-role limitations.
+
+
+> Current database milestone: [TASK_5_1_REPORT.md](TASK_5_1_REPORT.md); future operations: [DRAW_TRANSACTION_DESIGN.md](DRAW_TRANSACTION_DESIGN.md). Existing gifting/UI contract: [SPRINT_4_SUMMARY.md](SPRINT_4_SUMMARY.md). Earlier milestone sections and proposals are historical; current implemented sections take precedence.
 
 ## Implemented identity schema — Task 2.2, 4 December 2026
 

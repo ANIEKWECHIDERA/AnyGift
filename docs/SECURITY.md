@@ -1,6 +1,19 @@
 # Security and privacy
 
-> Current implementation and Sprint 4 consolidation: [SPRINT_4_SUMMARY.md](SPRINT_4_SUMMARY.md). Actual Task 4.3 verification: [TASK_4_3_REPORT.md](TASK_4_3_REPORT.md). Earlier milestone sections and proposals are historical; current implemented sections take precedence.
+## Task 5.1 assignment confidentiality and privileges
+
+Three private RLS tables, no client policies, empty helper search_path and explicit postgres ownership establish the storage boundary. No private schema usage is granted. PUBLIC, anon, authenticated, service_role, authenticator and supabase_auth_admin have no private table mutation/read/maintenance grants, new enum usage or new helper execution. Untrusted browser metadata confers no authority. Service-role BYPASSRLS is not a substitute for schema/table privileges; its public events SELECT was reduced to the previous35 explicitly granted columns, excluding new draw references. Existing grants elsewhere are preserved. Default-ACL inspection found owner-only public table/function defaults and legacy public sequence UPDATE defaults for anon/authenticated/service_role; these unrelated sequence defaults are unchanged and no sequences were introduced. There are no private-scoped default grants. PostgreSQL implicit PUBLIC function execution/type usage is explicitly revoked on every new helper/enum; effective inherited private schema USAGE is zero for the five application/provider roles.
+
+Genuine JWT/REST tests cover anonymous, controlling and participating organisers, participants, pending/removed/withdrawn identities, unrelated and inactive accounts; pgTAP checks the actual role/column/function ACLs. Browser tests inspect real OTP-session HTML, DOM, existing JSON endpoints and RSC/prefetch payloads with committed confidential fixtures. People can still show legitimate roster names; it cannot associate a name with a giver's hidden recipient. No payload, shared cache, error or application log gains an assignment projection. There are no application service keys or privileged draw clients.
+
+Immutability triggers protect mappings, roster snapshots, core run fields and first history. Deferred checks prevent incomplete final results. Membership writes acquire the existing parent lock before the new durable-history freeze check. Restrictive FKs preserve shared history. These controls do not claim protection from trusted physical database administrators, superusers, trigger-changing DDL or backups.
+
+For isolated fixture cleanup, `private.assignment_maintenance()` requires BOTH a physical session_user of postgres/supabase_admin and transaction-local `anygift.assignment_maintenance=on`. It is not granted to ordinary callers. A PostgREST connection has session_user authenticator and cannot qualify by setting a GUC or entering an ordinary security-definer function. The application cannot activate this path. Tests clean only their owned random event IDs, delete confidential child records before parents and never disable RLS/triggers or reset the database. Real retention/deletion requires a separately approved administrative policy; no purge API exists.
+
+Future personal reveal must return only the caller's active assignment after explicit wheel reveal and approved recipient fields, never prefetch it. Organiser full mapping reveal must require active controlling authority, recent reauthentication, deliberate confirmation, event/draw scoping and a protected audit record; it does not automatically grant private gifting preferences. No reveal/audit implementation exists. Account moderation/Auth row serialization and provider lock-order tests are explicit Task5.3 prerequisites in DRAW_TRANSACTION_DESIGN.md.
+
+
+> Current database milestone: [TASK_5_1_REPORT.md](TASK_5_1_REPORT.md); future operations: [DRAW_TRANSACTION_DESIGN.md](DRAW_TRANSACTION_DESIGN.md). Existing gifting/UI contract: [SPRINT_4_SUMMARY.md](SPRINT_4_SUMMARY.md). Earlier milestone sections and proposals are historical; current implemented sections take precedence.
 
 ## Task 2.2 implemented identity boundary
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-05 - Sprint 5 Task 5.1
+
+- Add three confidential private draw tables, protected active/permanent first-draw metadata, same-event/roster FKs and partial/reciprocal uniqueness.
+- Add independent structural candidate validation, deferred complete-history checks and immutable mapping/roster/history guards; reinforce permanent post-draw registration/settings restrictions.
+- Preserve public projections and narrow service event reads to existing columns. No operational draw/solver/reveal or new dependency.
+- Add pgTAP, real JWT privacy, independent-connection storage constraints and genuine OTP browser payload regressions; document future account/Auth locking, durable idempotency and reveal/audit boundaries.
+- Correct disposable replay's previously incomplete hardcoded inventory; preserve applied migrations and historical verification corrections. See docs/TASK_5_1_REPORT.md for executed results and limitations.
+- Final verification: 105 browser, 1,184 pgTAP, 148 unique JWT/REST and 65 infrastructure checks; genuine OTP expiry/Mailpit render, lint/typecheck/build, 17-migration replay, SQL lint, type stability and loopback health passed. Full/focused overlaps and corrected initial failures are documented in the report.
+
 ## 2026-12-05 - Task 4.3: preliminary readiness and Sprint 4 completion
 
 - Added one function-only local migration for an owner-only STABLE readiness snapshot; the exact occupied-capacity roster retains inactive/unverified accepted members as generic blockers. Current Auth verification, participation confirmation, capacity, owner invariants and pending requests remain distinct.

@@ -1,5 +1,18 @@
 # AnyGift — Make giving effortless.
 
+## Task 5.1: confidential draw storage (5 December 2026)
+
+Sprint 5 Task 5.1 adds database architecture only. There is no draw-generation, candidate-commit, matching solver, recipient reveal, organiser reveal, repair or reset operation. Existing organiser preliminary readiness remains informational and reports `matching_feasibility: not_evaluated`.
+
+Two new local migrations create `private.draw_runs`, `private.draw_members` and `private.assignments`, protected event references and transaction-boundary integrity checks. Public API schema remains `public`; normal clients, including organisers and service-role API callers, have no private storage access. See [database specification](docs/DATABASE.md), [future transaction design](docs/DRAW_TRANSACTION_DESIGN.md) and [Task 5.1 verification report](docs/TASK_5_1_REPORT.md).
+
+Use the existing Docker Desktop loopback prerequisites and `npm ci`, `npm run supabase:start`, `npm run supabase:env`, `npm run supabase:health`. To apply only pending local migrations: `npx --no-install supabase db push --local --yes --agent no`. Do not reset the primary database. `npm run db:types` regenerates the **public** API types; private draw storage is deliberately excluded. Public event types describe the schema, not SELECT permissions on protected columns. No environment names or dependencies were added.
+
+Verification: `npm run test:assignments` runs genuine JWT privacy, complete committed fixture, durable lifecycle and independent-connection constraint tests. `npm run test:db` includes this suite, all previous integration suites, pgTAP and disposable replay. Other commands remain `npm run lint`, `npm run typecheck`, `npm run build`, `npm test`, `npm run test:infra`, `npm run test:auth:mail`, `npm run test:auth:expiry`. SQL lint: `npx --no-install supabase db lint --local --schema public,private --level warning --agent no`. Use npm scripts for fixture suites: their CLI helper requires npm's project context. Raw CLI pgTAP needs `--network-id anygift-local`; the npm wrapper already supplies it. Do not publish test services or inspect raw CLI status output containing keys.
+
+Replay correction: the Task 4.3 report claimed fifteen migrations, but the old hardcoded replay list omitted its readiness migration. Replay now discovers every ordered migration and asserts readiness plus private draw objects exist. Historical reports carry a correction notice.
+
+
 ## Sprint 4 complete locally - Task 4.3
 
 Organiser Draw at `/events/[eventId]/draw` now shows a genuine, privacy-preserving **preliminary** readiness snapshot, checklist, progress and participant filters. Overview reuses a compact summary; People adds completion indicators; participant Home keeps registration separate from gifting confirmation and assignment eligibility. No draw can be initiated and matching feasibility is explicitly not evaluated.

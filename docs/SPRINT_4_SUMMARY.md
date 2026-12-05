@@ -1,5 +1,7 @@
 # Sprint 4 implementation summary
 
+> Verification correction discovered during Task 5.1 (5 December 2026): the former hardcoded disposable replay list contained fourteen migrations, omitting `20261205140423_event_preliminary_readiness.sql`. The historical claim that all fifteen replayed was inaccurate. Task 5.1 replaces that list with ordered discovery and asserts readiness and confidential draw objects exist. See TASK_5_1_REPORT.md for the corrected executed replay result.
+
 5 December 2026, Africa/Lagos. Tasks4.1-4.3 complete the local gifting subsystem and preliminary organiser preparation. Task4.3 started from Git checkpoint738f084. Earlier task reports are historical. This inventory supersedes older statements that gifting or organiser readiness is wholly unavailable. Sprint5 is not started; no production readiness or matching guarantee is implied.
 
 ## Completed gifting features and routes
