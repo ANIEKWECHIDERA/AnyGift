@@ -1,5 +1,17 @@
 # AnyGift — Make giving effortless.
 
+## Sprint 4 Task 4.2 - gifting profile interface
+
+Participant **Profile** at `/events/[eventId]/participant/profile` now edits the private event-specific gifting profile. Home shows the genuine not-started, incomplete, complete or reconfirmation action. Gifting remains the future recipient/preparation workspace; global account profile is separate. Participating organisers use the participant workspace without losing their organiser role.
+
+Choose Wishlist (up to four ideas) or explicitly choose Surprise me. Add, edit, reorder, remove/undo suggestions and optional colours, interests, brands, international sizes and gift guidance. Drafts survive refresh after saving; local unsaved input stays only in the current page. Completed same-mode valid edits retain completion. Rejoining or resuming organiser gift participation requires fresh explicit confirmation. Completing a gifting profile alone does not establish full draw eligibility.
+
+The editor reuses the existing GET/PUT my-profile API and transactional save. Full snapshots preserve collapsed fields and stable item IDs. Saved-item deletion needs explicit confirmation before switching to Surprise me. Uncertain saves freeze one immutable request for an exact retry; conflicts require review, with deliberate refreshed-event retry only if the saved profile and participation period are unchanged. No automatic merge or overwrite occurs. The UI binds save intent to its original member/period and clears/reloads private state if the signed-in account changes.
+
+Final verification: 100 browser tests,839 pgTAP checks,115 JWT/REST integration cases and60 infrastructure tests passed, along with lint/typecheck/build, migration replay, SQL lint, OTP expiry/Mailpit and IPv4/IPv6 isolation. No migration, dependency or environment variable was added. Use the loopback-only setup below, then `npm run dev -- --hostname 127.0.0.1` and local Mailpit at http://127.0.0.1:54324 for genuine email OTP. Accept an invitation with a fictional local account, open participant Home and select Create gifting profile. Save draft, refresh, then deliberately complete and return Home. Do not expose or tunnel local services. No external email is sent by this setup.
+
+Focused interface command, after `npm run build`: `npx --no-install playwright test tests/e2e/gifting-interface.spec.js --workers=1`. Full commands, actual results, correction details and manual checks are in [TASK_4_2_REPORT.md](docs/TASK_4_2_REPORT.md); [screenshot index](artifacts/task-4-2/README.md). Historical milestone sections below describe their earlier checkpoint. Task4.3 readiness/dashboard integration and later assignments, recipient access, post-draw editing, messaging, photos and external delivery remain deferred.
+
 ## Sprint 4 Task 4.1 - private gifting database foundation
 
 Event-specific gifting profiles and 0-4 wishlist suggestions now have protected database/API operations. Accepted active gift participants can lazily save drafts and explicitly complete Wishlist (1-4 suggestions) or Surprise me (zero suggestions); all personal preferences are optional. Participation changes invalidate old confirmation without deleting saved preferences. Organisers can retrieve completion states only, never another person's wishes/preferences.

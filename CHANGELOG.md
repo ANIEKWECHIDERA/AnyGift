@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-05 - Task 4.2: gifting profile interface and wishlist management
+
+- Replaced the event-specific participant Profile placeholder with a private three-section editor and genuine Home completion actions; Gifting remains the future recipient/preparation destination.
+- Added Wishlist/Surprise me, four ideas with stable identities, edit/remove/undo/reorder, canonical product links, optional custom colours/international preferences, saved drafts and explicit completion/reconfirmation.
+- Added immutable exact-request recovery, deliberate profile/event conflict review, fresh-period confirmation and unsaved-navigation warnings without storing private input in browser storage.
+- Added optional HTTP member/period intent guards to prevent stale forms crossing a same-browser account switch; normal authenticated RPC authority, PUT body and SQL/RLS remain unchanged. Home receives minimal status props.
+- Preserved all fourteen migrations, generated schema, dependencies, environment variables and loopback guards. Added genuine-OTP browser journeys, pure form checks and48 fictional responsive light/dark screenshots.
+- Passed 100 browser,839 pgTAP,115 JWT/REST and60 infrastructure checks, lint/typecheck/build, fourteen-migration replay, strict SQL lint, live type stability, OTP expiry/Mailpit, whitespace and IPv4/IPv6 isolation. Focused runs overlap these totals.
+- Actual final command results, correction notes, changed-file inventory and manual limitations are in docs/TASK_4_2_REPORT.md. Task4.3, draws, recipient access, post-draw edits, photos, messaging and delivery remain deferred. No primary reset, hosted service, external send, commit, push or deployment.
+
 ## 2026-12-05 - Task 4.1: private gifting profile and wishlist foundation
 
 - Added eight-table RLS foundation with private gift_profiles/wishlist_items, exact field/URL/slot constraints, same-event membership integrity, lazy drafts, explicit completion and transactional identity-preserving wishlist saves.

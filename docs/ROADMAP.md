@@ -51,3 +51,9 @@ Sprint 4 gifting profiles and all wishlists/exclusions/draw eligibility/algorith
 The private gifting profile/wishlist database foundation, protected transactional saves, participation-period confirmation, own data API, minimal owner-only completion indicator API, generated contracts and tests are implemented locally. This supersedes older statements that all gifting storage is absent. See [TASK_4_1_REPORT.md](TASK_4_1_REPORT.md) for actual verification.
 
 Task4.2 full participant forms/wishlist interface, Task4.3 readiness dashboard and later exclusions, assignments/draw/reveal, assigned-giver access, post-draw profile notifications, photos, messaging and delivery remain unimplemented. The current Gifting page remains upcoming. No complete draw readiness or production readiness is claimed; no automatic progression to Task4.2.
+
+## Sprint 4 Task 4.2 scope
+
+The participant Profile editor, Wishlist/Surprise me management, optional preferences, stable IDs, drafts, explicit completion, destructive confirmation, safe retry/version recovery, participation-period review and minimal genuine Home status are implemented locally. This supersedes earlier references to Task4.2 being unimplemented. Gifting remains the future recipient/preparation workspace. Evidence and manual limitations are in TASK_4_2_REPORT.md.
+
+Task4.3 full organiser readiness/dashboard integration is not started. Matching exclusions, draw/assignments/wheel, assigned-giver access, post-draw editing/notifications, messaging/progress/reveal, photos, delivery, full audit/retention and deployment remain deferred. No automatic transition to the next milestone or production readiness is implied.
