@@ -8,7 +8,7 @@ test.use({trace:"off",screenshot:"off",video:"off"});test.describe.configure({mo
 const origin="http://127.0.0.1:3100",headers={origin};let fixture,cookies,participantCookies,ownerId,otherId,participantId,participantEmail,eventId,draftId,otherEventId;
 const literal=id=>{if(!/^[a-f0-9-]{36}$/.test(id))throw new Error("Invalid fictional fixture UUID");return `'${id}'`;};
 function sql(input){const r=spawnSync("docker",["exec","-i","supabase_db_anygift","psql","-U","postgres","-d","postgres","-X","-v","ON_ERROR_STOP=1","-At"],{input,encoding:"utf8",windowsHide:true});if(r.status!==0)throw new Error("Scoped management browser fixture SQL failed (details withheld)");return r.stdout.trim();}
-test.beforeAll(()=>{fixture=localAuth();mkdirSync("artifacts/task-3-3",{recursive:true});});
+test.beforeAll(()=>{fixture=localAuth();mkdirSync("test-results/task-3-3-regression",{recursive:true});});
 test.afterAll(async()=>{const ids=[ownerId,otherId].filter(Boolean);if(ids.length)sql(`delete from public.events where organiser_id in (${ids.map(literal).join(",")});`);if(fixture)await fixture.cleanup();});
 test.afterEach(async({page})=>{await page.locator("#auth-code").evaluateAll(nodes=>nodes.forEach(node=>{node.value="";})).catch(()=>{});});
 async function login(page,email){await page.goto("/sign-in");await page.getByLabel("Email address").fill(email);const sent=Date.now();await page.getByRole("button",{name:"Continue with email"}).click();await expect(page.getByRole("heading",{name:"Check your email"})).toBeVisible();const code=await fixture.code(email,sent-1000);try{await page.locator("#auth-code").evaluate((node,value)=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(node,value);node.dispatchEvent(new Event("input",{bubbles:true}));},code);await page.getByRole("button",{name:"Verify and continue"}).click();await page.waitForURL("/dashboard");}catch{await page.locator("#auth-code").evaluateAll(nodes=>nodes.forEach(node=>{node.value="";}));throw new Error("Genuine local OTP verification failed (value redacted)");}}
@@ -19,7 +19,7 @@ async function capture(page,name,opener){
     if(opener)await opener();
     for(const width of [280,320,390,768,1024,1440]){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBe(true);
       if(opener){const bounds=await page.getByRole("dialog").boundingBox();expect(Math.abs(bounds.x+bounds.width/2-width/2)).toBeLessThan(2);expect(Math.abs(bounds.y+bounds.height/2-450)).toBeLessThan(2);}
-      if(width===390||width===1440){const result=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa","wcag22aa"]).analyze();expect(result.violations).toEqual([]);if(!opener)await page.evaluate(()=>{if(document.activeElement instanceof HTMLElement)document.activeElement.blur();window.scrollTo(0,0);});await page.screenshot({path:`artifacts/task-3-3/${name}-${theme}-${width}.png`,fullPage:!opener});}
+      if(width===390||width===1440){const result=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa","wcag22aa"]).analyze();expect(result.violations).toEqual([]);if(!opener)await page.evaluate(()=>{if(document.activeElement instanceof HTMLElement)document.activeElement.blur();window.scrollTo(0,0);});await page.screenshot({path:`test-results/task-3-3-regression/${name}-${theme}-${width}.png`,fullPage:!opener});}
     }
     if(opener)await page.getByRole("button",{name:"Keep event unchanged",exact:true}).click();
   }

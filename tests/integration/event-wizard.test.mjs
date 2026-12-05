@@ -93,7 +93,7 @@ test("genuine local JWTs enforce event wizard transactions and isolation",async 
       const stored=await read();assert.equal(stored.version,version+1);assert.ok(stored.published_at);assert.equal(stored.exchange_at,null);
       assert.equal((await update({name:"Published mutation"})).error?.code,"55000");
       assert.equal(sql(`select count(*) from public.event_members where event_id=${literal(id)};`),"4");
-      assert.equal(sql("select count(*) from pg_tables where schemaname='public' and tablename in ('assignments','draw_runs','invitations');"),"0");
+      assert.equal(sql("select count(*) from pg_tables where schemaname='public' and tablename in ('assignments','draw_runs');"),"0");
     });
   } finally {
     if(users.length)sql(`delete from public.events where organiser_id in (${users.map(u=>literal(u.id)).join(",")});`);

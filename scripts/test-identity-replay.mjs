@@ -28,7 +28,7 @@ try {
   sql("postgres", `create database "${database}" template template0;`);
   created = true;
   sql(database, "create schema extensions; create extension pgcrypto with schema extensions; create extension \"uuid-ossp\" with schema extensions;\n" + authSchema);
-  const migration = ["20261204154846_identity_foundation.sql", "20261204190000_active_profile_writes.sql", "20261204190001_event_membership_foundation.sql", "20261204190002_event_creation_input_hardening.sql", "20261204203610_event_wizard_operations.sql", "20261204215146_event_management.sql"].map((file) => readFileSync(new URL(`../supabase/migrations/${file}`, import.meta.url), "utf8")).join("\n");
+  const migration = ["20261204154846_identity_foundation.sql", "20261204190000_active_profile_writes.sql", "20261204190001_event_membership_foundation.sql", "20261204190002_event_creation_input_hardening.sql", "20261204203610_event_wizard_operations.sql", "20261204215146_event_management.sql", "20261205002808_invitation_management.sql"].map((file) => readFileSync(new URL(`../supabase/migrations/${file}`, import.meta.url), "utf8")).join("\n");
   sql(database, "begin;\n" + migration + "\ncommit;");
   sql(database, `
     insert into auth.users (id, raw_user_meta_data)

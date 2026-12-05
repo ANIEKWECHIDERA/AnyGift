@@ -3,6 +3,7 @@ import { existsSync, readFileSync, writeFileSync, renameSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateSupabaseConfig } from "../src/lib/supabase/env.ts";
+import { validateAppBaseUrl } from "../src/lib/app-env.ts";
 import { verifyLocalAuthSettings } from "./supabase-auth.mjs";
 import { assertContainerBindings, assertDesktopLocalOnly, assertHostIsolation } from "./supabase-network.mjs";
 
@@ -127,6 +128,7 @@ function writeEnv() {
     const expression = new RegExp(`^${name}=.*$`, "m");
     content = expression.test(content) ? content.replace(expression, () => line) : `${content.trimEnd()}\n${line}\n`;
   }
+  if (!/^APP_BASE_URL=/m.test(content)) content = `${content.trimEnd()}\nAPP_BASE_URL=http://127.0.0.1:3000\n`;
   writeFileSync(path, content, { mode: 0o600 });
   console.log(`Updated .env.local with the local URL and ${values.PUBLISHABLE_KEY ? "publishable key" : "legacy anon key compatibility mapping"}. No key values printed.`);
 }
@@ -145,12 +147,13 @@ async function health() {
   if (!database) throw new Error("The anygift database container was not found.");
   run("docker", ["exec", database.Id, "pg_isready", "-U", "postgres", "-d", "postgres"]);
   const tables = run("docker", ["exec", database.Id, "psql", "-U", "postgres", "-d", "postgres", "-At", "-v", "ON_ERROR_STOP=1", "-c", "select coalesce(string_agg(table_name, ',' order by table_name), '') from information_schema.tables where table_schema = 'public' and table_type = 'BASE TABLE';"]).trim();
-  if (tables !== "contact_preferences,event_members,events,profiles") throw new Error("Expected exactly the identity and Task 3.1 event/member tables.");
-  const rls = run("docker", ["exec", database.Id, "psql", "-U", "postgres", "-d", "postgres", "-At", "-v", "ON_ERROR_STOP=1", "-c", "select bool_and(relrowsecurity) from pg_class where oid in ('public.profiles'::regclass, 'public.contact_preferences'::regclass, 'public.events'::regclass, 'public.event_members'::regclass);"]).trim();
+  if (tables !== "contact_preferences,event_members,events,invitations,profiles") throw new Error("Expected exactly the identity, event/member and invitation tables.");
+  const rls = run("docker", ["exec", database.Id, "psql", "-U", "postgres", "-d", "postgres", "-At", "-v", "ON_ERROR_STOP=1", "-c", "select bool_and(relrowsecurity) from pg_class where oid in ('public.profiles'::regclass, 'public.contact_preferences'::regclass, 'public.events'::regclass, 'public.event_members'::regclass, 'public.invitations'::regclass);"]).trim();
   if (rls !== "t") throw new Error("Application-table row-level security is not enabled.");
   const values = status();
   const localEnv = readFileSync(join(root, ".env.local"), "utf8");
   const envValue = (name) => localEnv.match(new RegExp(`^${name}=(.*)$`, "m"))?.[1].trim();
+  validateAppBaseUrl(envValue("APP_BASE_URL"));
   const environment = validateSupabaseConfig(envValue("NEXT_PUBLIC_SUPABASE_URL"), envValue("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"));
   if (environment.url !== localUrl(values.API_URL).origin || environment.publishableKey !== (values.PUBLISHABLE_KEY || values.ANON_KEY)) {
     throw new Error("Local environment values do not match the running CLI configuration. Run npm run supabase:env.");
@@ -175,7 +178,7 @@ async function health() {
   if (!settings.external?.email || settings.external?.phone || settings.mailer_autoconfirm) {
     throw new Error("Auth settings must require email verification and disable phone authentication.");
   }
-  console.log("PostgreSQL: ready; application tables: 4 with RLS enabled; containers: healthy; published ports: loopback only");
+  console.log("PostgreSQL: ready; application tables: 5 with RLS enabled; containers: healthy; published ports: loopback only");
   console.log("Auth configuration: email verification required; phone authentication disabled");
   const auth = services.find((service) => service.Name === "/supabase_auth_anygift");
   const { hourlyEmailLimit } = verifyLocalAuthSettings(auth?.Config.Env);

@@ -29,3 +29,7 @@ Five-step creation, versioned draft save/resume, separate atomic publication, pr
 ## Sprint 3 Task 3.3 local management
 
 Organiser Overview/People/More, role-aware My Events filters, pre-draw settings and close/reopen/cancel operations are implemented locally with protected metadata, locks, versioning, exact retries, capacity and DB-clock availability. Draw/Updates stay explicit future pages; participant-only access is a minimal authorised summary. See TASK_3_3_REPORT.md for final verification. Task 3.4 and all invitation/registration/approval/gifting/matching/communication/post-draw workflows are not started.
+
+## Task 3.4 milestone
+
+Invitation storage, hash-only links, general/phone/email issuance, expiry/quota/history, explicit revoke/replacement, People management, manual composition and narrow public previews are implemented locally. This supersedes earlier statements that invitations are wholly unimplemented; historical milestone reports remain unchanged. See TASK_3_4_REPORT.md for verification. Task3.5 has NOT started: no claiming, Accept/Decline, participant registration, join requests or approvals. Automated delivery, audit/outbox, retention cleanup, production distributed throttling/log redaction and all gifting/draw/messaging/hosted work remain deferred.

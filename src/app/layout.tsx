@@ -8,6 +8,7 @@ import { AppearanceProvider } from "@/features/appearance/appearance-provider";
 import { account } from "@/features/auth/account";
 import { SkipLink } from "@/components/layout/skip-link";
 import "./globals.css";
+import { headers } from "next/headers";
 
 const inter = localFont({
   src: "../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
@@ -24,8 +25,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const state = await account();
-  const appearance = state.kind === "active" ? { id: state.user.id, theme: state.profile.theme_preference } : null;
+  const publicPreview = (await headers()).get("x-anygift-invitation-preview") === "1";
+  const state = publicPreview ? null : await account();
+  const appearance = state?.kind === "active" ? { id: state.user.id, theme: state.profile.theme_preference } : null;
   return (
     <html lang="en" className={inter.variable} data-account-appearance={appearance?.theme} data-appearance={appearance?.theme} data-theme={appearance?.theme === "system" ? undefined : appearance?.theme} suppressHydrationWarning>
       <head>

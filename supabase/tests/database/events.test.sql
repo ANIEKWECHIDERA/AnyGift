@@ -4,7 +4,7 @@ select no_plan();
 
 select has_table('public','events','events exists');
 select has_table('public','event_members','event_members exists');
-select is((select count(*) from information_schema.tables where table_schema='public' and table_type='BASE TABLE'),4::bigint,'exactly four application tables');
+select is((select count(*) from information_schema.tables where table_schema='public' and table_type='BASE TABLE'),5::bigint,'exactly five application tables after invitations');
 select columns_are('public','events',array['id','organiser_id','name','description','theme','cover_image_path','status','exchange_at','registration_deadline','timezone','location','exchange_type','budget_type','budget_min','budget_max','currency','registration_mode','participant_limit','organiser_participates','anonymous_chat_enabled','identity_reveal_enabled','identity_revealed_at','instructions','version','created_at','updated_at','archived_at','creation_key','creation_request_hash','exchange_date','exchange_time','published_at','cancelled_at','cancellation_reason','management_receipt'],'event fields including scoped idempotency');
 select columns_are('public','event_members',array['id','event_id','user_id','is_organiser','is_participant','display_name','membership_status','approval_status','accepted_at','approved_at','joined_at','removed_at','removal_reason','created_at','updated_at'],'membership fields without future invitation relationship');
 select is((select array_agg(enumlabel::text order by enumsortorder) from pg_enum where enumtypid='public.event_theme'::regtype),array['christmas','classic'],'themes');
@@ -37,7 +37,7 @@ from pg_proc p cross join unnest(array['anon','service_role','supabase_auth_admi
 where p.oid in ('private.event_is_owned(uuid)'::regprocedure,'private.event_is_readable(uuid)'::regprocedure,'private.event_member_is_readable(uuid,uuid)'::regprocedure);
 select ok(has_function_privilege('authenticated',p.oid,'EXECUTE'),'authenticated policy execution limited to helper '||p.proname)
 from pg_proc p where p.oid in ('private.event_is_owned(uuid)'::regprocedure,'private.event_is_readable(uuid)'::regprocedure,'private.event_member_is_readable(uuid,uuid)'::regprocedure);
-select ok(to_regclass('public.invitations') is null and to_regclass('public.draw_runs') is null,'future invitation/draw tables absent');
+select ok(to_regclass('public.invitations') is not null and to_regclass('public.draw_runs') is null,'invitation milestone present; future draw tables absent');
 select ok(not exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname in ('register_event','approve_member','publish_event','draw_event')),'future operations absent');
 select ok(not has_column_privilege('authenticated','public.events','creation_key','SELECT'),'retry key not selectable');
 select ok(not has_column_privilege('authenticated','public.events','creation_request_hash','SELECT'),'request hash not selectable');

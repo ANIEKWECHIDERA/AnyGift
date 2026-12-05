@@ -4,7 +4,35 @@ AnyGift is a mobile-first, year-round gift exchange application. Sprint 1's publ
 
 
 
-## Event dashboard and management - Task 3.3
+## Invitation management - Task 3.4
+
+Task 3.4 adds general shareable links, individual phone/email invitations, explicit revocation/regeneration and safe public previews. Participant claiming, registration and approvals remain deferred. Earlier milestone sections below are historical snapshots; this section and [Task 3.4 report](docs/TASK_3_4_REPORT.md) describe the current implementation.
+
+With Docker Desktop's existing **Localhost only** setting, run:
+
+```powershell
+npm ci
+npm run supabase:start
+npx --no-install supabase migration up
+npm run supabase:env
+npm run db:types
+npm run supabase:health
+npm run dev -- --hostname 127.0.0.1
+```
+
+The environment helper preserves other local configuration and adds `APP_BASE_URL=http://127.0.0.1:3000` if missing. This trusted server-only origin constructs invitation links; never derive it from Host headers. HTTPS origins are supported for future deployment, but no production domain is assumed or configured. HTTP is allowed only on loopback. Keep the two existing public Supabase variables and `.env.local` Git-ignored. If the app uses a different local port, change APP_BASE_URL to that exact origin and restart it. Tests explicitly use port 3100. Supabase remains on API 54321, PostgreSQL 54322, Studio 54323 and Mailpit 54324; stop with `npm run supabase:stop`.
+
+Sign in using the genuine local email code in Mailpit, create and publish an exchange, then open **People → Invitations** (`/events/[eventId]/people/invitations`). General links default to 30 days; individual links default to 7. Choose 1/7/30/90 days, capped by any earlier registration deadline. Issuance/replacement requires available pre-draw registration. One effective-active general and 200 active, unexpired individual invitations per event; expired/revoked history does not consume the quota. Inviting creates no membership and reserves no place.
+
+Copy the new link/message immediately; only a hash is retained. Leaving/refreshing loses the visible secret. A lost-response retry recovers the invitation metadata without fabricating a link or rotating it. Regenerate with confirmation for a replacement: the predecessor remains permanently revoked. WhatsApp/email actions open manual composition only; AnyGift sends nothing and reports no delivery. Phone format validation is separate from ownership/WhatsApp availability. Nigeria is the first country option; international numbers and email aliases are supported.
+
+Public `/join/[token]` previews show only approved event fields, never target contacts, account IDs, rosters, private locations or instructions. Token pages use visitor appearance rather than signed-in account personalisation to keep identity data off bearer URLs. They are private/no-store, noindex and no-referrer with local assets only. Invalid/unavailable links use generic messaging; no Accept/Decline action exists. **Loopback invitation links work on this computer only.** Do not expose Supabase or create a tunnel for cross-device sharing.
+
+Verification commands: `npm run lint`, `npm run typecheck`, `npm run build`, `npm test`, `npm run test:db`, `npm run test:infra`, `npm run supabase:health`, `npm run test:auth:mail`, `npm run test:auth:expiry`, `npx --no-install supabase db lint --schema public --schema private --fail-on warning --agent no`, `git diff --check`. New focused suite: `npm run test:invitations`; browser subset: `npx --no-install playwright test tests/e2e/invitations.spec.js`. Build before browser tests and do not run concurrent browser servers. `test:db` includes the retained suites, invitations and seven-migration disposable replay without resetting the primary database.
+
+Troubleshooting: a missing/invalid APP_BASE_URL blocks issuance before a secret is generated; restart after correcting it. On version/state conflicts reload saved invitations and event; check availability, the existing general link and active quota. Revoke an unwanted invitation to free a quota slot. If storage is blocked, enable per-tab session storage for safe request recovery; no contacts or secrets are stored there. Clipboard failures leave selectable text. Production distributed throttling, log redaction, history retention/erasure and claiming/contact verification remain launch work. See [security notes](docs/SECURITY.md) and [32 synthetic screenshots](artifacts/task-3-4/README.md).
+
+## Event dashboard and management - Task 3.3 (historical milestone)
 
 After the existing local setup, apply `npx --no-install supabase migration up`, regenerate with `npm run db:types`, then `npm run dev -- --hostname 127.0.0.1`. Sign in with a genuine local email code from Mailpit. Supabase remains local-only on API 54321, DB 54322, Studio 54323 and Mailpit 54324; no new environment variables or credentials.
 

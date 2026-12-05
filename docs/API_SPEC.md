@@ -126,3 +126,22 @@ GET event views extend the original safe summary with viewer_is_organiser, viewe
 Errors retain INVALID_INPUT 400, UNAUTHENTICATED 401, FORBIDDEN/ORIGIN_REJECTED 403, NOT_FOUND 404, VERSION_CONFLICT/LIFECYCLE_CONFLICT 409, UNAVAILABLE 503. Participants receive 404 on owner-only targets, just like unrelated accounts; API permission never comes from navigation visibility. Database routines use 42501/P0002/40001/55000/22023 mapped to safe messages, never raw SQL. Cancel/close/reopen exact retries are tied to the protected last-operation receipt. Changing cancellation reason on a lost-response retry conflicts. No permanent deletion/restoration or post-draw management endpoint exists.
 
 Workspace: /events/[eventId] Overview; /people read-only roster; /settings More/settings; /draw and /updates explicitly unavailable. /dashboard?filter=... selects My Events views. Each page independently enforces identity/active status/event authority. Participants get Overview only; direct organiser subpage attempts fail.
+
+## Task 3.4 invitation contracts
+
+Owner APIs use the existing {success:true,data} / {success:false,error:{code,message}} envelope, private/no-store responses, refreshed cookies, verified identity/current active profile and same-origin JSON for changes. Bodies are capped at 4 KiB. Unknown/protected fields fail; UUIDs and positive PostgreSQL versions are validated. No service-role client.
+
+| Method and path | Input | Result |
+|---|---|---|
+| GET /api/v1/events/:id/invitations | optional ?request_id=UUID only | 200 safe owner metadata array, including contacts; no hashes/raw links/actor IDs |
+| POST /api/v1/events/:id/invitations | {request_id,expected_event_version,config} | 201 first issuance; 200 replay; {invitation,link:string or null,replayed} |
+| POST /api/v1/invitations/:id/revoke | {expected_version,confirmed:true} | 200 committed/retried safe invitation metadata |
+| POST /api/v1/invitations/:id/regenerate | {request_id,event_id,expected_event_version,expected_version,expiry_days,confirmed:true} | 200 new issuance or metadata-only replay |
+
+Creation config keys: invitation_type general/individual, invitee_name nullable max200, invitee_phone nullable validated E.164, invitee_email nullable canonical address, delivery_channel copy/manual_whatsapp/manual_email, expiry_days integer1-90. General has no name/contact; individual exactly one contact; sharing channel must fit that target. Email trims/lowercases the complete address and preserves dots/+aliases. Phone accepts a national form in the browser with selected country; API normalises international input. Name trimmed and controls rejected. No actor/token/hash/status/version/timestamp assignment accepted.
+
+Invitation metadata: id,event_id,invitation_type,invitee_name,invitee_phone,invitee_email,delivery_channel,status,effective_status,expires_at,revoked_at,created_at,updated_at,version,replaces_invitation_id. Stored and effective status are separate. Error statuses: invalid400, unauthenticated401, inactive/origin403, unavailable owner target404, version/request40001 ->409 VERSION_CONFLICT, lifecycle/general/quota55000 or23505 ->409 STATE_CONFLICT, generic infrastructure503 UNAVAILABLE. No SQL errors are exposed. A retry must preserve the original canonical config/request_id; a replay cannot return the original link.
+
+Public preview is server-rendered /join/[token], with no separate public HTTP API. preview_invitation(p_token_hash text) accepts one lowercase64hex digest; the app first validates a canonical43character base64url secret and hashes it server-side. Public states: valid, expired, revoked, unavailable, invalid; the server can also return throttled. Unknown/invalid/unavailable pages use generic wording. Only a valid preview includes event:{name,theme,description,exchange_date,exchange_time,exchange_at,timezone,budget_type,budget_min,budget_max,currency,registration_mode,registration_deadline}. Exact budgets remain strings. No event/invitation/account IDs, contacts, roster, private venue, instructions, notes or hashes. No Accept/Decline endpoint.
+
+Owner routes: /events/[eventId]/people (Participants), /people/invitations, /people/requests (explicit future-feature page). Literal nested return destinations are allowlisted. Public token pages are no-store/noindex/no-referrer and intentionally skip signed-in account personalisation; normal authenticated appearance is unchanged.

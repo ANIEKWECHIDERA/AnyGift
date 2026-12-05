@@ -272,6 +272,28 @@ button:disabled { opacity: .65; cursor: not-allowed; }
 .private-reason { white-space: pre-wrap; overflow-wrap: anywhere; }
 .event-dialog { position: fixed; inset: 0; margin: auto; width: min(560px,calc(100% - 24px)); max-height: calc(100dvh - 32px - env(safe-area-inset-bottom)); overflow: auto; padding: 24px; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
 .event-dialog::backdrop { background: rgb(0 0 0 / .6); }
+.people-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 20px 24px; }
+.people-tabs a { display: flex; align-items: center; min-height: 44px; border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; font-size: .875rem; }
+.people-tabs a[aria-current="page"] { background: var(--accent); color: var(--primary); border-color: var(--primary); font-weight: 600; }
+.invitations-manager, .invitation-list { display: grid; gap: 20px; min-width: 0; }
+.invitations-manager > p { margin: 0; }
+.invitation-form fieldset { display: grid; gap: 12px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.invitation-form h2, .fresh-invitation h2, .invitation-record h3 { margin-top: 0; }
+.invitation-form label, .fresh-invitation label { font-size: .875rem; font-weight: 600; }
+.invitation-form input, .invitation-form select, .fresh-invitation textarea, .event-dialog select { width: 100%; min-width: 0; max-width: 100%; min-height: 44px; padding: 12px; border: 1px solid var(--muted); border-radius: 12px; font: inherit; background: var(--background); color: var(--text); }
+.fresh-invitation textarea { resize: vertical; overflow-wrap: anywhere; margin-block: 8px 16px; font-size: .875rem; }
+.invitation-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-block: 12px; }
+.invitation-actions .button { white-space: normal; text-align: center; }
+.invitation-record, .fresh-invitation, .preview-details dd { overflow-wrap: anywhere; }
+.invitation-form .supporting { margin: 0 0 8px; }
+.invitation-preview { max-width: 760px; padding-top: 56px; padding-bottom: 64px; }
+.invitation-preview h1 { overflow-wrap: anywhere; font-size: clamp(1.75rem,6vw,2.75rem); }
+.preview-motif { color: var(--primary); }
+.preview-details { display: grid; gap: 24px; margin-block: 32px; }
+.preview-details dt { color: var(--muted); font-size: .875rem; }
+.preview-details dd { margin: 6px 0 0; }
+.preview-description { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (min-width: 640px) { .preview-details { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 .event-dialog h2 { margin-top: 0; }
 .event-dialog-name { font-weight: 600; overflow-wrap: anywhere; }
 .event-dialog textarea { width: 100%; min-width: 0; max-width: 100%; min-height: 100px; font: inherit; padding: 12px; border: 1px solid var(--muted); border-radius: 12px; color: var(--text); background: var(--background); }

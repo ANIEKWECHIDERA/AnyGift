@@ -5,6 +5,15 @@ import type { Database } from "@/lib/supabase/database.types";
 import { privateResponse } from "@/features/auth/http";
 
 export async function proxy(request: NextRequest) {
+  // Internal render hint is always replaced, never accepted from a client.
+  request.headers.delete("x-anygift-invitation-preview");
+  if (/^\/join\/[^/]+\/?$/.test(request.nextUrl.pathname)) {
+    request.headers.set("x-anygift-invitation-preview","1");
+    const preview = privateResponse(NextResponse.next({request}));
+    preview.headers.set("Referrer-Policy","no-referrer");
+    preview.headers.set("X-Robots-Tag","noindex, nofollow, noarchive");
+    return preview;
+  }
   let response = privateResponse(NextResponse.next({ request }));
   try {
     const { url, publishableKey } = getSupabaseConfig();

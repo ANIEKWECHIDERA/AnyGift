@@ -39,12 +39,12 @@ test("approved foundation migration scope retains explicit grants and disables s
   assert.equal(config.db.migrations.enabled, true);
   assert.equal(config.db.seed.enabled, false);
   assert.deepEqual(config.db.seed.sql_paths, []);
-  assert.deepEqual(readdirSync(new URL("../../supabase/migrations/", import.meta.url)).filter((name) => name.endsWith(".sql")), ["20261204154846_identity_foundation.sql", "20261204190000_active_profile_writes.sql", "20261204190001_event_membership_foundation.sql", "20261204190002_event_creation_input_hardening.sql", "20261204203610_event_wizard_operations.sql", "20261204215146_event_management.sql"]);
+  assert.deepEqual(readdirSync(new URL("../../supabase/migrations/", import.meta.url)).filter((name) => name.endsWith(".sql")), ["20261204154846_identity_foundation.sql", "20261204190000_active_profile_writes.sql", "20261204190001_event_membership_foundation.sql", "20261204190002_event_creation_input_hardening.sql", "20261204203610_event_wizard_operations.sql", "20261204215146_event_management.sql", "20261205002808_invitation_management.sql"]);
 });
 
 test("only public environment placeholders are tracked; local values and signing keys are ignored", () => {
   const example = readFileSync(new URL("../../.env.example", import.meta.url), "utf8");
-  assert.deepEqual(example.split(/\r?\n/).filter((line) => line && !line.startsWith("#")).map((line) => line.split("=")[0]), ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"]);
+  assert.deepEqual(example.split(/\r?\n/).filter((line) => line && !line.startsWith("#")).map((line) => line.split("=")[0]), ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "APP_BASE_URL"]);
   const ignored = execFileSync("git", ["check-ignore", ".env.local", "supabase/.temp/example", "supabase/signing_keys.json"], { encoding: "utf8", windowsHide: true }).trim().split(/\r?\n/);
   assert.equal(ignored.length, 3);
   assert.throws(() => execFileSync("git", ["check-ignore", ".env.example"], { stdio: "pipe", windowsHide: true }));

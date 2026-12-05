@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-05 - Task 3.4: invitation management
+
+- Added general and individual phone/email invitation storage, least-privilege management RPCs, SHA-256 hash-only 256-bit secrets, atomic issue/revoke/regenerate operations and safe metadata-only request retries. No memberships or capacity are created/reserved by invitations.
+- Added People sections, genuine invitation history, country-aware phone validation, expiry selection, fresh-link/message copying, confirmed revocation/replacement and user-initiated manual WhatsApp/email composition without delivery services.
+- Added public allowlisted invitation previews, identity-free rendering, no-store/noindex/no-referrer protections, canonical token checks and bounded per-process throttling. Added trusted APP_BASE_URL configuration with loopback-only HTTP support.
+- Added libphonenumber-js 1.13.18 (full metadata), one local migration and actual generated types; preserved existing applied migrations, security policies, loopback guard and frontend infrastructure. Updated only obsolete migration/table inventories and historical screenshot destinations in retained tests.
+- Passed 75 browser, 524 pgTAP, 49 genuine JWT/REST and 44 infrastructure checks, lint/typecheck/production build, seven-migration disposable replay, SQL lint, byte-identical type regeneration, genuine OTP expiry and Mailpit rendering. Captured 32 mobile/desktop light/dark screenshots with synthetic links. Verification details and initial test corrections are recorded in docs/TASK_3_4_REPORT.md. Task 3.5 claiming, registration, approvals, automated delivery and production infrastructure remain unimplemented.
+
 ## 2026-12-04 - Task 3.3: event dashboard and management
 
 - Added organiser Overview/People/Draw/Updates/More navigation, event identity/status/role, safe account/sign-out links, refreshed event identity after settings saves, authorised event switching and responsive event workspace. Draw/Updates remain explicitly unavailable.
