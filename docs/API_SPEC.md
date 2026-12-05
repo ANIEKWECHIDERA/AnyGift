@@ -1,5 +1,20 @@
 # API contracts (proposed)
 
+## Task 5.2 matching API
+
+Actual new routes are GET/POST `/api/v1/events/:id/exclusions` and POST `/api/v1/events/:id/draw/feasibility`. There is no DELETE-by-ID route: removals use the same coherent protected configuration POST. No operational draw/commit/reveal endpoint exists; POST `/api/v1/events/:id/draw` remains404.
+
+GET exclusions optionally accepts only `after=<UUID>`. Its owner-only private/no-store data contains event_id, event_version, event_status, measured_at, editable, registered_count, applicable_exclusion_count, input_context, preliminary_ready, members[{member_id,display_name,is_organiser}], exclusions[{id,giver_member_id,recipient_member_id,giver_name,recipient_name,applicable,created_at}], has_more and next_cursor. A page is at most50 rows; refresh returns the first page. Cancelled/post-draw data is read-only. Drafts are unavailable.
+
+POST exclusions requires exactly `{expected_version,giver_member_id,recipient_member_id,mutual,action}` with action add/remove, boolean mutual, canonical different membership IDs and positive int32 expected_version. Maximum2KiB. An add requires current registered endpoints; a removal may target retained inactive ones. The reply is fresh first-page configuration plus changed_count. Mutual operations affect up to two directions once; duplicates/no-op changes accurately report zero or one missing direction and preserve version when nothing changed. Meaningful changes increment event version once. Stale/lost-response retries require explicit refresh; no silent overwrite.
+
+POST feasibility accepts exactly `{}`, no query execution options, maximum256 bytes. It independently authenticates/authorises, retrieves the authoritative coherent roster/exclusions and computes outside the DB transaction. Data has exactly event_id, event_version, input_context, checked_at, participant_count, exclusion_count, outcome, diagnostic, draw_committed:false. Outcomes: FEASIBLE, IMPOSSIBLE, SEARCH_LIMIT_REACHED, INSUFFICIENT_PARTICIPANTS. Diagnostics are safe codes explained in MATCHING_ENGINE.md. No candidate/partial edges, seed, random/exact execution metrics or commit capability is returned. GET is405. Invalid/internal authoritative execution yields503, not a mathematical conclusion.
+
+Both state-changing operations retain same-origin Origin/Host/protocol/fetch-metadata safeguards, bounded JSON, safe generic errors and refreshed SSR cookies. Statuses:400 input,401 anonymous,403 inactive/origin,404 missing/other-owner,409 lifecycle/version,429 CPU/rate limits with Retry-After60,503 unavailable. The process-local computation quota is six/account/minute with at most two workers and no unbounded queue. Insufficient roster responses skip worker CPU quota. Production distributed request/abuse controls remain future work.
+
+RPCs: event_matching_configuration(p_event_id uuid,p_after uuid default null), change_matching_exclusions(p_event_id uuid,p_expected_version integer,p_giver_member_id uuid,p_recipient_member_id uuid,p_mutual boolean,p_action text). Both derive owner authority from Auth/current profile; no client owner parameter exists. The raw owner snapshot includes internal roster epochs/applicable edges for the server, deliberately omitted from HTTP/SSR props. Prior readiness still reports matching_feasibility:not_evaluated because that RPC performs no matching calculation. Explicit feasibility is separate and never authorises a draw.
+
+
 ## Task 5.1 confidentiality contracts
 
 No draw initiation, candidate commit, personal reveal, organiser reveal, repair or reset endpoint/RPC is added. POST `/api/v1/events/:id/draw` remains unavailable. The existing GET `/api/v1/events/:id/draw/readiness` preserves its Task4.3 response exactly, including `matching_feasibility: not_evaluated`; readiness_available additionally requires no durable first draw. It exposes no draw IDs, mapping IDs, algorithm metadata, reasons or recipient association.
@@ -9,7 +24,7 @@ Existing My Events/event workspace, People, participant workspace, own gifting a
 Future safe operation receipts and explicitly authorised reveal contracts are proposals in DRAW_TRANSACTION_DESIGN.md; they are not available API contracts.
 
 
-> Current database milestone: [TASK_5_1_REPORT.md](TASK_5_1_REPORT.md); future operations: [DRAW_TRANSACTION_DESIGN.md](DRAW_TRANSACTION_DESIGN.md). Existing gifting/UI contract: [SPRINT_4_SUMMARY.md](SPRINT_4_SUMMARY.md). Earlier milestone sections and proposals are historical; current implemented sections take precedence.
+> Current matching milestone: [TASK_5_2_REPORT.md](TASK_5_2_REPORT.md); future operations: [DRAW_TRANSACTION_DESIGN.md](DRAW_TRANSACTION_DESIGN.md). Existing gifting/UI contract: [SPRINT_4_SUMMARY.md](SPRINT_4_SUMMARY.md). Earlier milestone sections and proposals are historical; current implemented sections take precedence.
 Prefix /api/v1. Authenticated server session except safe invitation preview and provider webhooks. Use validated typed inputs, no raw database errors; response {success:true,data:...} or {success:false,error:{code,message,details?}}. Use 400 invalid input, 401 missing auth, 403 denied, 404 inaccessible resource where appropriate, 409 state/version conflict, 429 throttled, 503 temporary failure. Mutating endpoints enforce CSRF/origin protections for cookie sessions, idempotency where consequential. Never trust actor/event role from request body.
 
 | Method/path (relative) | Inputs / result / access |

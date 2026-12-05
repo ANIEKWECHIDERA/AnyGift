@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: { "/api/v1/events/*/draw/feasibility": ["./scripts/matching-worker.mjs", "./src/features/matching/*.ts", "./node_modules/server-only/**"] },
   turbopack: {
     rules: {
       "*.css": {

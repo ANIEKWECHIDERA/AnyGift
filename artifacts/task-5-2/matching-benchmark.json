@@ -1,0 +1,501 @@
+{
+  "recordedAt": "2026-12-05T17:47:29.571Z",
+  "runtime": "v24.13.0",
+  "hardware": {
+    "platform": "win32",
+    "release": "10.0.26200",
+    "cpu": "Intel(R) Core(TM) Ultra 5 125U",
+    "logicalCpus": 14,
+    "ramGiB": 15.465137481689453
+  },
+  "productionPolicy": {
+    "randomAttempts": 128,
+    "exactNodes": 10000,
+    "milliseconds": 150
+  },
+  "workerDeadlineMs": 1500,
+  "workerTimes": [
+    {
+      "n": 3,
+      "kind": "none",
+      "outcome": "FEASIBLE",
+      "elapsedMs": 69.0344
+    },
+    {
+      "n": 10,
+      "kind": "none",
+      "outcome": "FEASIBLE",
+      "elapsedMs": 81.01640000000003
+    },
+    {
+      "n": 25,
+      "kind": "none",
+      "outcome": "FEASIBLE",
+      "elapsedMs": 72.38570000000004
+    },
+    {
+      "n": 50,
+      "kind": "none",
+      "outcome": "FEASIBLE",
+      "elapsedMs": 86.96260000000007
+    },
+    {
+      "n": 50,
+      "kind": "branch_pressure",
+      "outcome": "IMPOSSIBLE",
+      "elapsedMs": 77.77230000000009
+    }
+  ],
+  "parentHeartbeatTicks": 65,
+  "samples": [
+    {
+      "n": 3,
+      "kind": "none",
+      "repetitions": 20,
+      "outcomes": {
+        "FEASIBLE": 20
+      },
+      "medianMs": 0.01640000000000441,
+      "p95Ms": 0.13339999999999463,
+      "maxMs": 0.9232999999999976,
+      "randomAttempts": 45,
+      "exactInvocations": 0,
+      "exactNodes": 0,
+      "maxNodes": 0,
+      "policyOverride": false
+    },
+    {
+      "n": 3,
+      "kind": "sparse",
+      "repetitions": 20,
+      "outcomes": {
+        "FEASIBLE": 20
+      },
+      "medianMs": 0.015949999999996578,
+      "p95Ms": 0.021600000000006503,
+      "maxMs": 0.022499999999993747,
+      "randomAttempts": 65,
+      "exactInvocations": 0,
+      "exactNodes": 0,
+      "maxNodes": 0,
+      "policyOverride": false
+    },
+    {
+      "n": 3,
+      "kind": "moderate",
+      "repetitions": 20,
+      "outcomes": {
+        "FEASIBLE": 20
+      },
+      "medianMs": 0.02690000000000481,
+      "p95Ms": 0.06080000000000041,
+      "maxMs": 0.07120000000000459,
+      "randomAttempts": 116,
+      "exactInvocations": 0,
+      "exactNodes": 0,
+      "maxNodes": 0,
+      "policyOverride": false
+    },
+    {
+      "n": 3,
+      "kind": "forced_cycle",
+      "repetitions": 20,
+      "outcomes": {
+        "FEASIBLE": 20
+      },
+      "medianMs": 0.02205000000000723,
+      "p95Ms": 0.05289999999999395,
+      "maxMs": 0.09090000000000487,
+      "randomAttempts": 103,
+      "exactInvocations": 0,
+      "exactNodes": 0,
+      "maxNodes": 0,
+      "policyOverride": false
+    },
+    {
+      "n": 3,
+      "kind": "forced_reciprocal",
+      "repetitions": 20,
+      "outcomes": {
+        "IMPOSSIBLE": 20
+      },
+      "medianMs": 0.005700000000004479,
+      "p95Ms": 0.023099999999999454,
+      "maxMs": 0.025500000000008072,
+      "randomAttempts": 0,
+      "exactInvocations": 0,
+      "exactNodes": 0,
+      "maxNodes": 0,
+      "policyOverride": false
+    },
+    {
+      "n": 3,
+      "kind": "branch_pressure",
+      "repetitions": 20,
+      "outcomes": {
+        "IMPOSSIBLE": 20
+      },
+      "medianMs": 0.006000000000007333,
+      "p95Ms": 0.013500000000007617,
+      "maxMs": 0.013700000000000045,
+      "randomAttempts": 0,
+      "exactInvocations": 0,
+      "exactNodes": 0,
+      "maxNodes": 0,
+      "policyOverride": false
+    },
+    {
+      "n": 3,
+      "kind": "budget_control",
+      "repetitions": 20,
+      "outcomes": {
+        "SEARCH_LIMIT_REACHED": 20
+      },
+      "medianMs": 0.006050000000001887,
+      "p95Ms": 0.009799999999998477,
+      "maxMs": 0.04090000000000771,
+      "randomAttempts": 0,
+      "exactInvocations": 20,
+      "exactNodes": 0,
+      "maxNodes": 0,
+      "policyOverride": true
+    },
+    {
+      "n": 10,
+      "kind": "none",
+      "repetitions": 20,
+      "outcomes": {
+        "FEASIBLE": 20
+      },
+      "medianMs": 0.04485000000000383,
+      "p95Ms": 0.12819999999999254,
+      "maxMs": 0.2723000000000013,
+      "randomAttempts": 85,
+      "exactInvocations": 0,
+      "exactNodes": 0,
+      "maxNodes": 0,
+      "policyOverride": false
+    },
+    {
+      "n": 10,
+      "kind": "sparse",
+      "repetitions": 20,
+      "outcomes": {
+        "FEASIBLE": 20
+      },
+      "medianMs": 0.062350000000002126,
+      "p95Ms": 0.10009999999999764,
+      "maxMs": 0.1821999999999946,
+      "randomAttempts": 148,
+      "exactInvocations": 0,
+      "exactNodes": 0,
+      "maxNodes": 0,
+      "policyOverride": false
+    },
+    {
+      "n": 10,
+      "kind": "moderate",
+      "repetitions": 20,
+      "outcomes": {
+        "FEASIBLE": 20
+      },
+      "medianMs": 0.19315000000000282,
+      "p95Ms": 0.4701000000000022,
+      "maxMs": 0.741100000000003,
+      "randomAttempts": 1439,
+      "exactInvocations": 7,
+      "exactNodes": 9,
+      "maxNodes": 2,
+      "policyOverride": false
+    },
+    {
+      "n": 10,
+      "kind": "forced_cycle",
+      "repetitions": 20,
+      "outcomes": {
+        "FEASIBLE": 20
+      },
+      "medianMs": 0.27794999999999703,
+      "p95Ms": 0.7742999999999967,
+      "maxMs": 1.0424999999999898,
+      "randomAttempts": 2560,
+      "exactInvocations": 20,
+      "exactNodes": 20,
+      "maxNodes": 1,
+      "policyOverride": false
+    },
+    {
+      "n": 10,
+      "kind": "forced_reciprocal",
+      "repetitions": 20,
+      "outcomes": {
+        "IMPOSSIBLE": 20
+      },
+      "medianMs": 0.17909999999999116,
+      "p95Ms": 0.3271999999999906,
+      "maxMs": 0.3716000000000008,
+      "randomAttempts": 2560,
+      "exactInvocations": 20,
+      "exactNodes": 108,
+      "maxNodes": 19,
+      "policyOverride": false
+    },
+    {
+      "n": 10,
+      "kind": "branch_pressure",
+      "repetitions": 20,
+      "outcomes": {
+        "IMPOSSIBLE": 20
+      },
+      "medianMs": 0.21265000000000356,
+      "p95Ms": 0.5688999999999993,
+      "maxMs": 0.6185000000000116,
+      "randomAttempts": 2560,
+      "exactInvocations": 20,
+      "exactNodes": 100,
+      "maxNodes": 7,
+      "policyOverride": false
+    },
+    {
+      "n": 10,
+      "kind": "budget_control",
+      "repetitions": 20,
+      "outcomes": {
+        "SEARCH_LIMIT_REACHED": 20
+      },
+      "medianMs": 0.026100000000006673,
+      "p95Ms": 0.05509999999999593,
+      "maxMs": 0.10739999999999839,
+      "randomAttempts": 0,
+      "exactInvocations": 20,
+      "exactNodes": 0,
+      "maxNodes": 0,
+      "policyOverride": true
+    },
+    {
+      "n": 25,
+      "kind": "none",
+      "repetitions": 20,
+      "outcomes": {
+        "FEASIBLE": 20
+      },
+      "medianMs": 0.07390000000000185,
+      "p95Ms": 0.24159999999999116,
+      "maxMs": 0.2878000000000043,
+      "randomAttempts": 102,
+      "exactInvocations": 0,
+      "exactNodes": 0,
+      "maxNodes": 0,
+      "policyOverride": false
+    },
+    {
+      "n": 25,
+      "kind": "sparse",
+      "repetitions": 20,
+      "outcomes": {
+        "FEASIBLE": 20
+      },
+      "medianMs": 0.1186000000000007,
+      "p95Ms": 0.3295999999999992,
+      "maxMs": 0.3908999999999878,
+      "randomAttempts": 205,
+      "exactInvocations": 0,
+      "exactNodes": 0,
+      "maxNodes": 0,
+      "policyOverride": false
+    },
+    {
+      "n": 25,
+      "kind": "moderate",
+      "repetitions": 20,
+      "outcomes": {
+        "FEASIBLE": 20
+      },
+      "medianMs": 0.6485500000000002,
+      "p95Ms": 1.1837999999999909,
+      "maxMs": 1.409400000000005,
+      "randomAttempts": 2504,
+      "exactInvocations": 19,
+      "exactNodes": 28,
+      "maxNodes": 3,
+      "policyOverride": false
+    },
+    {
+      "n": 25,
+      "kind": "forced_cycle",
+      "repetitions": 20,
+      "outcomes": {
+        "FEASIBLE": 20
+      },
+      "medianMs": 1.0091500000000053,
+      "p95Ms": 1.4388999999999896,
+      "maxMs": 1.9873999999999796,
+      "randomAttempts": 2560,
+      "exactInvocations": 20,
+      "exactNodes": 20,
+      "maxNodes": 1,
+      "policyOverride": false
+    },
+    {
+      "n": 25,
+      "kind": "forced_reciprocal",
+      "repetitions": 20,
+      "outcomes": {
+        "IMPOSSIBLE": 20
+      },
+      "medianMs": 0.3982000000000028,
+      "p95Ms": 0.7352000000000203,
+      "maxMs": 0.8012000000000228,
+      "randomAttempts": 2560,
+      "exactInvocations": 20,
+      "exactNodes": 164,
+      "maxNodes": 39,
+      "policyOverride": false
+    },
+    {
+      "n": 25,
+      "kind": "branch_pressure",
+      "repetitions": 20,
+      "outcomes": {
+        "IMPOSSIBLE": 20
+      },
+      "medianMs": 0.6173499999999876,
+      "p95Ms": 0.7266999999999939,
+      "maxMs": 0.7379999999999995,
+      "randomAttempts": 2560,
+      "exactInvocations": 20,
+      "exactNodes": 224,
+      "maxNodes": 31,
+      "policyOverride": false
+    },
+    {
+      "n": 25,
+      "kind": "budget_control",
+      "repetitions": 20,
+      "outcomes": {
+        "SEARCH_LIMIT_REACHED": 20
+      },
+      "medianMs": 0.07410000000000139,
+      "p95Ms": 0.22679999999999723,
+      "maxMs": 0.4416999999999973,
+      "randomAttempts": 0,
+      "exactInvocations": 20,
+      "exactNodes": 0,
+      "maxNodes": 0,
+      "policyOverride": true
+    },
+    {
+      "n": 50,
+      "kind": "none",
+      "repetitions": 20,
+      "outcomes": {
+        "FEASIBLE": 20
+      },
+      "medianMs": 0.21314999999999884,
+      "p95Ms": 0.39220000000000255,
+      "maxMs": 0.3959000000000117,
+      "randomAttempts": 100,
+      "exactInvocations": 0,
+      "exactNodes": 0,
+      "maxNodes": 0,
+      "policyOverride": false
+    },
+    {
+      "n": 50,
+      "kind": "sparse",
+      "repetitions": 20,
+      "outcomes": {
+        "FEASIBLE": 20
+      },
+      "medianMs": 0.5546999999999969,
+      "p95Ms": 0.9687999999999874,
+      "maxMs": 1.0899,
+      "randomAttempts": 1189,
+      "exactInvocations": 2,
+      "exactNodes": 7,
+      "maxNodes": 6,
+      "policyOverride": false
+    },
+    {
+      "n": 50,
+      "kind": "moderate",
+      "repetitions": 20,
+      "outcomes": {
+        "FEASIBLE": 20
+      },
+      "medianMs": 1.3898500000000098,
+      "p95Ms": 2.338799999999992,
+      "maxMs": 2.6433999999999855,
+      "randomAttempts": 2560,
+      "exactInvocations": 20,
+      "exactNodes": 33,
+      "maxNodes": 3,
+      "policyOverride": false
+    },
+    {
+      "n": 50,
+      "kind": "forced_cycle",
+      "repetitions": 20,
+      "outcomes": {
+        "FEASIBLE": 20
+      },
+      "medianMs": 3.3622500000000173,
+      "p95Ms": 4.504300000000001,
+      "maxMs": 7.47890000000001,
+      "randomAttempts": 2560,
+      "exactInvocations": 20,
+      "exactNodes": 20,
+      "maxNodes": 1,
+      "policyOverride": false
+    },
+    {
+      "n": 50,
+      "kind": "forced_reciprocal",
+      "repetitions": 20,
+      "outcomes": {
+        "IMPOSSIBLE": 20
+      },
+      "medianMs": 0.8273000000000081,
+      "p95Ms": 1.2386999999999944,
+      "maxMs": 1.3833999999999946,
+      "randomAttempts": 2560,
+      "exactInvocations": 20,
+      "exactNodes": 88,
+      "maxNodes": 15,
+      "policyOverride": false
+    },
+    {
+      "n": 50,
+      "kind": "branch_pressure",
+      "repetitions": 20,
+      "outcomes": {
+        "IMPOSSIBLE": 20
+      },
+      "medianMs": 2.422300000000007,
+      "p95Ms": 4.28249999999997,
+      "maxMs": 5.2561999999999784,
+      "randomAttempts": 2560,
+      "exactInvocations": 20,
+      "exactNodes": 2500,
+      "maxNodes": 511,
+      "policyOverride": false
+    },
+    {
+      "n": 50,
+      "kind": "budget_control",
+      "repetitions": 20,
+      "outcomes": {
+        "SEARCH_LIMIT_REACHED": 20
+      },
+      "medianMs": 0.1932999999999936,
+      "p95Ms": 0.33039999999999736,
+      "maxMs": 0.4146999999999821,
+      "randomAttempts": 0,
+      "exactInvocations": 20,
+      "exactNodes": 0,
+      "maxNodes": 0,
+      "policyOverride": true
+    }
+  ],
+  "limitations": "Local observations only; forced budget control is an explicit benchmark-only policy override. Exact fallback is not uniform. No candidates or seeds are exported."
+}

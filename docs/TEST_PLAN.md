@@ -1,5 +1,16 @@
 # Acceptance and test plan
 
+## Task 5.2 current matching verification
+
+New commands: test:matching for all3-50 sizes, malformed input/candidates, multiple cycles, shuffle enumeration, exact proofs/limits, real workers/watchdog and4,280 independent oracle comparisons; test:exclusions for genuine JWT/REST/retention and event-lock races; test:feasibility for genuine snapshots feeding the real worker and no draw persistence; bench:matching for20 runs per scenario/size and safe JSON metrics. After build, test:matching:boundary verifies actual output tracing and client chunks. No seed or candidate is logged/exported.
+
+Assignment pgTAP extends through a new matching_exclusions suite, retaining all1,184 prior checks. It tests schema/ACLs/FKs/uniqueness, atomic mutual/no-op/version behavior, current versus historical-roster applicability, private excluded-edge validation, all2450 current directions and fixed50-row paging. Genuine integration separately proves a full excluded fixture cannot COMMIT and leaves no partial draw. Existing assignment/membership/capacity/gifting/readiness races remain unchanged. New independent backends observe lock waits for duplicate/mutual operations, removal/creation, withdrawal/removal/rejoining/owner participation/cancellation and coherent nonblocking matching snapshots.
+
+matching.spec.js uses genuine OTP/browser/server operations for configurations, real feasible/impossible worker results, insufficient roster, stale/conflict recovery, failure/rate handling, cancellation, non-owner denial, no candidate in JSON/HTML/RSC/prefetch and unavailable draw initiation. Only difficult unresolved UI presentation uses an explicitly labelled injected response; genuine budget/node/watchdog tests establish the classification independently. Six-width overflow, keyboard, system/light/dark and axe checks accompany fictional390/1440 screenshots. Old105 browser cases remain.
+
+The final full test:db should execute all current SQL/JWT integrations and dynamic replay after meaningful changes. Run lint/typecheck/build/npm test/test:infra, strict SQL lint with --fail-on warning, type stability, live loopback health and actual OTP expiry/Mailpit where practical. Report final full totals separately from focused overlap. Do not treat operational draw races, production fairness/latency, real-device/screen-reader or deployment certification as tested. Actual counts, corrected failures and unperformed checks belong in TASK_5_2_REPORT.md.
+
+
 ## Task 5.1 assignment foundation verification
 
 Run `npm run test:assignments` for genuine JWT privacy, durable lifecycle and independent-connection constraints. `npm run test:db` includes all previous pgTAP/JWT/REST suites, this suite and dynamically discovered disposable migration replay. `npm test` preserves previous104 browser tests and adds committed-assignment payload privacy using genuine OTP sessions. Task4.3 screenshot reruns write ignored test-results paths, preserving historical artifacts. The gifting screenshot helper waits for a genuine successful appearance-save response before capture, retaining both theme and accessibility assertions. No new UI is implemented.
@@ -13,7 +24,7 @@ A live pending application cannot coexist with an active complete fixture. Pendi
 Also run lint, typecheck, build, infrastructure tests, live health, SQL lint (public/private), generated type stability, disposable replay, git diff --check and genuine OTP expiry/Mailpit checks. Actual totals and initial corrected failures are recorded in TASK_5_1_REPORT.md; focused reruns overlap full totals. Physical admin cleanup is narrowly scoped, retains restrictive FKs and removes only owned random fixtures.
 
 
-> Current database milestone: [TASK_5_1_REPORT.md](TASK_5_1_REPORT.md); future operations: [DRAW_TRANSACTION_DESIGN.md](DRAW_TRANSACTION_DESIGN.md). Existing gifting/UI contract: [SPRINT_4_SUMMARY.md](SPRINT_4_SUMMARY.md). Earlier milestone sections and proposals are historical; current implemented sections take precedence.
+> Current matching milestone: [TASK_5_2_REPORT.md](TASK_5_2_REPORT.md); future operations: [DRAW_TRANSACTION_DESIGN.md](DRAW_TRANSACTION_DESIGN.md). Existing gifting/UI contract: [SPRINT_4_SUMMARY.md](SPRINT_4_SUMMARY.md). Earlier milestone sections and proposals are historical; current implemented sections take precedence.
 
 ## Task 2.2 executed checks — 4 December 2026
 

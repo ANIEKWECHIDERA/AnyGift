@@ -234,6 +234,9 @@ isOneToOne: false
 "authorise_member_rejoining":
 { Args: { "p_expected_event_version": number,"p_expected_version": number,"p_expiry_days"?: number,"p_member_id": string,"p_request_id": string }; Returns: Json
                            },
+"change_matching_exclusions":
+{ Args: { "p_action": string,"p_event_id": string,"p_expected_version": number,"p_giver_member_id": string,"p_mutual": boolean,"p_recipient_member_id": string }; Returns: Json
+                           },
 "create_draft_event":
 { Args: { "p_config"?: Json,"p_creation_key": string }; Returns: {
               "event_id": string,"organiser_membership_id": string,"status": Database["public"]['Enums']["event_status"],"version": number
@@ -253,6 +256,9 @@ isOneToOne: false
                            },
 "event_join_requests":
 { Args: { "p_event_id": string }; Returns: Json
+                           },
+"event_matching_configuration":
+{ Args: { "p_after"?: string,"p_event_id": string }; Returns: Json
                            },
 "event_members_for_organiser":
 { Args: { "p_event_id": string }; Returns: {

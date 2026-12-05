@@ -16,7 +16,7 @@
     "supabase:env": "node scripts/supabase-local.mjs env",
     "supabase:health": "node scripts/supabase-local.mjs health",
     "db:types": "node scripts/supabase-local.mjs types",
-    "test:db": "node scripts/supabase-local.mjs db-test && npm run test:auth && npm run test:events && npm run test:events:wizard && npm run test:events:management && npm run test:invitations && npm run test:registration && npm run test:membership && npm run test:capacity && npm run test:gifting && npm run test:readiness && npm run test:assignments && npm run test:db:replay",
+    "test:db": "node scripts/supabase-local.mjs db-test && npm run test:auth && npm run test:events && npm run test:events:wizard && npm run test:events:management && npm run test:invitations && npm run test:registration && npm run test:membership && npm run test:capacity && npm run test:gifting && npm run test:readiness && npm run test:assignments && npm run test:exclusions && npm run test:feasibility && npm run test:db:replay",
     "test:auth": "node --test tests/integration/auth-identity.test.mjs",
     "test:db:replay": "node scripts/test-identity-replay.mjs",
     "test:auth:expiry": "node --test tests/integration/otp-expiry.test.mjs",
@@ -33,7 +33,12 @@
     "test:capacity": "node --test tests/integration/capacity.test.mjs",
     "test:gifting": "node --test tests/integration/gifting.test.mjs",
     "test:readiness": "node --test tests/integration/readiness.test.mjs",
-    "test:assignments": "node --test tests/integration/assignments.test.mjs"
+    "test:assignments": "node --test tests/integration/assignments.test.mjs",
+    "test:matching": "node --conditions=react-server --test tests/unit/matching*.test.mjs",
+    "test:exclusions": "node --test tests/integration/exclusions.test.mjs",
+    "bench:matching": "node --conditions=react-server scripts/benchmark-matching.mjs",
+    "test:feasibility": "node --conditions=react-server --test tests/integration/feasibility.test.mjs",
+    "test:matching:boundary": "node scripts/check-matching-boundary.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",

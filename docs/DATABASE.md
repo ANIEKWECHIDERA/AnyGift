@@ -1,5 +1,20 @@
 # Database specification
 
+## Task 5.2 implemented matching restrictions
+
+Migration `20261205164927_matching_exclusions.sql` adds only `private.matching_exclusions`: id UUID PK/default generated; event_id UUID RESTRICT events; giver_member_id and recipient_member_id UUIDs with composite same-event RESTRICT event_members FKs; created_by UUID RESTRICT profiles; finite database-default created_at timestamptz. Unique(event_id,giver_member_id,recipient_member_id), no self edge, event/id cursor, recipient and creator indexes. No reason, group category, persisted feasibility/result or execution ledger table is added. Eight public application tables remain unchanged.
+
+Postgres ownership, RLS without ordinary policies and explicit revocation of all raw table privileges preserve private schema isolation for PUBLIC/anon/authenticated/service_role/authenticator/supabase_auth_admin. New private functions protect_matching_exclusion and matching_state(public.events) have secure empty search_path and no ordinary execution. Existing private lock_draw_event provides parent locking. Public authenticated-only RPCs independently enforce trusted identity, active profile, ownership and lifecycle.
+
+`change_matching_exclusions(uuid,integer,uuid,uuid,boolean,text)` changes at most two requested directions atomically, validates current roster endpoints for additions, permits removal of inactive retained edges, checks expected event version, and increments it once only when rows change. No-op retries preserve version; stale retries fail40001 and require refresh. New adds require published open/closed registration and no first draw; direct table guards freeze all ordinary changes after first history and reject cancelled/draft mutations.
+
+A record survives withdrawal/removal/stopped owner participation and applies whenever both membership IDs are in the current registered roster. Rejoining/resumption reactivates it. Accepted account/gifting blockers remain in that roster. No arbitrary quota restricts the current50*49 edge space. Fixed50-row UUID-cursor history pages bound administration; request bodies change at most two rows. Long-lived retained history needs future approved retention/anonymisation, not silent purging.
+
+`event_matching_configuration(uuid,uuid default null)` is STABLE and owner-only. Its one statement snapshot includes event state/version, the entire registered roster/epochs, current applicable edges, preliminary readiness boolean and one history page. The HTTP/SSR projection omits raw mathematical input arrays/epochs. A deterministic input_context digest binds event/version/lifecycle/drawn boolean, sorted roster/epochs and applicable edges. It is not a candidate hash or commit capability. No exclusive event lock is held for reads or solving.
+
+The existing private.validate_assignment_candidate is extended without weakening any check: an excluded giver->recipient in the candidate fails23514 assignment_candidate_exclusions. Applicability uses that candidate's roster, not current membership, preserving history when current records change. Ordinary exclusions freeze at first draw. Future repair must reuse frozen restrictions or introduce separately versioned/snapshotted constraint sets before permitting changes; no repair is implemented now. Existing deferred complete-draw invariants call the strengthened validator, so a complete but excluded fixture cannot commit.
+
+
 ## Implemented confidential assignment architecture - Task 5.1
 
 This section supersedes the older logical draw-table proposals. Executable migrations: `20261205152521_confidential_assignment_foundation.sql` and `20261205153854_assignment_validator_lint.sql`. The second removes a redundant loop-variable declaration identified by SQL lint; it preserves the applied first migration and all permissions. All earlier migrations are unchanged. There remain eight public application tables, plus these three confidential private tables.
@@ -27,7 +42,7 @@ Mapping and roster updates/deletions are blocked. Run core fields never change; 
 All new tables have RLS, owner `postgres`, no client policies and no schema USAGE or table/type/function grants for PUBLIC/anon/authenticated/service_role/authenticator/supabase_auth_admin. Private helpers use empty search_path. Service event SELECT is narrowed from table-wide permission to the previous35 columns to avoid inheriting the new three references. Private tables are excluded from public generated types. See SECURITY.md for the physical maintenance boundary and privileged-role limitations.
 
 
-> Current database milestone: [TASK_5_1_REPORT.md](TASK_5_1_REPORT.md); future operations: [DRAW_TRANSACTION_DESIGN.md](DRAW_TRANSACTION_DESIGN.md). Existing gifting/UI contract: [SPRINT_4_SUMMARY.md](SPRINT_4_SUMMARY.md). Earlier milestone sections and proposals are historical; current implemented sections take precedence.
+> Current matching milestone: [TASK_5_2_REPORT.md](TASK_5_2_REPORT.md); future operations: [DRAW_TRANSACTION_DESIGN.md](DRAW_TRANSACTION_DESIGN.md). Existing gifting/UI contract: [SPRINT_4_SUMMARY.md](SPRINT_4_SUMMARY.md). Earlier milestone sections and proposals are historical; current implemented sections take precedence.
 
 ## Implemented identity schema — Task 2.2, 4 December 2026
 

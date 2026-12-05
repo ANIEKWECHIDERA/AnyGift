@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-05 - Sprint 5 Task 5.2
+
+- Add a server-only matching engine with crypto.randomInt/Fisher-Yates full-permutation sampling, bounded exact bipartite/reciprocal branching and independent TypeScript/SQL validation.
+- Add private directional exclusions, atomic mutual changes, retained membership applicability, versioned owner-only operations and coherent nonblocking snapshots.
+- Extend organiser Draw with accessible exclusion management and explicit safe feasibility outcomes, stale/error recovery and no assignment disclosure or commitment.
+- Isolate CPU in bounded Node workers with local rate/concurrency/watchdog limits; verify output tracing/client boundaries. No new project dependency or environment variable.
+- Preserve all prior migrations/security/frontend coverage; retain dynamic replay and verify installed sources/objects. Actual full/focused totals, benchmark observations, screenshots and future Task5.3 blockers are in docs/TASK_5_2_REPORT.md.
+- Final verification: 110 browser, 1,288 pgTAP, 173 JWT/REST, 64 matching/oracle/worker and 65 infrastructure tests passed. Actual OTP expiry/Mailpit, lint/typecheck/build, 18-migration replay, strict SQL lint, type/bundle/network checks and 36 fictional screenshots are recorded in the report.
+
 ## 2026-12-05 - Sprint 5 Task 5.1
 
 - Add three confidential private draw tables, protected active/permanent first-draw metadata, same-event/roster FKs and partial/reciprocal uniqueness.

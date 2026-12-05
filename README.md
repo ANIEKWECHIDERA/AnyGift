@@ -1,5 +1,16 @@
 # AnyGift — Make giving effortless.
 
+## Task 5.2: matching exclusions and informational feasibility
+
+Organisers can now configure directional or mutual exclusions and explicitly check mathematical feasibility in `/events/[eventId]/draw`. The existing complete registered-roster/readiness checklist remains separate. Feasibility includes accepted inactive/incomplete accounts, returns no mapping, creates no draw, and becomes stale when saved configuration changes. Actual draw initiation, commitment, recipients and reveal remain unavailable. See [MATCHING_ENGINE.md](docs/MATCHING_ENGINE.md), [Task 5.2 report](docs/TASK_5_2_REPORT.md) and [screenshots](artifacts/task-5-2/README.md).
+
+Use **Node24.12+** for the native TypeScript worker (tested24.13.0), existing npm dependencies and Docker Desktop Localhost-only. Keep `.env.local` ignored; no new environment variable or dependency is required. Run `npm run supabase:start`, `npx --no-install supabase db push --local --yes --agent no`, `npm run supabase:env`, `npm run db:types`, `npm run supabase:health`, then `npm run dev -- --hostname 127.0.0.1`. Existing ports remain app3000, API54321, PostgreSQL54322, Studio54323 and Mailpit54324. Stop with `npm run supabase:stop`; do not reset primary data or expose/tunnel services.
+
+New commands: `npm run test:matching` (unit/oracle/worker boundaries), `npm run test:exclusions` (JWT/configuration/concurrency), `npm run test:feasibility` (JWT/database/real worker), `npm run bench:matching` (fictional local benchmark JSON), and after build `npm run test:matching:boundary` (actual traces/client chunks). `npm run test:db` includes all previous suites plus the new database integrations and dynamic migration replay. Continue lint/typecheck/build/npm test/test:infra and actual OTP/Mailpit checks. Strict SQL lint is `npx --no-install supabase db lint --local --schema public,private --level warning --fail-on warning --agent no`.
+
+The native worker fixes128 random attempts,10,000 exact nodes/150ms cooperative CPU time and a1,500ms termination watchdog, with two concurrent computations and six computations/account/minute per Node process. These local limits are not distributed production abuse protection or a hosting guarantee. Request bodies cannot choose a roster, seed or execution policy. Candidate provenance, durable idempotency and final account/Auth/gifting/epoch/exclusion revalidation remain Task5.3 prerequisites.
+
+
 ## Task 5.1: confidential draw storage (5 December 2026)
 
 Sprint 5 Task 5.1 adds database architecture only. There is no draw-generation, candidate-commit, matching solver, recipient reveal, organiser reveal, repair or reset operation. Existing organiser preliminary readiness remains informational and reports `matching_feasibility: not_evaluated`.

@@ -1,5 +1,14 @@
 # Design system
 
+## Task 5.2 organiser matching workspace
+
+Draw retains the preliminary readiness checklist and appends compact matching cards within EventShell. Native selects have explicit unique label/control associations and real registered participant options. Native Mutual/Directional radios default to Mutual; explanatory text distinguishes exclusions from the mandatory no-reciprocal rule. No relationship reason, decorative diagram or animation is required. Saved directional rows show name->name, current applicability, retained inactive status and a protected remove action. Fixed-size pages have an explicit next-page control and refresh returns to the beginning.
+
+Feasibility is an explicit button with checking/status/error announcements, safe feasible/impossible/unresolved/insufficient labels, checked version/context/time and an explicit no-commit/no-reveal explanation. Older results become labelled Previous check and stale/unknown after detected changes or failures. Read-only cancelled/post-draw states disable operations. Controls remain48px+, long names wrap, fieldsets shrink safely at280px, and all surfaces/borders/typography use existing botanical/neutral Inter tokens. No new library, chart or wheel is added.
+
+Removal uses native dialog, safe Keep focus, Escape while idle, explicit optional both-directions checkbox and focus restoration to trigger or saved-list heading after deletion. Client submission guards and server versioning prevent repeated writes; failed/conflicting changes preserve inputs and offer explicit refresh. Photos cover mobile390/desktop1440 in light/dark; automated checks additionally cover280/320/768/1024, keyboard, system appearance and axe. The unresolved screenshot is clearly labelled injected presentation, with genuine engine budget tests separate. Full device/screen-reader/WCAG certification is not claimed.
+
+
 > Current implementation and Sprint 4 consolidation: [SPRINT_4_SUMMARY.md](SPRINT_4_SUMMARY.md). Actual Task 4.3 verification: [TASK_4_3_REPORT.md](TASK_4_3_REPORT.md). Earlier milestone sections and proposals are historical; current implemented sections take precedence.
 AnyGift — Make giving effortless. Modern Minimalism, botanical green, neutral surfaces, Christmas and Classic at launch. Year-round brand; provisional gift icon/wordmark, no final logo clearance. System theme default with persistent manual light/dark override.
 

@@ -31,6 +31,10 @@ try {
   const directory=new URL("../supabase/migrations/",import.meta.url);
   const migrationFiles=readdirSync(directory).filter(file=>file.endsWith(".sql")).sort();
   if(!migrationFiles.length||migrationFiles.some(file=>!/^\d{14}_[a-z0-9_]+\.sql$/.test(file)))throw new Error("Invalid migration inventory.");
+  const versions=new Set(migrationFiles.map(file=>file.slice(0,14)));
+  if(versions.size!==migrationFiles.length)throw new Error("Duplicate migration timestamp.");
+  const applied=docker(["exec",container,"psql","-U","postgres","-d","postgres","-X","-At","-c","select version from supabase_migrations.schema_migrations order by version;"]).trim().split(/\r?\n/).filter(Boolean);
+  if(applied.some(version=>!versions.has(version)))throw new Error("An installed migration has no corresponding source file.");
   const migration=migrationFiles.map(file=>readFileSync(new URL(file,directory),"utf8")).join("\n");
   sql(database, "begin;\n" + migration + "\ncommit;");
   sql(database, `
@@ -44,6 +48,9 @@ try {
       if not exists (select 1 from public.contact_preferences where user_id='33333333-3333-4333-8333-000000000001'
         and preferred_channel='in_app' and email_verified_at is null and email_consent_at is null) then
         raise exception 'Replayed contact initialisation failed';
+      end if;
+      if to_regprocedure('public.event_matching_configuration(uuid,uuid)') is null or to_regprocedure('public.change_matching_exclusions(uuid,integer,uuid,uuid,boolean,text)') is null or not (select relrowsecurity from pg_class where oid='private.matching_exclusions'::regclass) then
+        raise exception 'Replayed matching architecture missing';
       end if;
       if to_regprocedure('public.event_draw_readiness(uuid)') is null or
         (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='private' and c.relname in ('draw_runs','draw_members','assignments') and c.relrowsecurity)<>3 then
@@ -92,7 +99,7 @@ try {
     set constraints all immediate;
     rollback;
   `);
-  console.log(`Disposable migration replay: ${migrationFiles.length} migrations passed against a fresh database with copied Auth schema definitions; no source data reset.`);
+  console.log(`Disposable migration replay: ${migrationFiles.length} migrations passed against a fresh database with copied Auth schema definitions; ${applied.length} installed migrations verified against discovered sources; no source data reset.`);
 } catch (error) {
   console.error(error instanceof Error ? error.message : "Disposable replay failed.");
   process.exitCode = 1;

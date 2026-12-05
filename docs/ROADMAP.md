@@ -1,5 +1,12 @@
 # Implementation roadmap
 
+## Sprint 5 Task 5.2 current milestone
+
+Task5.2 implements private owner-managed exclusions and bounded server-only mathematical feasibility, including cryptographic full-permutation sampling, exact reciprocal branching, independent TS/SQL validation, coherent authoritative snapshots, safe organiser status and oracle/benchmark/security coverage. Task5.1 confidential draw storage remains unchanged in authority and immutability. No operational draw/commit/reveal has been enabled.
+
+Task5.3 remains blocked from activation until current account/Auth/provider coordination and lock ordering, gifting/epoch/pending/exclusion revalidation, independent server candidate regeneration/provenance, durable request ledger/recovery, atomic assignment/history/version commitment and safe receipts are implemented and genuinely tested. Production Node worker hosting, distributed resource limits and realistic load also need validation. Feasibility results never substitute for those requirements. Stop after Task5.2; later reveals, repair and delivery remain separate authorisations. See MATCHING_ENGINE.md and TASK_5_2_REPORT.md.
+
+
 ## Sprint 5 Task 5.1 milestone
 
 Task5.1 implements confidential successful draw storage, immutable epoch snapshots/mappings, complete-candidate and deferred final-state checks, protected active/first history, least-privilege private access and regression tests. See TASK_5_1_REPORT.md for actual verification. No actual draw, solver, operational commit, reveal, repair or reset has been introduced.
@@ -7,7 +14,7 @@ Task5.1 implements confidential successful draw storage, immutable epoch snapsho
 Task5.2 remains future work: cryptographic randomness, bounded solver, exclusions where approved, independent validation extension, rigorous feasible/impossible/unresolved distinctions and performance testing. Task5.3 remains future work: transactional authenticated draw commit, durable idempotency ledger, final full-roster/current-epoch/gifting/account/Auth validation, provider/admin lock-order proof and all commit/concurrency/recovery tests described in DRAW_TRANSACTION_DESIGN.md. Reveal, audited organiser access and exceptional repair remain later authorised tasks. Stop at Task5.1.
 
 
-> Current database milestone: [TASK_5_1_REPORT.md](TASK_5_1_REPORT.md); future operations: [DRAW_TRANSACTION_DESIGN.md](DRAW_TRANSACTION_DESIGN.md). Existing gifting/UI contract: [SPRINT_4_SUMMARY.md](SPRINT_4_SUMMARY.md). Earlier milestone sections and proposals are historical; current implemented sections take precedence.
+> Current matching milestone: [TASK_5_2_REPORT.md](TASK_5_2_REPORT.md); future operations: [DRAW_TRANSACTION_DESIGN.md](DRAW_TRANSACTION_DESIGN.md). Existing gifting/UI contract: [SPRINT_4_SUMMARY.md](SPRINT_4_SUMMARY.md). Earlier milestone sections and proposals are historical; current implemented sections take precedence.
 Sprints 1 and 2 (Tasks 2.1-2.4) are complete locally within the approved scope. Sprint 3 Task 3.1 is complete locally; Tasks 3.2 and 3.3 are complete locally; see TASK_3_3_REPORT.md for verification. Use local Windows Codex, intermediate coding experience. Human review per milestone; free development tiers, private pilot first.
 
 1. Foundation: scaffold Next.js App Router TS/Tailwind/ESLint; design tokens, light/dark/system theme, landing page, responsive shell, tests/build. No live backend yet.
