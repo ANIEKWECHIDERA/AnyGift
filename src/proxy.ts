@@ -7,7 +7,7 @@ import { privateResponse } from "@/features/auth/http";
 export async function proxy(request: NextRequest) {
   // Internal render hint is always replaced, never accepted from a client.
   request.headers.delete("x-anygift-invitation-preview");
-  if (/^\/join\/[^/]+\/?$/.test(request.nextUrl.pathname)) {
+  if (request.nextUrl.pathname!=="/join/continue" && /^\/join\/[^/]+\/?$/.test(request.nextUrl.pathname)) {
     request.headers.set("x-anygift-invitation-preview","1");
     const preview = privateResponse(NextResponse.next({request}));
     preview.headers.set("Referrer-Policy","no-referrer");
@@ -44,6 +44,9 @@ export async function proxy(request: NextRequest) {
     await supabase.auth.getUser();
   } catch {
     /* Protected pages independently fail closed. */
+  }
+  if(request.nextUrl.pathname==="/join/continue"){
+    response.headers.set("Referrer-Policy","no-referrer");response.headers.set("X-Robots-Tag","noindex, nofollow, noarchive");
   }
   return privateResponse(response);
 }

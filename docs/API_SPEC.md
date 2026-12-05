@@ -145,3 +145,29 @@ Invitation metadata: id,event_id,invitation_type,invitee_name,invitee_phone,invi
 Public preview is server-rendered /join/[token], with no separate public HTTP API. preview_invitation(p_token_hash text) accepts one lowercase64hex digest; the app first validates a canonical43character base64url secret and hashes it server-side. Public states: valid, expired, revoked, unavailable, invalid; the server can also return throttled. Unknown/invalid/unavailable pages use generic wording. Only a valid preview includes event:{name,theme,description,exchange_date,exchange_time,exchange_at,timezone,budget_type,budget_min,budget_max,currency,registration_mode,registration_deadline}. Exact budgets remain strings. No event/invitation/account IDs, contacts, roster, private venue, instructions, notes or hashes. No Accept/Decline endpoint.
 
 Owner routes: /events/[eventId]/people (Participants), /people/invitations, /people/requests (explicit future-feature page). Literal nested return destinations are allowlisted. Public token pages are no-store/noindex/no-referrer and intentionally skip signed-in account personalisation; normal authenticated appearance is unchanged.
+
+## Task 3.5 actual registration API
+
+All responses use the established success/data or success:false/error:{code,message} envelope, private/no-store and preserved SSR cookies. Mutations require same-origin JSON and explicit confirmed:true for registration/decline/review/withdrawal. Normal bodies <=4KiB; context body <=256bytes. IDs/versions/field allowlists are server-validated; no owner/user/roles/status assignment accepted. Errors never contain raw SQL, target contacts, private notes or secrets.
+
+| Endpoint | Input / behaviour |
+|---|---|
+| POST /api/v1/join/context | {token}; canonical original secret, creates encrypted15-minute HttpOnly cookie; destination /join/continue only; no membership mutation |
+| POST /api/v1/join/accept | {context_id,display_name,expected_version,confirmed:true}; context fingerprint must match current cookie; returns committed/recovered own Registration |
+| POST /api/v1/join/decline | {context_id,confirmed:true}; verified email target formal decline, or general dismissal; no member creation |
+| GET /api/v1/events/:id/requests | owner-only actual request array, including internal_note; no Auth IDs/target contacts |
+| POST /api/v1/requests/:id/approve | {expected_version,expected_event_version,note?,confirmed:true}; request ID makes review association explicit |
+| POST /api/v1/requests/:id/reject | same body; only pending requests, not registered participant removal |
+| POST /api/v1/members/:id/withdraw | {expected_version,expected_event_version,confirmed:true}; current own non-organiser member |
+
+The proposed token-bearing accept/decline paths are intentionally replaced with constant endpoints plus protected cookie context, avoiding secrets in additional URLs. Review uses the request ID rather than a member-only URL to bind the exact historical application. Sign-in next is exactly /join/continue, never a raw token path. A non-secret ciphertext fingerprint is supplied only in the POST body to reject stale-tab context replacement. Public /join/[token] GET never mutates membership/invitations.
+
+Registration result: {event,event_version,is_organiser,membership:{id,display_name,membership_status,approval_status,is_participant,version,withdrawn_at},request:{id,status,requested_at,reviewed_at,version,resolution_source}|null}. Accepted members receive the existing safe event summary; pending/terminal members receive the original public event field allowlist plus own event ID/lifecycle, with no venue/instructions/administrative fields. event_version is optimistic transaction metadata. No private note/reviewer/Auth IDs are returned to applicants. Owner request DTO: id,event_id,member_id,display_name,membership_status,approval_status,status,requested_at,reviewed_at,internal_note,resolution_source,version,source.
+
+Errors: AUTH_REQUIRED401; ACCESS_DENIED/ORIGIN_REJECTED403; CONTACT_VERIFICATION_REQUIRED403 (including unsupported phone verification); INVITATION_IDENTITY_MISMATCH403 without target disclosure; NOT_FOUND404 for unavailable owner targets; INVALID_INPUT/CONFIRMATION_REQUIRED400; CONTEXT_EXPIRED/CONTEXT_CHANGED, VERSION_CONFLICT, INVITATION_UNAVAILABLE, INVALID_MEMBERSHIP_TRANSITION, EVENT_FULL, REGISTRATION_CLOSED, APPLICANT_INELIGIBLE409; UNAVAILABLE503 for uncertain infrastructure. Context attempts use bounded per-process throttling and429/Retry-After. Existing membership/pending outcomes use idempotent200, not fabricated success or new records.
+
+Participant routes: /events/[eventId]/participant (Home), /gifting, /chats, /profile. The last three are honest future pages, independently authorised. Owner Requests replaces the placeholder. My Events includes actual pending/rejected/withdrawn history with limited participant destinations, deduplicating dual roles. Organiser/participant switching changes navigation only. Existing organiser/event APIs and confirmed-member RLS remain unchanged.
+
+Invitation account switching preserves the encrypted context through /auth/sign-out?next=invitation and redirects to the fixed /sign-in?next=%2Fjoin%2Fcontinue destination. The flag accepts no caller URL; normal sign-out behaviour is unchanged.
+
+On the no-referrer continuation page, invitation sign-out uses same-origin JSON fetch (native navigation forms can send Origin:null). The handler returns its fixed destination for this exact JSON flow; the original form303 behaviour is preserved. Origin checks are not weakened.

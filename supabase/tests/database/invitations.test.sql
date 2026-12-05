@@ -1,7 +1,7 @@
 begin;
 select no_plan();
 select has_table('public','invitations','invitation storage exists');
-select columns_are('public','invitations',array['id','event_id','created_by','invitation_type','invitee_name','invitee_phone','invitee_email','token_hash','delivery_channel','status','expires_at','claimed_by','claimed_at','revoked_at','created_at','updated_at','version','request_id','request_hash','replaces_invitation_id'],'exact invitation contract without plaintext token');
+select columns_are('public','invitations',array['id','event_id','created_by','invitation_type','invitee_name','invitee_phone','invitee_email','token_hash','delivery_channel','status','expires_at','claimed_by','claimed_at','revoked_at','created_at','updated_at','version','request_id','request_hash','replaces_invitation_id','declined_at'],'exact invitation contract without plaintext token');
 select ok((select relrowsecurity from pg_class where oid='public.invitations'::regclass),'RLS enabled');
 select ok(not has_table_privilege(role,'public.invitations',privilege),role||' cannot '||privilege||' invitations') from unnest(array['anon','authenticated','service_role']) role cross join unnest(array['SELECT','INSERT','UPDATE','DELETE']) privilege;
 select ok(not has_function_privilege(role,signature,'EXECUTE'),role||' cannot call '||signature) from unnest(array['anon','service_role']) role cross join unnest(array['public.event_invitations(uuid,uuid)','public.issue_event_invitation(uuid,integer,uuid,jsonb,uuid,integer)','public.revoke_event_invitation(uuid,integer)']) signature;

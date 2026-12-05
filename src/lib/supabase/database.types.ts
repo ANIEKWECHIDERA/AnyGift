@@ -27,14 +27,14 @@ isOneToOne: true
                   ]
                 },"event_members": {
                   Row: {
-                    "accepted_at": string,"approval_status": Database["public"]['Enums']["approval_status"],"approved_at": string | null,"created_at": string,"display_name": string | null,"event_id": string,"id": string,"is_organiser": boolean,"is_participant": boolean,"joined_at": string,"membership_status": Database["public"]['Enums']["membership_status"],"removal_reason": string | null,"removed_at": string | null,"updated_at": string,"user_id": string
+                    "accepted_at": string,"approval_status": Database["public"]['Enums']["approval_status"],"approved_at": string | null,"created_at": string,"display_name": string | null,"event_id": string,"id": string,"invitation_id": string | null,"is_organiser": boolean,"is_participant": boolean,"joined_at": string,"membership_status": Database["public"]['Enums']["membership_status"],"removal_reason": string | null,"removed_at": string | null,"updated_at": string,"user_id": string,"version": number,"withdrawn_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "accepted_at"?: string,"approval_status"?: Database["public"]['Enums']["approval_status"],"approved_at"?: string | null,"created_at"?: string,"display_name"?: string | null,"event_id": string,"id"?: string,"is_organiser"?: boolean,"is_participant"?: boolean,"joined_at"?: string,"membership_status"?: Database["public"]['Enums']["membership_status"],"removal_reason"?: string | null,"removed_at"?: string | null,"updated_at"?: string,"user_id": string
+                    "accepted_at"?: string,"approval_status"?: Database["public"]['Enums']["approval_status"],"approved_at"?: string | null,"created_at"?: string,"display_name"?: string | null,"event_id": string,"id"?: string,"invitation_id"?: string | null,"is_organiser"?: boolean,"is_participant"?: boolean,"joined_at"?: string,"membership_status"?: Database["public"]['Enums']["membership_status"],"removal_reason"?: string | null,"removed_at"?: string | null,"updated_at"?: string,"user_id": string,"version"?: number,"withdrawn_at"?: string | null
                   }
                   Update: {
-                    "accepted_at"?: string,"approval_status"?: Database["public"]['Enums']["approval_status"],"approved_at"?: string | null,"created_at"?: string,"display_name"?: string | null,"event_id"?: string,"id"?: string,"is_organiser"?: boolean,"is_participant"?: boolean,"joined_at"?: string,"membership_status"?: Database["public"]['Enums']["membership_status"],"removal_reason"?: string | null,"removed_at"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "accepted_at"?: string,"approval_status"?: Database["public"]['Enums']["approval_status"],"approved_at"?: string | null,"created_at"?: string,"display_name"?: string | null,"event_id"?: string,"id"?: string,"invitation_id"?: string | null,"is_organiser"?: boolean,"is_participant"?: boolean,"joined_at"?: string,"membership_status"?: Database["public"]['Enums']["membership_status"],"removal_reason"?: string | null,"removed_at"?: string | null,"updated_at"?: string,"user_id"?: string,"version"?: number,"withdrawn_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -43,6 +43,12 @@ isOneToOne: true
 isOneToOne: false
       referencedRelation: "events"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_members_invitation_same_event"
+      columns: ["event_id","invitation_id"]
+isOneToOne: false
+      referencedRelation: "invitations"
+      referencedColumns: ["event_id","id"]
     },{
       foreignKeyName: "event_members_user_id_fkey"
       columns: ["user_id"]
@@ -73,14 +79,14 @@ isOneToOne: false
                   ]
                 },"invitations": {
                   Row: {
-                    "claimed_at": string | null,"claimed_by": string | null,"created_at": string,"created_by": string,"delivery_channel": Database["public"]['Enums']["invitation_delivery"],"event_id": string,"expires_at": string,"id": string,"invitation_type": Database["public"]['Enums']["invitation_type"],"invitee_email": string | null,"invitee_name": string | null,"invitee_phone": string | null,"replaces_invitation_id": string | null,"request_hash": string,"request_id": string,"revoked_at": string | null,"status": Database["public"]['Enums']["invitation_status"],"token_hash": string,"updated_at": string,"version": number
+                    "claimed_at": string | null,"claimed_by": string | null,"created_at": string,"created_by": string,"declined_at": string | null,"delivery_channel": Database["public"]['Enums']["invitation_delivery"],"event_id": string,"expires_at": string,"id": string,"invitation_type": Database["public"]['Enums']["invitation_type"],"invitee_email": string | null,"invitee_name": string | null,"invitee_phone": string | null,"replaces_invitation_id": string | null,"request_hash": string,"request_id": string,"revoked_at": string | null,"status": Database["public"]['Enums']["invitation_status"],"token_hash": string,"updated_at": string,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "claimed_at"?: string | null,"claimed_by"?: string | null,"created_at"?: string,"created_by": string,"delivery_channel"?: Database["public"]['Enums']["invitation_delivery"],"event_id": string,"expires_at": string,"id"?: string,"invitation_type": Database["public"]['Enums']["invitation_type"],"invitee_email"?: string | null,"invitee_name"?: string | null,"invitee_phone"?: string | null,"replaces_invitation_id"?: string | null,"request_hash": string,"request_id": string,"revoked_at"?: string | null,"status"?: Database["public"]['Enums']["invitation_status"],"token_hash": string,"updated_at"?: string,"version"?: number
+                    "claimed_at"?: string | null,"claimed_by"?: string | null,"created_at"?: string,"created_by": string,"declined_at"?: string | null,"delivery_channel"?: Database["public"]['Enums']["invitation_delivery"],"event_id": string,"expires_at": string,"id"?: string,"invitation_type": Database["public"]['Enums']["invitation_type"],"invitee_email"?: string | null,"invitee_name"?: string | null,"invitee_phone"?: string | null,"replaces_invitation_id"?: string | null,"request_hash": string,"request_id": string,"revoked_at"?: string | null,"status"?: Database["public"]['Enums']["invitation_status"],"token_hash": string,"updated_at"?: string,"version"?: number
                   }
                   Update: {
-                    "claimed_at"?: string | null,"claimed_by"?: string | null,"created_at"?: string,"created_by"?: string,"delivery_channel"?: Database["public"]['Enums']["invitation_delivery"],"event_id"?: string,"expires_at"?: string,"id"?: string,"invitation_type"?: Database["public"]['Enums']["invitation_type"],"invitee_email"?: string | null,"invitee_name"?: string | null,"invitee_phone"?: string | null,"replaces_invitation_id"?: string | null,"request_hash"?: string,"request_id"?: string,"revoked_at"?: string | null,"status"?: Database["public"]['Enums']["invitation_status"],"token_hash"?: string,"updated_at"?: string,"version"?: number
+                    "claimed_at"?: string | null,"claimed_by"?: string | null,"created_at"?: string,"created_by"?: string,"declined_at"?: string | null,"delivery_channel"?: Database["public"]['Enums']["invitation_delivery"],"event_id"?: string,"expires_at"?: string,"id"?: string,"invitation_type"?: Database["public"]['Enums']["invitation_type"],"invitee_email"?: string | null,"invitee_name"?: string | null,"invitee_phone"?: string | null,"replaces_invitation_id"?: string | null,"request_hash"?: string,"request_id"?: string,"revoked_at"?: string | null,"status"?: Database["public"]['Enums']["invitation_status"],"token_hash"?: string,"updated_at"?: string,"version"?: number
                   }
                   Relationships: [
                     {
@@ -109,6 +115,44 @@ isOneToOne: true
       referencedColumns: ["event_id","id"]
     }
                   ]
+                },"join_requests": {
+                  Row: {
+                    "created_at": string,"event_id": string,"id": string,"internal_note": string | null,"invitation_id": string,"member_id": string,"requested_at": string,"resolution_source": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"status": Database["public"]['Enums']["join_request_status"],"updated_at": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"event_id": string,"id"?: string,"internal_note"?: string | null,"invitation_id": string,"member_id": string,"requested_at"?: string,"resolution_source"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["join_request_status"],"updated_at"?: string,"version"?: number
+                  }
+                  Update: {
+                    "created_at"?: string,"event_id"?: string,"id"?: string,"internal_note"?: string | null,"invitation_id"?: string,"member_id"?: string,"requested_at"?: string,"resolution_source"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["join_request_status"],"updated_at"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "join_requests_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "join_requests_event_id_invitation_id_fkey"
+      columns: ["event_id","invitation_id"]
+isOneToOne: false
+      referencedRelation: "invitations"
+      referencedColumns: ["event_id","id"]
+    },{
+      foreignKeyName: "join_requests_event_id_member_id_fkey"
+      columns: ["event_id","member_id"]
+isOneToOne: false
+      referencedRelation: "event_members"
+      referencedColumns: ["event_id","id"]
+    },{
+      foreignKeyName: "join_requests_reviewed_by_fkey"
+      columns: ["reviewed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "account_status": Database["public"]['Enums']["account_status"],"avatar_path": string | null,"created_at": string,"full_name": string | null,"id": string,"preferred_locale": string,"theme_preference": Database["public"]['Enums']["theme_preference"],"timezone": string,"updated_at": string
@@ -129,13 +173,22 @@ isOneToOne: true
             [_ in never]: never
           }
           Functions: {
-            "create_draft_event":
+            "accept_event_invitation":
+{ Args: { "p_display_name": string,"p_expected_version": number,"p_token": string }; Returns: Json
+                           },
+"create_draft_event":
 { Args: { "p_config"?: Json,"p_creation_key": string }; Returns: {
               "event_id": string,"organiser_membership_id": string,"status": Database["public"]['Enums']["event_status"],"version": number
             }[]
                            },
+"decline_event_invitation":
+{ Args: { "p_token": string }; Returns: Json
+                           },
 "event_invitations":
 { Args: { "p_event_id": string,"p_request_id"?: string }; Returns: Json
+                           },
+"event_join_requests":
+{ Args: { "p_event_id": string }; Returns: Json
                            },
 "event_members_for_organiser":
 { Args: { "p_event_id": string }; Returns: {
@@ -146,6 +199,7 @@ isOneToOne: true
 "display_name": string | null,
 "event_id": string,
 "id": string,
+"invitation_id": string | null,
 "is_organiser": boolean,
 "is_participant": boolean,
 "joined_at": string,
@@ -153,7 +207,9 @@ isOneToOne: true
 "removal_reason": string | null,
 "removed_at": string | null,
 "updated_at": string,
-"user_id": string
+"user_id": string,
+"version": number,
+"withdrawn_at": string | null
             }[]
                           SetofOptions: {
         from: "*"
@@ -167,13 +223,22 @@ isOneToOne: true
 "event_workspace":
 { Args: { "p_event_id"?: string }; Returns: Json
                            },
+"invitation_registration_context":
+{ Args: { "p_token": string }; Returns: Json
+                           },
 "issue_event_invitation":
 { Args: { "p_config": Json,"p_event_id": string,"p_expected_version": number,"p_invitation_version"?: number,"p_replaces_id"?: string,"p_request_id": string }; Returns: Json
                            },
 "manage_event_registration":
 { Args: { "p_action": string,"p_event_id": string,"p_expected_version": number,"p_reason"?: string }; Returns: Json
                            },
+"my_event_summaries":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "owned_event_summaries":
+{ Args: { "p_event_id"?: string }; Returns: Json
+                           },
+"participant_workspace":
 { Args: { "p_event_id"?: string }; Returns: Json
                            },
 "preview_invitation":
@@ -181,6 +246,9 @@ isOneToOne: true
                            },
 "publish_draft_event":
 { Args: { "p_event_id": string,"p_expected_version": number }; Returns: Json
+                           },
+"review_join_request":
+{ Args: { "p_decision": string,"p_expected_event_version": number,"p_expected_version": number,"p_note"?: string,"p_request_id": string }; Returns: Json
                            },
 "revoke_event_invitation":
 { Args: { "p_expected_version": number,"p_invitation_id": string }; Returns: Json
@@ -190,10 +258,13 @@ isOneToOne: true
                            },
 "update_published_event":
 { Args: { "p_event_id": string,"p_expected_version": number,"p_patch": Json }; Returns: Json
+                           },
+"withdraw_event_membership":
+{ Args: { "p_expected_event_version": number,"p_expected_version": number,"p_member_id": string }; Returns: Json
                            }
           }
           Enums: {
-            "account_status": "active"|"suspended"|"deletion_pending","approval_status": "not_required"|"pending"|"approved"|"rejected","budget_type": "fixed"|"range"|"maximum"|"none","event_status": "draft"|"registration_open"|"registration_closed"|"draw_completed"|"exchange_in_progress"|"completed"|"archived"|"cancelled","event_theme": "christmas"|"classic","exchange_type": "physical"|"virtual","invitation_delivery": "copy"|"manual_whatsapp"|"manual_email","invitation_status": "active"|"revoked"|"expired"|"claimed"|"declined","invitation_type": "general"|"individual","membership_status": "accepted"|"withdrawn"|"removed","notification_channel": "whatsapp"|"email"|"in_app","registration_mode": "open"|"approval_required","theme_preference": "system"|"light"|"dark"
+            "account_status": "active"|"suspended"|"deletion_pending","approval_status": "not_required"|"pending"|"approved"|"rejected","budget_type": "fixed"|"range"|"maximum"|"none","event_status": "draft"|"registration_open"|"registration_closed"|"draw_completed"|"exchange_in_progress"|"completed"|"archived"|"cancelled","event_theme": "christmas"|"classic","exchange_type": "physical"|"virtual","invitation_delivery": "copy"|"manual_whatsapp"|"manual_email","invitation_status": "active"|"revoked"|"expired"|"claimed"|"declined","invitation_type": "general"|"individual","join_request_status": "pending"|"approved"|"rejected"|"withdrawn","membership_status": "accepted"|"withdrawn"|"removed","notification_channel": "whatsapp"|"email"|"in_app","registration_mode": "open"|"approval_required","theme_preference": "system"|"light"|"dark"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -309,7 +380,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "account_status": ["active", "suspended", "deletion_pending"],"approval_status": ["not_required", "pending", "approved", "rejected"],"budget_type": ["fixed", "range", "maximum", "none"],"event_status": ["draft", "registration_open", "registration_closed", "draw_completed", "exchange_in_progress", "completed", "archived", "cancelled"],"event_theme": ["christmas", "classic"],"exchange_type": ["physical", "virtual"],"invitation_delivery": ["copy", "manual_whatsapp", "manual_email"],"invitation_status": ["active", "revoked", "expired", "claimed", "declined"],"invitation_type": ["general", "individual"],"membership_status": ["accepted", "withdrawn", "removed"],"notification_channel": ["whatsapp", "email", "in_app"],"registration_mode": ["open", "approval_required"],"theme_preference": ["system", "light", "dark"]
+            "account_status": ["active", "suspended", "deletion_pending"],"approval_status": ["not_required", "pending", "approved", "rejected"],"budget_type": ["fixed", "range", "maximum", "none"],"event_status": ["draft", "registration_open", "registration_closed", "draw_completed", "exchange_in_progress", "completed", "archived", "cancelled"],"event_theme": ["christmas", "classic"],"exchange_type": ["physical", "virtual"],"invitation_delivery": ["copy", "manual_whatsapp", "manual_email"],"invitation_status": ["active", "revoked", "expired", "claimed", "declined"],"invitation_type": ["general", "individual"],"join_request_status": ["pending", "approved", "rejected", "withdrawn"],"membership_status": ["accepted", "withdrawn", "removed"],"notification_channel": ["whatsapp", "email", "in_app"],"registration_mode": ["open", "approval_required"],"theme_preference": ["system", "light", "dark"]
           }
         }
 } as const

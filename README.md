@@ -4,7 +4,39 @@ AnyGift is a mobile-first, year-round gift exchange application. Sprint 1's publ
 
 
 
-## Invitation management - Task 3.4
+## Participant registration and approvals - Task 3.5
+
+Task 3.5 adds genuine general/email registration, event-specific names, pending applications, organiser review, pre-draw withdrawal, verified personal decline and participant Home/navigation. Earlier milestone sections are historical; current contracts and limits are in [TASK_3_5_REPORT.md](docs/TASK_3_5_REPORT.md).
+
+With Docker Desktop **Localhost only**, use the existing local setup:
+
+```powershell
+npm ci
+npm run supabase:start
+npx --no-install supabase migration up
+npm run supabase:env
+npm run db:types
+npm run supabase:health
+npm run dev -- --hostname 127.0.0.1
+```
+
+The environment helper preserves the existing public Supabase variables and APP_BASE_URL, and adds a random server-only `INVITATION_CONTEXT_SECRET` to ignored `.env.local` when absent. It is a 32-byte base64url AES key, never a Supabase privileged credential; no value is printed or committed. Restart after configuration changes. Intentional key rotation invalidates outstanding continuations. Keep `APP_BASE_URL=http://127.0.0.1:3000` locally; tests override port 3100. No new dependency or provider is needed.
+
+Create/publish an exchange and copy a fresh link from People > Invitations. A participant opens it, selects **Continue to respond**, completes genuine email OTP using local Mailpit, then explicitly confirms an event display name and registration/request. Authentication alone never registers. General/open registers directly; general/approval-required saves a pending request without a place. Verified personal email invitations represent prior organiser selection and register directly. Ownership is checked against the current verified Auth email, never profile contacts or metadata. Phone issuance/manual sharing remains functional, but phone claiming and formal decline require future secure phone verification.
+
+People > Registration requests provides real status counts/filters, private optional notes and confirmed approval/rejection. Existing pending requests can be reviewed after registration closes or the deadline passes, before the draw and while not cancelled; approval checks current eligibility/capacity. New submissions when full are rejected without a waitlist. Participant Home at `/events/[eventId]/participant` shows actual accepted/pending/history outcomes. Gifting, Chats and event-specific Profile remain unavailable. Dual-role switching changes navigation only; My Events includes genuine pending/rejected/withdrawn history without granting private event access.
+
+Own pending/accepted non-organiser participation can withdraw with confirmation before the draw while open/closed. Organiser participation stays in existing settings. Rejected/withdrawn/removed outcomes cannot automatically rejoin; authorised reinstatement/removal is deferred. Joining grants no notification consent, populates no contacts and sends no external messages.
+
+Continuation uses a 15-minute encrypted HttpOnly/SameSite cookie and one exact `/join/continue` redirect, keeping the original secret out of additional URLs/localStorage/database columns. Response forms are bound to that cookie so another tab cannot cause wrong-event registration. PostgreSQL registration RPCs require the original secret; a stored digest cannot substitute. Token pages retain the public field allowlist and no-store/noindex/no-referrer. Expired/tampered/changed contexts fail closed and require reopening the intended link. This transient encrypted context cannot recover old organiser links from hashes.
+
+Run `npm run lint`, `npm run typecheck`, `npm run build`, `npm test`, `npm run test:db`, `npm run test:infra`, `npm run supabase:health`, `npm run test:auth:mail`, `npm run test:auth:expiry`, SQL lint and `git diff --check`. New focused command: `npm run test:registration`; browser subset: `npx --no-install playwright test tests/e2e/registration.spec.js`. Build first; avoid overlapping browser servers/builds. Database replay uses a disposable database and never resets primary data. See [48 screenshots](artifacts/task-3-5/README.md).
+
+Troubleshooting: a missing/invalid continuation key requires environment setup and app restart. Context conflicts require reopening the intended link; version conflicts require reloading the saved outcome. Wrong-email errors reveal no target address. A full event creates no new requests; existing pending requests remain pending until capacity allows approval. Loopback links work only on this computer: do not expose Supabase or create tunnels. API 54321, PostgreSQL 54322, Studio 54323 and Mailpit 54324 remain local. Stop with `npm run supabase:stop`.
+
+An email-only private pilot must disclose the phone limitation. Secure verification is required before any phone-claim pilot. Distributed throttling, infrastructure log redaction, retention/erasure and audit/outbox remain deferred. No Task 3.6 work, hosted project, paid service, primary reset, commit, push or deployment.
+
+## Invitation management - Task 3.4 (historical milestone)
 
 Task 3.4 adds general shareable links, individual phone/email invitations, explicit revocation/regeneration and safe public previews. Participant claiming, registration and approvals remain deferred. Earlier milestone sections below are historical snapshots; this section and [Task 3.4 report](docs/TASK_3_4_REPORT.md) describe the current implementation.
 

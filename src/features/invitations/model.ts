@@ -43,7 +43,7 @@ export function checkedInvitation(value: unknown): InvitationConfig | null {
     delivery_channel: v.delivery_channel as InvitationConfig["delivery_channel"], expiry_days: Number(v.expiry_days) };
 }
 export function invitationMessage(name: string | null, link: string, invitee: string | null = null) {
-  return `${invitee ? `Hi ${invitee}, ` : ""}you're invited to ${name || "a gift exchange"} on AnyGift. View the event: ${link}\nInvitation access is separate from signing in. Participant registration is not available yet.`;
+  return `${invitee ? `Hi ${invitee}, ` : ""}you're invited to ${name || "a gift exchange"} on AnyGift. View the event: ${link}\nInvitation access is separate from signing in. General and email invitations support verified email registration. Phone claiming requires future phone verification.`;
 }
 export function whatsappUrl(message: string, phone: string | null) {
   return `https://wa.me/${phone ? phone.replace(/^\+/,"") : ""}?text=${encodeURIComponent(message)}`;

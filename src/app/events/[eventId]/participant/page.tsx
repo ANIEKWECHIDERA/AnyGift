@@ -1,0 +1,20 @@
+import Link from "next/link";
+import {requireParticipant} from "@/features/registration/server";
+import {ParticipantShell} from "@/features/registration/participant-shell";
+import {RegistrationAction,RefreshOutcome} from "@/features/registration/action-dialog";
+import {registrationLabel} from "@/features/registration/model";
+import {budgetText,exchangeText} from "@/features/events/model";
+export const metadata={title:"Participant home"};
+export default async function ParticipantHome({params}:{params:Promise<{eventId:string}>}){
+  const {eventId}=await params,{registration,events}=await requireParticipant(eventId),{event,membership:m}=registration;
+  const status=registrationLabel(registration),accepted=status==="Registered",canWithdraw=["registration_open","registration_closed"].includes(event.status)&&m.membership_status==="accepted"&&m.approval_status!=="rejected";
+  return <ParticipantShell registration={registration} events={events}><h1>Participant home</h1><section className="workspace-card"><h2>{status}</h2><p>Display name: {m.display_name||"Name not supplied"}</p>{event.status==="cancelled"&&<p>This event is cancelled. Your saved outcome remains available as history.</p>}
+    <p>{accepted ? "Your participant place is reserved. Gifting-profile completion is still required before a future draw; you are not yet marked draw eligible." : status==="Pending approval" ? "Your request is saved and awaits the organiser. It reserves no place. The organiser may review existing requests after applications close, before a draw." : "This is a limited historical registration outcome. Automatic rejoining, reinstatement and participant removal are not available in this milestone."}</p>
+    {registration.request&&<p>Request outcome: {registration.request.status}. Submitted {new Date(registration.request.requested_at).toISOString()}.</p>}
+    <RefreshOutcome/>
+  </section><section className="workspace-card"><h2>Your exchange</h2><p>{event.name}</p><p>{budgetText(event)}</p><p>{exchangeText(event)}</p>{event.description&&<p className="preview-description">{event.description}</p>}
+    {accepted&&<><p>Exchange type: {event.exchange_type}</p>{event.location&&<p className="private-reason">Arrangements: {event.location}</p>}{event.instructions&&<p className="private-reason">Instructions: {event.instructions}</p>}</>}
+  </section>
+  {canWithdraw&&(registration.is_organiser ? <Link className="button button-secondary" href={`/events/${eventId}/settings`}>Change organiser participation in settings</Link> : <RegistrationAction label="Withdraw participation" title="Withdraw from this exchange?" description="Your place or pending request will be released. History stays saved. Automatic rejoining is unavailable; withdrawal is prohibited after the first draw." path={`/api/v1/members/${m.id}/withdraw`} body={{expected_version:m.version,expected_event_version:registration.event_version}}/>)}
+  <p className="supporting text-muted">Gifting, Chats and event-specific Profile are not available yet. Your global account profile is separate. No assignments, messages or notification delivery are simulated.</p></ParticipantShell>;
+}

@@ -25,3 +25,9 @@ Organiser: sign in → create event (details, budget, registration, preferences,
 ## Task 3.2 confirmed publication clarification
 
 The creation wizard has five steps: event details, gift budget, participation, event preferences, review/publish. Exchange date, exchange time and registration deadline are independently optional (a time requires a date). Name, valid IANA timezone, exchange type, capacity and complete selected budget are required before wizard saves/publication. This supersedes Task 3.1's stricter non-draft date/deadline gate. Publication opens registration even with fewer than three participants; three eligible participants are required only for the future draw. Publication sends nothing and creates no assignments. Invitations, joining and the full organiser dashboard remain deferred.
+
+## Task 3.5 confirmed registration policies
+
+General links use open or approval-required registration. Verified individual email invitations represent prior organiser selection and bypass general approval; this confirms the earlier proposed bypass. Email ownership comes from the current verified Auth email, never profile contacts or user metadata. Phone invitation claiming/decline remains unavailable until secure phone verification is implemented. General/email acceptance still requires active identity, explicit response, current lifecycle and capacity; invitations never authenticate an account.
+
+Pending applications reserve no place. Organisers may review existing requests after registration closes or its deadline passes while still pre-draw and not cancelled; no implicit reopening occurs. New requests are rejected when full, without a waitlist. Terminal rejected/withdrawn/removed outcomes do not automatically rejoin; authorised reinstatement and organiser removal remain deferred. Participant Home is implemented, with Gifting/Chats/event-specific Profile explicitly unavailable and no draw eligibility claim.

@@ -4,9 +4,9 @@ select no_plan();
 
 select has_table('public','events','events exists');
 select has_table('public','event_members','event_members exists');
-select is((select count(*) from information_schema.tables where table_schema='public' and table_type='BASE TABLE'),5::bigint,'exactly five application tables after invitations');
+select is((select count(*) from information_schema.tables where table_schema='public' and table_type='BASE TABLE'),6::bigint,'exactly six application tables after join requests');
 select columns_are('public','events',array['id','organiser_id','name','description','theme','cover_image_path','status','exchange_at','registration_deadline','timezone','location','exchange_type','budget_type','budget_min','budget_max','currency','registration_mode','participant_limit','organiser_participates','anonymous_chat_enabled','identity_reveal_enabled','identity_revealed_at','instructions','version','created_at','updated_at','archived_at','creation_key','creation_request_hash','exchange_date','exchange_time','published_at','cancelled_at','cancellation_reason','management_receipt'],'event fields including scoped idempotency');
-select columns_are('public','event_members',array['id','event_id','user_id','is_organiser','is_participant','display_name','membership_status','approval_status','accepted_at','approved_at','joined_at','removed_at','removal_reason','created_at','updated_at'],'membership fields without future invitation relationship');
+select columns_are('public','event_members',array['id','event_id','user_id','is_organiser','is_participant','display_name','membership_status','approval_status','accepted_at','approved_at','joined_at','removed_at','removal_reason','created_at','updated_at','invitation_id','version','withdrawn_at'],'membership fields with same-event invitation and registration version');
 select is((select array_agg(enumlabel::text order by enumsortorder) from pg_enum where enumtypid='public.event_theme'::regtype),array['christmas','classic'],'themes');
 select is((select array_agg(enumlabel::text order by enumsortorder) from pg_enum where enumtypid='public.event_status'::regtype),array['draft','registration_open','registration_closed','draw_completed','exchange_in_progress','completed','archived','cancelled'],'lifecycle enum');
 select is((select array_agg(enumlabel::text order by enumsortorder) from pg_enum where enumtypid='public.budget_type'::regtype),array['fixed','range','maximum','none'],'budget enum');
@@ -23,7 +23,7 @@ select has_index('public','event_members','event_members_user_idx','members by u
 select has_index('public','event_members','event_members_event_user_unique','unique event/user roster index');
 select has_index('public','event_members','event_members_event_id_unique','composite event/member future FK index');
 select has_index('public','event_members','event_members_one_organiser_idx','one controlling organiser');
-select is((select count(*) from pg_trigger where tgrelid in ('public.events'::regclass,'public.event_members'::regclass) and tgdeferrable and tginitdeferred),2::bigint,'both sides have deferred invariant checks');
+select is((select count(*) from pg_trigger where tgrelid in ('public.events'::regclass,'public.event_members'::regclass) and tgname in ('events_consistency','event_members_consistency') and tgdeferrable and tginitdeferred),2::bigint,'both sides have deferred invariant checks');
 select ok(not has_schema_privilege('authenticated','private','USAGE'),'private helper namespace remains inaccessible');
 select ok((select bool_and(prosecdef and proowner='postgres'::regrole and 'search_path=""'=any(proconfig)) from pg_proc where oid in ('public.create_draft_event(uuid,jsonb)'::regprocedure,'public.event_members_for_organiser(uuid)'::regprocedure,'private.event_is_readable(uuid)'::regprocedure)),'definers owned by postgres with empty search_path');
 select ok(not has_function_privilege('anon','public.create_draft_event(uuid,jsonb)','EXECUTE'),'anonymous RPC denied');

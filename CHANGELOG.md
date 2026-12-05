@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-05 - Task 3.5: participant registration and approvals
+
+- Added general/email registration, current verified Auth email ownership, targeted approval bypass, event-specific names and atomic membership/request/claim/capacity/version transactions. Phone claiming and formal decline stay blocked.
+- Added encrypted 15-minute invitation continuation, a constant redirect destination and per-form context binding. Registration RPCs require original-secret proof, preventing stored-digest replay. No plaintext/recoverable database token storage was introduced.
+- Added protected join_requests history, owner approval/rejection with private notes, pre-draw withdrawal, personal email decline, limited applicant outcomes, genuine request filters/counts and participant navigation with dual-role switching. Gifting/Chats/event-specific Profile remain unavailable.
+- Added three local migrations, actual generated types, explicit ACL/RLS and same-event FKs, registration/concurrency/browser/configuration tests and 48 representative screenshots. Preserved earlier migrations, policies, loopback protection and historical screenshots. No new dependencies.
+- Passed 84 browser cases, 597 pgTAP checks, 67 genuine JWT/REST tests, 49 infrastructure tests, lint/typecheck/build, ten-migration replay, SQL lint, type stability, OTP expiry and Mailpit rendering; all 16 final focused Auth/registration browser checks passed after correcting native-form Origin behaviour on the no-referrer page; details are recorded in docs/TASK_3_5_REPORT.md. No external delivery, hosted infrastructure, primary reset, commit, push or deployment; Task 3.6 not started.
+
 ## 2026-12-05 - Task 3.4: invitation management
 
 - Added general and individual phone/email invitation storage, least-privilege management RPCs, SHA-256 hash-only 256-bit secrets, atomic issue/revoke/regenerate operations and safe metadata-only request retries. No memberships or capacity are created/reserved by invitations.
