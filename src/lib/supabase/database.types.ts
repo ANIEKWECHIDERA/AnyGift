@@ -242,6 +242,9 @@ isOneToOne: false
 "decline_event_invitation":
 { Args: { "p_token": string }; Returns: Json
                            },
+"event_draw_readiness":
+{ Args: { "p_event_id": string }; Returns: Json
+                           },
 "event_gifting_completion":
 { Args: { "p_event_id": string }; Returns: Json
                            },

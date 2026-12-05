@@ -5,10 +5,13 @@ import { EventReview } from "@/features/events/review";
 import { EventShell, Capacity } from "@/features/events/event-shell";
 import { availabilityText } from "@/features/events/management-model";
 import { LifecycleControls } from "@/features/events/lifecycle-controls";
+import {eventReadiness} from "@/features/gifting/readiness-server";
+import {ReadinessPanel} from "@/features/gifting/readiness-panel";
 export const metadata = { title: "Event overview" };
 export default async function EventPage({ params, searchParams }: { params: Promise<{ eventId: string }>; searchParams: Promise<{ published?: string }> }) {
   const { eventId } = await params;
   const {event,events} = await requireEventPage(eventId);
+  const readiness=event.viewer_is_organiser&&event.status!=="draft"?await eventReadiness(eventId).catch(()=>null):null;
   const confirmed = (await searchParams).published === "1" && event.status === "registration_open" && !!event.published_at;
   return <EventShell event={event} events={events} active="overview">
     <p className="eyebrow text-primary">Your gift exchange</p><h1>{event.name || "Untitled draft"}</h1>
@@ -20,8 +23,9 @@ export default async function EventPage({ params, searchParams }: { params: Prom
     </section>
     {event.status === "draft" && <Link href={`/create/${event.id}`} className="button button-primary">Resume draft</Link>}
     {event.viewer_is_organiser && <Capacity event={event}/>}
+    {event.viewer_is_organiser&&event.status!=="draft"&&<ReadinessPanel key={`${eventId}:${readiness?.measured_at??"unavailable"}`} eventId={eventId} initial={readiness} compact/>}
     <div className="workspace-card"><EventReview event={event}/></div>
     <LifecycleControls event={event}/>
-    <p className="supporting text-muted">Invitations and requests are managed in People. Messaging, gifting profiles and draws remain future features.</p>
+    <p className="supporting text-muted">Invitations and requests are managed in People. Event-specific gifting profiles are in the participant Profile workspace. Matching, assignments and messaging remain future features.</p>
   </EventShell>;
 }

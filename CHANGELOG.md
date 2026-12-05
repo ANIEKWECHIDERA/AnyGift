@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-05 - Task 4.3: preliminary readiness and Sprint 4 completion
+
+- Added one function-only local migration for an owner-only STABLE readiness snapshot; the exact occupied-capacity roster retains inactive/unverified accepted members as generic blockers. Current Auth verification, participation confirmation, capacity, owner invariants and pending requests remain distinct.
+- Added private/no-store readiness GET, the organiser Draw workspace, Overview summary and People indicators. Participant Home now avoids implying confirmed profiles are still unfinished. Matching feasibility and actual draw initiation remain unavailable.
+- Adopted the explicit conservative pending-request policy without auto approvals/exclusions/closure. Preserved the active-only legacy completion API, existing private-table grants/RLS, full-snapshot saves and all prior milestones.
+- Added SQL/JWT/snapshot/real-OTP multi-user coverage, genuine initial read-timeout recovery, stale-refresh/access handling and40 fictional light/dark mobile/desktop captures. Historical Task4.2 captures are preserved; reruns go to ignored regression output.
+- Passed104 browser,901 pgTAP,132 JWT/REST and65 infrastructure cases, lint/typecheck/build, fifteen-migration replay, SQL lint, actual type stability, genuine OTP expiry/Mailpit, whitespace and IPv4/IPv6 isolation; focused runs overlap totals.
+- Actual final results, corrections, files, commands and limitations are recorded in docs/TASK_4_3_REPORT.md and docs/SPRINT_4_SUMMARY.md. No dependency, table, environment/provider change, primary reset, external send, commit, push or deployment. Stop before Sprint5.
+
 ## 2026-12-05 - Task 4.2: gifting profile interface and wishlist management
 
 - Replaced the event-specific participant Profile placeholder with a private three-section editor and genuine Home completion actions; Gifting remains the future recipient/preparation destination.

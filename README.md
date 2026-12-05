@@ -1,5 +1,31 @@
 # AnyGift — Make giving effortless.
 
+## Sprint 4 complete locally - Task 4.3
+
+Organiser Draw at `/events/[eventId]/draw` now shows a genuine, privacy-preserving **preliminary** readiness snapshot, checklist, progress and participant filters. Overview reuses a compact summary; People adds completion indicators; participant Home keeps registration separate from gifting confirmation and assignment eligibility. No draw can be initiated and matching feasibility is explicitly not evaluated.
+
+The registered denominator is exactly occupied capacity: accepted gift memberships with approved/not_required approval, including a participating organiser and inactive accepted accounts. Account issues stay visible as generic blockers. Pending applications reserve no place, are counted separately and must be resolved before the final roster is established. Registration may remain open; readiness never approves, removes or excludes anyone automatically.
+
+The new `event_draw_readiness` RPC and GET `/api/v1/events/:id/draw/readiness` use one coherent PostgreSQL statement snapshot. Existing own-profile saves, participation epochs, private-table grants/RLS and the active-only legacy completion endpoint remain unchanged. One new function-only migration is required; no dependency, table, environment variable or provider was added.
+
+Use Docker Desktop Localhost-only and the existing npm setup:
+
+```powershell
+npm ci
+npm run supabase:start
+npx --no-install supabase db push --local --yes --agent no
+npm run supabase:env
+npm run db:types
+npm run supabase:health
+npm run dev -- --hostname 127.0.0.1
+```
+
+Apply `20261205140423_event_preliminary_readiness.sql` without resetting primary data. Existing local URLs remain app3000, API54321, PostgreSQL54322, Studio54323 and Mailpit54324; `.env.local` remains ignored. Stop with `npm run supabase:stop`. Do not expose or tunnel these services.
+
+Final verification passed:104 browser tests,901 pgTAP assertions,132 JWT/REST integration cases and65 infrastructure tests, plus lint/typecheck/build, fifteen-migration replay, SQL lint, live type stability, real OTP expiry/Mailpit and IPv4/IPv6 isolation. Run `npm run test:readiness` for the genuine JWT/snapshot suite. After `npm run build`, run `npx --no-install playwright test tests/e2e/readiness.spec.js --workers=1` for the multi-user journey and screenshots. Full verification, actual counts, files, commands and manual limitations are in [TASK_4_3_REPORT.md](docs/TASK_4_3_REPORT.md). [SPRINT_4_SUMMARY.md](docs/SPRINT_4_SUMMARY.md) consolidates the current schema, API, completion/roster rules and Sprint 5 prerequisites. [40 screenshots](artifacts/task-4-3/README.md) cover ten views in light/dark mobile/desktop appearances. Earlier milestone sections below are historical.
+
+Sprint 5 is not started. Matching exclusions/solver, assignments, actual draw/wheel, recipient access, post-draw editing, messaging/progress/reveal, photos, external delivery, full audit/retention and production deployment remain deferred. No hosted connection, purchase, external send, primary reset, commit, push or deployment occurred.
+
 ## Sprint 4 Task 4.2 - gifting profile interface
 
 Participant **Profile** at `/events/[eventId]/participant/profile` now edits the private event-specific gifting profile. Home shows the genuine not-started, incomplete, complete or reconfirmation action. Gifting remains the future recipient/preparation workspace; global account profile is separate. Participating organisers use the participant workspace without losing their organiser role.

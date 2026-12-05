@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-> Current gifting foundation: [TASK_4_1_REPORT.md](TASK_4_1_REPORT.md). Sprint 3 scope is recorded in [SPRINT_3_SUMMARY.md](SPRINT_3_SUMMARY.md); earlier milestone sections are historical.
+> Current implementation and Sprint 4 consolidation: [SPRINT_4_SUMMARY.md](SPRINT_4_SUMMARY.md). Actual Task 4.3 verification: [TASK_4_3_REPORT.md](TASK_4_3_REPORT.md). Earlier milestone sections and proposals are historical; current implemented sections take precedence.
 Sprints 1 and 2 (Tasks 2.1-2.4) are complete locally within the approved scope. Sprint 3 Task 3.1 is complete locally; Tasks 3.2 and 3.3 are complete locally; see TASK_3_3_REPORT.md for verification. Use local Windows Codex, intermediate coding experience. Human review per milestone; free development tiers, private pilot first.
 
 1. Foundation: scaffold Next.js App Router TS/Tailwind/ESLint; design tokens, light/dark/system theme, landing page, responsive shell, tests/build. No live backend yet.
@@ -57,3 +57,9 @@ Task4.2 full participant forms/wishlist interface, Task4.3 readiness dashboard a
 The participant Profile editor, Wishlist/Surprise me management, optional preferences, stable IDs, drafts, explicit completion, destructive confirmation, safe retry/version recovery, participation-period review and minimal genuine Home status are implemented locally. This supersedes earlier references to Task4.2 being unimplemented. Gifting remains the future recipient/preparation workspace. Evidence and manual limitations are in TASK_4_2_REPORT.md.
 
 Task4.3 full organiser readiness/dashboard integration is not started. Matching exclusions, draw/assignments/wheel, assigned-giver access, post-draw editing/notifications, messaging/progress/reveal, photos, delivery, full audit/retention and deployment remain deferred. No automatic transition to the next milestone or production readiness is implied.
+
+## Sprint 4 completion - Task 4.3
+
+Gifting storage, owner-private editor/wishlists, explicit confirmation/rejoining semantics and preliminary organiser readiness are implemented and verified locally. Draw preparation, compact Overview, People indicators and participant Home reuse genuine authoritative data without assignments or preference disclosure. The complete inventory, state matrix, privacy/snapshot findings and future dependencies are in SPRINT_4_SUMMARY.md; actual results are in TASK_4_3_REPORT.md. This supersedes older statements that Task4.3 is not started.
+
+Sprint5 remains unstarted. It must establish final approved pending-request and roster validation, matching exclusions/feasibility/solver, transactional assignment/draw persistence, permanent registration lock, idempotency and assignment-aware privacy/reveal. Preliminary readiness is no guarantee of a match. Production abuse/log redaction, privacy retention/erasure, full audit/outbox, secure phone verification/provider/delivery, physical-device/security/performance review and deployment remain separate launch dependencies. No production readiness or automatic progression is implied.

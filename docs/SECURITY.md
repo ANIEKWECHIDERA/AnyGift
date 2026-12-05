@@ -1,6 +1,6 @@
 # Security and privacy
 
-> Current gifting foundation: [TASK_4_1_REPORT.md](TASK_4_1_REPORT.md). Sprint 3 scope is recorded in [SPRINT_3_SUMMARY.md](SPRINT_3_SUMMARY.md); earlier milestone sections are historical.
+> Current implementation and Sprint 4 consolidation: [SPRINT_4_SUMMARY.md](SPRINT_4_SUMMARY.md). Actual Task 4.3 verification: [TASK_4_3_REPORT.md](TASK_4_3_REPORT.md). Earlier milestone sections and proposals are historical; current implemented sections take precedence.
 
 ## Task 2.2 implemented identity boundary
 
@@ -138,3 +138,13 @@ Gifting preferences and immutable retry attempts remain in page memory, never lo
 Optional paired HTTP member/period headers bind UI intent to its initial authorised context without granting authority or changing PUT body/RPC ownership. A current own RPC read checks them before saving; version/locking still protects concurrent membership/event changes. The headers cannot enable cross-account writes. Profile/epoch conflicts never silently merge or replay destructive intent against a new period.
 
 Plain text is rendered with React escaping. Product links reuse the canonical validator and render only ordinary HTTP(S) external anchors with noopener noreferrer and no-referrer. No link fetch, thumbnail, price, scraping or proxy exists. Native modal consent examines saved as well as visible items. Unsaved preferences have no persistence guarantee after refresh/shutdown. Physical device, screen-reader, remote-device and full penetration/privacy-retention reviews remain manual/later work.
+
+## Task 4.3 readiness privacy review
+
+The new readiness operation exposes a minimal controlling-owner projection only. It independently validates Auth identity, active authoritative profile and event ownership; participant role never grants organiser readiness. Draft/unauthorised/absent errors remain non-disclosing. Empty secure search_path, fully qualified objects, trusted owner and explicit authenticated-only execution do not widen any raw table grant/RLS policy. Existing gift_profiles/wishlist_items raw access remains denied, including service_role. Normal application calls use the public-key authenticated client, never a service key.
+
+Account eligibility reads current trusted Auth email verification and status fields, never user metadata or notification verification. Inactive/unverified/banned/deleted/anonymous accepted accounts stay in the registered denominator with only generic account_issue output. No account moderation detail, Auth/contact identifier, mode, wishlist, personal preference or receipt enters owner responses, logs or RSC props. An organiser's own preferences remain exclusively in their participant Profile workspace. Existing public previews and participant projections are unchanged.
+
+Single-statement STABLE snapshots avoid torn totals without an exclusive roster-read lock. Readiness is informational; event.version alone does not track trusted moderation. Future assignment creation must revalidate under its final lock/version strategy. No draw concurrency or production certification is claimed. All private responses use no-store, manual refresh avoids shared caches, and access-loss replaces the document to clear old authorised projections. No polling, browser-storage preference cache or external delivery is added.
+
+Review retained secure URL canonicalisation/plain external anchors/no fetching, full-snapshot save/version/receipt semantics, participation epochs, account-context guards, restrictive retention FKs and ephemeral undo/retry buffers. Genuine tests cover raw REST/RPC denial, cross-account isolation, minimal projections and public-preview non-disclosure. Initial read recovery is tested by briefly holding a local gift_profiles relation lock until the existing8-second authenticated statement timeout, then releasing it in finally; no permissions/policies/timeouts are weakened and no records reset. Further device/screen-reader/penetration, distributed abuse/log redaction, full audit/retention and deployment security remain launch work.

@@ -1,6 +1,6 @@
 # Database specification
 
-> Current gifting foundation: [TASK_4_1_REPORT.md](TASK_4_1_REPORT.md). Sprint 3 scope is recorded in [SPRINT_3_SUMMARY.md](SPRINT_3_SUMMARY.md); earlier milestone sections are historical.
+> Current implementation and Sprint 4 consolidation: [SPRINT_4_SUMMARY.md](SPRINT_4_SUMMARY.md). Actual Task 4.3 verification: [TASK_4_3_REPORT.md](TASK_4_3_REPORT.md). Earlier milestone sections and proposals are historical; current implemented sections take precedence.
 
 ## Implemented identity schema — Task 2.2, 4 December 2026
 
@@ -358,3 +358,13 @@ Normal roles have no raw table or column privileges, including service_role. Own
 ## Task 4.2 unchanged gifting persistence
 
 The participant interface reuses the fourteen applied migrations and existing gift_profiles/wishlist_items schema, own-profile RPC and atomic save. No migration or generated-type change is required. Full snapshots preserve server item IDs and positions, omit deleted IDs and omit temporary client render keys for new items. All optional fields are submitted even when their section is collapsed. Database versions, participation epoch, last-save receipt, protected completion timestamps, RLS/ACLs and restrictive retention FKs remain unchanged. Optional HTTP intent-binding headers are checked before the same authenticated save RPC; they are not new database ownership or epoch fields. See TASK_4_2_REPORT.md.
+
+## Task 4.3 authoritative readiness projection
+
+The fifteenth migration, 20261205140423_event_preliminary_readiness.sql, adds only public.event_draw_readiness(uuid). No prior migration, table, column, constraint, RLS policy or raw table grant changes. Generated types come from the actual local schema. Function ownership is postgres; STABLE SECURITY DEFINER with search_path=''; PUBLIC/anon/service_role/Auth admin execution is explicitly revoked and only authenticated execution granted, with internal active-owner checks. Existing legacy completion results remain active-only and backward compatible.
+
+Roster = event_members where event_id matches, is_participant, membership_status=accepted, approval_status in(approved,not_required), irrespective of account status. It agrees with private.occupied_event_places and retains ineligible accounts as blockers. Current-round pending join_requests are counted separately. Owner role/participation parity and capacity3-50 are checked defensively. Gifting confirmation uses completed_at plus confirmed_epoch=gifting_epoch plus private.gifting_structure_valid, not a timestamp alone.
+
+Account eligibility requires profiles.account_status=active, current nonblank auth.users.email and email_confirmed_at, no deleted_at, no active banned_until and no anonymous Auth account. Notification contacts and user metadata grant nothing; phone-only verification is not sufficient under the current email-only implementation. Only generic eligibility flags leave the function. Raw profile confirmation counts remain separate from eligible_count. Open/closed lifecycle may be preliminarily ready; draft returns a conflict and cancelled/post-draw records produce an unavailable read-only projection. There is no durable first-draw reference/table yet; future draw state/history must be introduced and validated in Sprint5.
+
+One calling-statement snapshot covers roster, Auth/profile state, confirmations, requests, capacity and event data. Ordinary reads take no exclusive row lock and make no writes. Future draw validation cannot rely solely on event.version. Exact response/SQL tests and maximum50-member fixtures are documented in TASK_4_3_REPORT.md and SPRINT_4_SUMMARY.md.

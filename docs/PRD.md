@@ -1,6 +1,6 @@
 # Product requirements v1.2 — 4 December 2026
 
-> Current Sprint 3 implementation: [SPRINT_3_SUMMARY.md](SPRINT_3_SUMMARY.md). Earlier milestone sections describe their historical checkpoint.
+> Current implementation and Sprint 4 consolidation: [SPRINT_4_SUMMARY.md](SPRINT_4_SUMMARY.md). Actual Task 4.3 verification: [TASK_4_3_REPORT.md](TASK_4_3_REPORT.md). Earlier milestone sections and proposals are historical; current implemented sections take precedence.
 AnyGift (working name pending clearance): Make giving effortless. Public year-round gift exchange, Christmas flagship; free initially, monetisation later. Nigeria-first, international support; private pilot before public launch. Mobile-first iPhone, Samsung, compact phones, foldables, tablets and desktop; system/light/dark; Modern Minimalism; Christmas and Classic themes; minimal motion, spinning wheel.
 
 ## Confirmed decisions
@@ -39,3 +39,9 @@ Pending applications reserve no place. Organisers may review existing requests a
 The latest confirmed policy permits an owner to authorise a rejected, withdrawn or removed existing member to rejoin; that same active verified account must explicitly accept. Authorisation can serve as approval for this attempt and reserves no place. Ordinary general links never reinstate terminal memberships. Pre-draw removal requires a private administrative reason and cannot remove the controlling organiser. Completed registration decisions/history remain available with private reasons restricted to the owner. This is limited membership history, not the future full audit platform.
 
 Date-only optional semantics are implemented for exchange dates. Registration deadlines remain optional explicit instants; there is no implicit date-only end-of-day deadline. Email-only claiming is functional; phone claiming/decline requires future secure phone verification. [SPRINT_3_SUMMARY.md](SPRINT_3_SUMMARY.md) consolidates actual Sprint 3 scope and clearly distinguishes future gifting/draw/notification requirements.
+
+## Task 4.3 confirmed preliminary-roster policy
+
+The intended registered gift roster is every accepted is_participant membership with approved/not_required approval, including a participating organiser. An inactive/unverified accepted account remains in the roster and blocks preliminary readiness; incomplete or unconfirmed accepted participants cannot be silently omitted to obtain a smaller draw. Resolve participation through existing authorised membership operations. This supersedes older wording suggesting that merely confirming an exclusion of an incomplete accepted member can establish a final roster without resolving their membership.
+
+Pending applications occupy no place and are excluded from gifting completion statistics, but must be resolved before establishing the final draw roster. This is the conservative Task4.3 policy; Sprint5 must enforce the final policy transactionally. Registration may remain open while preliminary requirements are satisfied. Preliminary readiness does not prove matching feasibility or enable a draw. Phone authentication, actual matching/assignments, recipient access and notification delivery remain deferred.

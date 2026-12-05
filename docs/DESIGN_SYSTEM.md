@@ -1,6 +1,6 @@
 # Design system
 
-> Current Sprint 3 implementation: [SPRINT_3_SUMMARY.md](SPRINT_3_SUMMARY.md). Earlier milestone sections describe their historical checkpoint.
+> Current implementation and Sprint 4 consolidation: [SPRINT_4_SUMMARY.md](SPRINT_4_SUMMARY.md). Actual Task 4.3 verification: [TASK_4_3_REPORT.md](TASK_4_3_REPORT.md). Earlier milestone sections and proposals are historical; current implemented sections take precedence.
 AnyGift — Make giving effortless. Modern Minimalism, botanical green, neutral surfaces, Christmas and Classic at launch. Year-round brand; provisional gift icon/wordmark, no final logo clearance. System theme default with persistent manual light/dark override.
 
 | Token | Light | Dark |
@@ -75,3 +75,11 @@ The participant shell retains Home/Gifting/Chats/Profile; Profile now contains o
 Mode radios have concise accessible names and separate descriptions. Suggestion names/descriptions and optional preferences show Unicode character counts; labels, field error associations, status/error announcements and visible focus reuse existing controls. Accessible Up/Down buttons preserve item identity and move focus to the reordered heading; adding focuses the new name. Remove has one local undo until a successful save. Native destructive-mode confirmation focuses Keep wishlist, traps focus, supports Escape and restores the mode control. Controls remain touch-friendly with safe wrapping for long Unicode text/URLs and no new animation/form library.
 
 Authoritative completion, local unsaved edits, saving, failures, uncertainty and conflicts have distinct text. Conflict review is read-only until a deliberate recovery choice; uncertain requests pause editing. Completion guidance avoids promising full draw eligibility. Automated viewport/axe evidence and fictional mobile/desktop light/dark screenshots are in TASK_4_2_REPORT.md and artifacts/task-4-2. Full WCAG, physical-device and screen-reader conformance is not inferred from automated scans.
+
+## Task 4.3 organiser readiness interface
+
+Draw reuses EventShell, Inter, Lucide and existing botanical/neutral light/dark/system tokens. It shows labelled preliminary outcome, C/N progress, separate pending applications, a text checklist and small All/Complete/Outstanding filters for the actual maximum50-person roster. Complete in this filter means account and gifting requirements, never matching feasibility. Every status has text; icons are decorative. Native progress has explicit accessible C/N naming, a zero-value empty representation and token-styled WebKit/Firefox bars. Buttons are44px+, cards and long display names wrap safely, and no chart/animation library is added.
+
+Overview reuses compact readiness totals; People only appends minimal status labels and refresh guidance. Participant Home separates reserved registration from gifting confirmation, current account eligibility and future matching. Organisers see no preferences, and participating organisers retain role switching to their own editor. Authorised Draw loading uses a Suspense fallback after the permission guard. Manual refresh announces loading; initial failure assumes neither zero nor success; failed subsequent reads clearly label the prior snapshot stale and current readiness unknown. Permission loss clears projections and replaces the document.
+
+Cancelled/post-draw views are read-only/unavailable with no active preparation success. Matching feasibility and draw initiation remain explicitly unavailable; no fake Start/Send reminder button exists. Forty fictional captures cover ten representative views at390/1440 in both appearances, with six-width overflow checks and axe/keyboard coverage. Physical-device, screen-reader and full WCAG conformance remain manual. See artifacts/task-4-3/README.md and TASK_4_3_REPORT.md.

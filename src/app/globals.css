@@ -370,3 +370,24 @@ button:disabled { opacity: .65; cursor: not-allowed; }
 }
 
 .gift-budget { overflow-wrap: anywhere; }
+
+/* Preliminary readiness uses the existing event workspace and colour tokens. */
+.readiness-panel { min-width: 0; display: grid; gap: 20px; overflow-wrap: anywhere; }
+.readiness-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.readiness-panel h2, .readiness-panel h3, .readiness-panel p { margin: 0; }
+.readiness-panel .workspace-card { display: grid; gap: 16px; }
+.readiness-panel .button { min-height: 44px; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+.readiness-panel progress { width: 100%; height: 12px; appearance: none; border: 0; border-radius: 12px; overflow: hidden; background: var(--border); color: var(--primary); }
+.readiness-panel progress::-webkit-progress-bar { background: var(--border); border-radius: 12px; }
+.readiness-panel progress::-webkit-progress-value { background: var(--primary); border-radius: 12px; }
+.readiness-panel progress::-moz-progress-bar { background: var(--primary); border-radius: 12px; }
+.readiness-statistics { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; }
+.readiness-statistics p, .readiness-outcome { padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--accent); }
+.readiness-outcome { display: grid; gap: 12px; }
+.readiness-checklist, .readiness-members { padding: 0; margin: 0; list-style: none; display: grid; gap: 16px; }
+.readiness-checklist li { display: flex; align-items: flex-start; gap: 10px; }
+.readiness-checklist svg { flex: 0 0 auto; margin-top: 2px; color: var(--primary); }
+.readiness-members li { display: grid; gap: 8px; min-width: 0; padding: 16px; border: 1px solid var(--border); border-radius: 12px; }
+.readiness-filters, .readiness-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.readiness-filters [aria-pressed="true"] { color: var(--on-primary); background: var(--primary); }
+@media (min-width: 600px) { .readiness-statistics { grid-template-columns: repeat(2,minmax(0,1fr)); } }
