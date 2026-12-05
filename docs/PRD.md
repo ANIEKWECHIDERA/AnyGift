@@ -1,4 +1,6 @@
 # Product requirements v1.2 — 4 December 2026
+
+> Current Sprint 3 implementation: [SPRINT_3_SUMMARY.md](SPRINT_3_SUMMARY.md). Earlier milestone sections describe their historical checkpoint.
 AnyGift (working name pending clearance): Make giving effortless. Public year-round gift exchange, Christmas flagship; free initially, monetisation later. Nigeria-first, international support; private pilot before public launch. Mobile-first iPhone, Samsung, compact phones, foldables, tablets and desktop; system/light/dark; Modern Minimalism; Christmas and Classic themes; minimal motion, spinning wheel.
 
 ## Confirmed decisions
@@ -31,3 +33,9 @@ The creation wizard has five steps: event details, gift budget, participation, e
 General links use open or approval-required registration. Verified individual email invitations represent prior organiser selection and bypass general approval; this confirms the earlier proposed bypass. Email ownership comes from the current verified Auth email, never profile contacts or user metadata. Phone invitation claiming/decline remains unavailable until secure phone verification is implemented. General/email acceptance still requires active identity, explicit response, current lifecycle and capacity; invitations never authenticate an account.
 
 Pending applications reserve no place. Organisers may review existing requests after registration closes or its deadline passes while still pre-draw and not cancelled; no implicit reopening occurs. New requests are rejected when full, without a waitlist. Terminal rejected/withdrawn/removed outcomes do not automatically rejoin; authorised reinstatement and organiser removal remain deferred. Participant Home is implemented, with Gifting/Chats/event-specific Profile explicitly unavailable and no draw eligibility claim.
+
+## Sprint 3 completion clarification - Task 3.6
+
+The latest confirmed policy permits an owner to authorise a rejected, withdrawn or removed existing member to rejoin; that same active verified account must explicitly accept. Authorisation can serve as approval for this attempt and reserves no place. Ordinary general links never reinstate terminal memberships. Pre-draw removal requires a private administrative reason and cannot remove the controlling organiser. Completed registration decisions/history remain available with private reasons restricted to the owner. This is limited membership history, not the future full audit platform.
+
+Date-only optional semantics are implemented for exchange dates. Registration deadlines remain optional explicit instants; there is no implicit date-only end-of-day deadline. Email-only claiming is functional; phone claiming/decline requires future secure phone verification. [SPRINT_3_SUMMARY.md](SPRINT_3_SUMMARY.md) consolidates actual Sprint 3 scope and clearly distinguishes future gifting/draw/notification requirements.

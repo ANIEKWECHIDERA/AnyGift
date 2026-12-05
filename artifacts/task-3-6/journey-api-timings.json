@@ -1,0 +1,383 @@
+{
+  "environment": "Local production Next.js, independent real OTP browser sessions; fictional data only",
+  "operations": [
+    {
+      "operation": "/api/v1/events",
+      "status": 200,
+      "ms": 102
+    },
+    {
+      "operation": "/api/v1/events/:id",
+      "status": 200,
+      "ms": 44
+    },
+    {
+      "operation": "/api/v1/events/:id/invitations",
+      "status": 201,
+      "ms": 66
+    },
+    {
+      "operation": "/api/v1/events/:id",
+      "status": 200,
+      "ms": 62
+    },
+    {
+      "operation": "/api/v1/events/:id/settings",
+      "status": 200,
+      "ms": 106
+    },
+    {
+      "operation": "/api/v1/events/:id",
+      "status": 200,
+      "ms": 57
+    },
+    {
+      "operation": "/api/v1/events/:id/invitations",
+      "status": 201,
+      "ms": 47
+    },
+    {
+      "operation": "/api/v1/events/:id",
+      "status": 200,
+      "ms": 63
+    },
+    {
+      "operation": "/api/v1/events/:id/requests",
+      "status": 200,
+      "ms": 57
+    },
+    {
+      "operation": "/api/v1/events/:id",
+      "status": 200,
+      "ms": 56
+    },
+    {
+      "operation": "/api/v1/events/:id",
+      "status": 200,
+      "ms": 51
+    },
+    {
+      "operation": "/api/v1/requests/:id/approve",
+      "status": 200,
+      "ms": 75
+    },
+    {
+      "operation": "/api/v1/events/:id",
+      "status": 200,
+      "ms": 43
+    },
+    {
+      "operation": "/api/v1/requests/:id/reject",
+      "status": 200,
+      "ms": 67
+    },
+    {
+      "operation": "/api/v1/events/:id",
+      "status": 200,
+      "ms": 66
+    },
+    {
+      "operation": "/api/v1/events/:id/members",
+      "status": 200,
+      "ms": 45
+    },
+    {
+      "operation": "/api/v1/events/:id",
+      "status": 200,
+      "ms": 38
+    },
+    {
+      "operation": "/api/v1/events/:id",
+      "status": 200,
+      "ms": 44
+    },
+    {
+      "operation": "/api/v1/events/:id",
+      "status": 200,
+      "ms": 95
+    },
+    {
+      "operation": "/api/v1/events/:id/close-registration",
+      "status": 200,
+      "ms": 107
+    },
+    {
+      "operation": "/api/v1/events/:id",
+      "status": 200,
+      "ms": 62
+    },
+    {
+      "operation": "/api/v1/events/:id/reopen-registration",
+      "status": 200,
+      "ms": 133
+    },
+    {
+      "operation": "/api/v1/events/:id",
+      "status": 200,
+      "ms": 51
+    },
+    {
+      "operation": "/api/v1/events/:id/cancel",
+      "status": 200,
+      "ms": 102
+    }
+  ],
+  "page_requests": [
+    {
+      "operation": "My Events page",
+      "ms": 162
+    },
+    {
+      "operation": "My Events page",
+      "ms": 63
+    },
+    {
+      "operation": "My Events page",
+      "ms": 64
+    },
+    {
+      "operation": "My Events page",
+      "ms": 46
+    },
+    {
+      "operation": "My Events page",
+      "ms": 76
+    },
+    {
+      "operation": "My Events page",
+      "ms": 52
+    },
+    {
+      "operation": "My Events page",
+      "ms": 56
+    },
+    {
+      "operation": "My Events page",
+      "ms": 55
+    },
+    {
+      "operation": "My Events page",
+      "ms": 79
+    },
+    {
+      "operation": "My Events page",
+      "ms": 41
+    },
+    {
+      "operation": "My Events page",
+      "ms": 42
+    },
+    {
+      "operation": "My Events page",
+      "ms": 47
+    },
+    {
+      "operation": "My Events page",
+      "ms": 53
+    },
+    {
+      "operation": "My Events page",
+      "ms": 41
+    },
+    {
+      "operation": "My Events page",
+      "ms": 42
+    },
+    {
+      "operation": "My Events page",
+      "ms": 39
+    },
+    {
+      "operation": "My Events page",
+      "ms": 57
+    },
+    {
+      "operation": "My Events page",
+      "ms": 103
+    },
+    {
+      "operation": "My Events page",
+      "ms": 103
+    },
+    {
+      "operation": "My Events page",
+      "ms": 41
+    },
+    {
+      "operation": "My Events page",
+      "ms": 14
+    },
+    {
+      "operation": "My Events page",
+      "ms": 16
+    },
+    {
+      "operation": "Public invitation preview",
+      "ms": 31
+    },
+    {
+      "operation": "Registration transaction",
+      "ms": 77
+    },
+    {
+      "operation": "Public invitation preview",
+      "ms": 31
+    },
+    {
+      "operation": "Registration transaction",
+      "ms": 78
+    },
+    {
+      "operation": "Public invitation preview",
+      "ms": 51
+    },
+    {
+      "operation": "Registration transaction",
+      "ms": 82
+    },
+    {
+      "operation": "Public invitation preview",
+      "ms": 22
+    },
+    {
+      "operation": "Registration transaction",
+      "ms": 65
+    },
+    {
+      "operation": "People page",
+      "ms": 91
+    },
+    {
+      "operation": "My Events page",
+      "ms": 37
+    },
+    {
+      "operation": "My Events page",
+      "ms": 60
+    },
+    {
+      "operation": "My Events page",
+      "ms": 47
+    },
+    {
+      "operation": "My Events page",
+      "ms": 87
+    },
+    {
+      "operation": "People page",
+      "ms": 94
+    },
+    {
+      "operation": "My Events page",
+      "ms": 80
+    },
+    {
+      "operation": "My Events page",
+      "ms": 50
+    },
+    {
+      "operation": "Removal committed before simulated response loss",
+      "ms": 72
+    },
+    {
+      "operation": "Removal transaction",
+      "ms": 55
+    },
+    {
+      "operation": "People page",
+      "ms": 75
+    },
+    {
+      "operation": "My Events page",
+      "ms": 24
+    },
+    {
+      "operation": "My Events page",
+      "ms": 35
+    },
+    {
+      "operation": "My Events page",
+      "ms": 21
+    },
+    {
+      "operation": "My Events page",
+      "ms": 25
+    },
+    {
+      "operation": "My Events page",
+      "ms": 33
+    },
+    {
+      "operation": "My Events page",
+      "ms": 38
+    },
+    {
+      "operation": "People page",
+      "ms": 58
+    },
+    {
+      "operation": "My Events page",
+      "ms": 47
+    },
+    {
+      "operation": "My Events page",
+      "ms": 39
+    },
+    {
+      "operation": "People page",
+      "ms": 82
+    },
+    {
+      "operation": "My Events page",
+      "ms": 26
+    },
+    {
+      "operation": "My Events page",
+      "ms": 22
+    },
+    {
+      "operation": "Rejoining committed before simulated response loss",
+      "ms": 65
+    },
+    {
+      "operation": "Rejoining acceptance transaction",
+      "ms": 43
+    },
+    {
+      "operation": "My Events page",
+      "ms": 41
+    },
+    {
+      "operation": "My Events page",
+      "ms": 79
+    },
+    {
+      "operation": "My Events page",
+      "ms": 79
+    },
+    {
+      "operation": "My Events page",
+      "ms": 78
+    },
+    {
+      "operation": "My Events page",
+      "ms": 42
+    },
+    {
+      "operation": "My Events page",
+      "ms": 55
+    },
+    {
+      "operation": "My Events page",
+      "ms": 24
+    },
+    {
+      "operation": "My Events page",
+      "ms": 38
+    },
+    {
+      "operation": "My Events page",
+      "ms": 27
+    }
+  ]
+}

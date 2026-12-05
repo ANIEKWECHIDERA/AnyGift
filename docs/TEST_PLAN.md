@@ -1,5 +1,7 @@
 # Acceptance and test plan
 
+> Current Sprint 3 implementation: [SPRINT_3_SUMMARY.md](SPRINT_3_SUMMARY.md). Earlier milestone sections describe their historical checkpoint.
+
 ## Task 2.2 executed checks — 4 December 2026
 
 | Check | Actual result |
@@ -138,3 +140,13 @@ New test:registration has 17 subtests plus parent (18 Node tests), with genuine 
 Nine new browser cases preserve 75 previous cases (84 total). Genuine OTP with separate organiser/applicant contexts covers continuation before explicit acceptance, open registration, pending/approved/rejected outcomes, private notes, intended-email mismatch/correct claim, unsupported phone, withdrawal, dual-role switching, My Events/People, full/closed/expired/revoked states, context tampering/tab replacement, crafted fields and lost-response retry without duplicates.48 screenshots cover 12 views, light/dark mobile/desktop with six viewport widths and axe. Old Task3.4 regression screenshots move to ignored test-results/task-3-4-regression, preserving historical committed captures. Five new infra tests cover encrypted context authenticity/confidentiality/expiry, key encoding, Unicode names, outcome labels and exact redirects (49 total with44 retained).
 
 Run npm run lint, typecheck, build, npm test, test:db (six JWT suites, SQL and ten-migration disposable replay), test:infra, supabase:health, test:auth:mail, slow test:auth:expiry, SQL lint, actual db:types stability and git diff --check. Build must finish before browser servers run. See TASK_3_5_REPORT.md for actual final results, corrections and manual limits.
+
+## Task 3.6 verification commands and evidence
+
+`npm run test:db` now includes all existing SQL/Auth/event/wizard/management/invitation/registration tests, new `test:membership`, new `test:capacity`, and eleven-migration disposable replay. `test:membership` covers real JWT removal/two-stage account binding, private history/request rounds, exact retries, restrictions and actual blocked-backend races. `test:capacity` creates 61 fictional confirmed accounts with genuine Auth JWTs, paced token setup, four request workers, explicit version retries, distinct capacity rejection classification and persisted occupancy/dedup/owner parity checks at 3/10/25/50 in both owner modes. Each 50-place run uses 60 eligible attempts. Fixtures delete only owned events before accounts; restrictive FKs/RLS are unchanged.
+
+The SQL suite retains the 597 baseline checks with actual column inventories updated, and adds narrow history/grant/security tests. All 49 existing infrastructure tests remain. Original 84 browser cases remain; the new five-account genuine-OTP browser journey covers the wizard through cancellation, lost-response removal/rejoin, private outcomes, capacity, My Events/People, keyboard dialogs, strict API inputs, six viewport widths, axe and 36 screenshots. Historical Task 3.5 screenshot artifacts are preserved; reruns go to ignored test-results/task-3-5-regression.
+
+Deadline tests use an explicit authoritative clock for exact microsecond equality and move the deadline within the held event transaction after observing waiting backends; no arbitrary timing sleep is used to prove a race. Exchange date-only versus explicit midnight and international/DST gap/fold tests remain. Registration deadlines have no date-only representation. Performance observations include real local RPC/HTTP samples and EXPLAIN ANALYZE; they are not production guarantees.
+
+Run lint, typecheck, production build, npm test (after build), test:db, test:infra, supabase:health, test:auth:mail, slow test:auth:expiry, `npx --no-install supabase db lint --schema public --schema private --fail-on warning --agent no`, actual db:types stability and git diff --check. Do not overlap builds/browser servers. Final actual counts, corrections, unperformed manual checks and measured results are recorded in TASK_3_6_REPORT.md; avoid summing focused reruns as unique coverage.

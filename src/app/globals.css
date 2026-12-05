@@ -281,6 +281,10 @@ button:disabled { opacity: .65; cursor: not-allowed; }
 .registration-page .invitation-form p { margin: 0; }
 .registration-continue { margin-block: 20px; }
 .request-card, .registration-outcome { overflow-wrap: anywhere; }
+.membership-management { display: grid; gap: 14px; margin-top: 20px; }
+.membership-history-entry { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 12px; overflow-wrap: anywhere; }
+.rejoining-form { display: grid; gap: 14px; }
+.rejoining-form input:not([type="checkbox"]) { width: 100%; min-width: 0; min-height: 44px; padding: 12px; border: 1px solid var(--muted); border-radius: 12px; background: var(--background); color: var(--text); font: inherit; }
 .people-tabs button[aria-pressed="true"] { background: var(--accent); color: var(--primary); border-color: var(--primary); }
 @media (min-width: 1024px) { .participant-nav { grid-template-columns: 1fr; } }
 .people-tabs a { display: flex; align-items: center; min-height: 44px; border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; font-size: .875rem; }

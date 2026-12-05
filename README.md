@@ -1,5 +1,31 @@
 # AnyGift — Make giving effortless.
 
+## Sprint 3 completion - Task 3.6
+
+People now supports protected pre-draw participant removal with a required internal reason and two-stage account-bound rejoining. The organiser authorises an existing rejected/withdrawn/removed member; that same active verified account must explicitly accept while registration and capacity permit. Authorisation reserves nothing and sends nothing. The original member, completed registration rounds and private request decisions are retained. Internal reasons never appear in participant views. Cancelled participant views explicitly state the event no longer operates.
+
+The current feature, schema, API, state, privilege and launch-dependency inventory is [SPRINT_3_SUMMARY.md](docs/SPRINT_3_SUMMARY.md). See [TASK_3_6_REPORT.md](docs/TASK_3_6_REPORT.md) for actual verification, capacity/performance results and manual steps, and [36 screenshots](artifacts/task-3-6/README.md). Earlier milestone sections below describe their historical checkpoint; removal/rejoining are no longer deferred. Sprint 4 has not started.
+
+Use the existing Docker Desktop Localhost-only configuration and npm setup. Apply the single additional local migration without resetting primary data:
+
+```powershell
+npm ci
+npm run supabase:start
+npx --no-install supabase db push --local --yes --agent no
+npm run supabase:env
+npm run db:types
+npm run supabase:health
+npm run dev -- --hostname 127.0.0.1
+```
+
+Local development: app http://127.0.0.1:3000, API 54321, PostgreSQL 54322, Studio 54323, Mailpit 54324. `.env.local` remains ignored and actual; no new environment variable or dependency is needed. Never expose these services or use a service key in the frontend. Stop with `npm run supabase:stop`.
+
+After publication, use People to remove an eligible registered participant. Confirm the named person/event and internal reason. Use Authorise rejoining on that terminal member; the default opportunity lasts seven days or until the earlier registration deadline. The affected person finds it in their protected participant Home, confirms and accepts. A full or closed event prevents acceptance without consuming permission. Reload saved state after version conflicts; no silent merging. The owner revokes an unconsumed opportunity from People. Owner gifting participation remains in More/settings; owner removal/transfer is unavailable.
+
+Verification: `npm run lint`, `npm run typecheck`, `npm run build`, `npm test`, `npm run test:db`, `npm run test:infra`, `npm run supabase:health`, `npm run test:auth:mail`, `npm run test:auth:expiry`, SQL lint and `git diff --check`. Focused scripts: `npm run test:membership`, `npm run test:capacity`. Stress uses genuine local verified accounts, four workers and paced Auth token setup; it takes roughly three minutes and does not change provider limits. Build before browser tests and avoid simultaneous browser servers/builds. Replay is disposable; no primary reset occurs.
+
+Phone claims, gifting profiles, draws, messaging, external delivery, complete audit/retention and production deployment remain future work. No hosted project, paid service, external send, primary reset, commit or push was performed.
+
 AnyGift is a mobile-first, year-round gift exchange application. Sprint 1's public frontend and Task 2.1's local Supabase infrastructure are verified. Task 2.1B resolved local networking with Docker Desktop's native Localhost-only setting; no firewall modifications were needed. Task 2.2 adds verified identity database tables and access controls; Task 2.3 implements local passwordless email OTP and cookie sessions. Task 2.4 adds the authenticated My Events, My Profile and Account Settings workspace. Task 3.1 adds the event/membership database foundation and protected draft-creation RPC; Task 3.2 adds the five-step event creation wizard, draft persistence, publication and minimal organiser-owned My Events.
 
 

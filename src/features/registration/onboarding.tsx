@@ -6,6 +6,7 @@ import {RegistrationAction} from "./action-dialog";
 import {participantName,registrationLabel,type JoinContext,type Registration} from "./model";
 export function RegistrationOutcome({registration}:{registration:Registration}) {
   const status=registrationLabel(registration);
+  if(registration.event.status==="cancelled")return <section className="workspace-card"><h2>Event cancelled</h2><p>Your registration outcome is preserved as history. The exchange is no longer operating.</p><Link className="button button-secondary" href={`/events/${registration.event.id}/participant`}>View registration history</Link></section>;
   return <section className="workspace-card registration-outcome"><h2>{status==="Registered" ? "Registration confirmed" : status}</h2><p>{status==="Registered" ? "Your participant place is confirmed. No draw or notification has been sent." : status==="Pending approval" ? "Your request is saved. It does not reserve a place; the organiser will decide." : "Your historical outcome is preserved. Automatic rejoining and reinstatement are not available."}</p><Link className="button button-primary" href={`/events/${registration.event.id}/participant`}>Open participant workspace</Link></section>;
 }
 export function ParticipantOnboarding({context,contextId,profileName}:{context:JoinContext;contextId:string;profileName:string|null}) {

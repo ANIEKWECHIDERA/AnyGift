@@ -1,7 +1,7 @@
 begin;
 select no_plan();
 select has_table('public','join_requests','request history table exists');
-select columns_are('public','join_requests',array['id','event_id','member_id','invitation_id','status','requested_at','reviewed_at','reviewed_by','internal_note','resolution_source','version','created_at','updated_at'],'narrow request schema');
+select columns_are('public','join_requests',array['id','event_id','member_id','invitation_id','status','requested_at','reviewed_at','reviewed_by','internal_note','resolution_source','version','created_at','updated_at','registration_round'],'narrow request schema');
 select has_column('public','event_members','invitation_id','membership invitation link activated');
 select has_column('public','event_members','withdrawn_at','withdrawal timestamp');
 select has_column('public','invitations','declined_at','decline timestamp');

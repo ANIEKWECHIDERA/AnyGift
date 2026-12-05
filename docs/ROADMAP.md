@@ -1,4 +1,6 @@
 # Implementation roadmap
+
+> Current Sprint 3 implementation: [SPRINT_3_SUMMARY.md](SPRINT_3_SUMMARY.md). Earlier milestone sections describe their historical checkpoint.
 Sprints 1 and 2 (Tasks 2.1-2.4) are complete locally within the approved scope. Sprint 3 Task 3.1 is complete locally; Tasks 3.2 and 3.3 are complete locally; see TASK_3_3_REPORT.md for verification. Use local Windows Codex, intermediate coding experience. Human review per milestone; free development tiers, private pilot first.
 
 1. Foundation: scaffold Next.js App Router TS/Tailwind/ESLint; design tokens, light/dark/system theme, landing page, responsive shell, tests/build. No live backend yet.
@@ -37,3 +39,9 @@ Invitation storage, hash-only links, general/phone/email issuance, expiry/quota/
 ## Task 3.5 milestone
 
 General/email registration, encrypted authentication continuation, event-specific names, pending requests, owner approval/rejection, pre-draw withdrawal, verified personal email decline, participant Home/navigation and role-aware history are implemented locally. Phone issuance/manual sharing remains, but secure phone claiming/decline is blocked. Email-only pilot scope must state that limit; phone verification is required before a phone-claim pilot. See TASK_3_5_REPORT.md for final verification. Task 3.6 has NOT started. Gifting profiles, wishlists, draw eligibility/matching, chats, external notification/audit delivery, reinstatement/removal, production abuse/log/retention controls and deployment remain deferred.
+
+## Sprint 3 Task 3.6 completion scope
+
+Pre-draw registered-participant removal, required private reasons, two-stage same-account rejoining, preserved completed registration rounds, owner controls/participant acceptance, capacity stress and lifecycle/security/concurrency consolidation complete Sprint 3 locally. This supersedes earlier statements deferring removal/reinstatement or stating Task 3.6 has not started. Current inventory/matrices/privileges and launch gaps are in [SPRINT_3_SUMMARY.md](SPRINT_3_SUMMARY.md); actual verification is in TASK_3_6_REPORT.md.
+
+Sprint 4 gifting profiles and all wishlists/exclusions/draw eligibility/algorithms/assignments/wheel/messaging/progress/reveal/post-draw repair remain unimplemented and require a new task. Secure phone verification is required before a phone-claim pilot; distributed abuse controls, infrastructure secret-log redaction, privacy retention/erasure, full audit/outbox, delivery configuration and physical-device/security/performance review remain launch dependencies. No hosted deployment or production readiness is implied.

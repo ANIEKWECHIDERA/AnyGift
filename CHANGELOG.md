@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-05 - Task 3.6: membership management and Sprint 3 verification
+
+- Added owner-only pre-draw removal with mandatory private reasons, preserved memberships and atomic capacity release; owner ownership cannot be removed or withdrawn.
+- Added two-stage same-account rejoining using existing invitation storage, no shareable link/contact target, no reservation or external delivery, explicit participant acceptance, exact retries and version/capacity checks.
+- Added one local migration for append-only completed-round history, request rounds and bound opportunities; regenerated live types and retained all earlier migrations, grants, RLS and loopback protection. No new dependency or table.
+- Added People controls, protected acceptance/history views, explicit cancelled-event headings, strict APIs, membership/grant SQL checks, genuine JWT cross-operation/deadline races, bounded 3/10/25/50-place stress and a five-user genuine-OTP browser journey with 36 screenshots.
+- Passed 85 browser, 671 pgTAP, 96 genuine JWT/REST and 49 infrastructure tests, real OTP expiry/Mailpit, lint/typecheck/build, eleven-migration replay, SQL lint, type stability, whitespace and live IPv4/IPv6 isolation checks. Focused reruns overlap these totals; manual limitations remain documented.
+- Consolidated current Sprint 3 contracts and launch gaps in docs/SPRINT_3_SUMMARY.md. Actual final commands/results and limitations are in docs/TASK_3_6_REPORT.md. Sprint 4 is not started; no primary reset, hosted link, external send, commit, push or deployment.
+
 ## 2026-12-05 - Task 3.5: participant registration and approvals
 
 - Added general/email registration, current verified Auth email ownership, targeted approval bypass, event-specific names and atomic membership/request/claim/capacity/version transactions. Phone claiming and formal decline stay blocked.

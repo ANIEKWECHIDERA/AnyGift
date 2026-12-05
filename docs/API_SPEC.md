@@ -1,4 +1,6 @@
 # API contracts (proposed)
+
+> Current Sprint 3 implementation: [SPRINT_3_SUMMARY.md](SPRINT_3_SUMMARY.md). Earlier milestone sections describe their historical checkpoint.
 Prefix /api/v1. Authenticated server session except safe invitation preview and provider webhooks. Use validated typed inputs, no raw database errors; response {success:true,data:...} or {success:false,error:{code,message,details?}}. Use 400 invalid input, 401 missing auth, 403 denied, 404 inaccessible resource where appropriate, 409 state/version conflict, 429 throttled, 503 temporary failure. Mutating endpoints enforce CSRF/origin protections for cookie sessions, idempotency where consequential. Never trust actor/event role from request body.
 
 | Method/path (relative) | Inputs / result / access |
@@ -171,3 +173,19 @@ Participant routes: /events/[eventId]/participant (Home), /gifting, /chats, /pro
 Invitation account switching preserves the encrypted context through /auth/sign-out?next=invitation and redirects to the fixed /sign-in?next=%2Fjoin%2Fcontinue destination. The flag accepts no caller URL; normal sign-out behaviour is unchanged.
 
 On the no-referrer continuation page, invitation sign-out uses same-origin JSON fetch (native navigation forms can send Origin:null). The handler returns its fixed destination for this exact JSON flow; the original form303 behaviour is preserved. Origin checks are not weakened.
+
+## Task 3.6 membership HTTP contracts
+
+All new routes use verified active-account SSR sessions, private/no-store responses and `{success:true,data:...}` / `{success:false,error:{code,message}}` envelopes. State-changing requests require same-origin JSON, explicit confirmed:true, exact allowed keys and at most 4 KiB. UUIDs and positive 32-bit integer versions are validated. No owner ID, Auth ID, role flag, lifecycle field, history or timestamp can be supplied.
+
+| Method / endpoint | Request | Safe result |
+|---|---|---|
+| GET /api/v1/events/:id/membership-management | No body; controlling owner only | Array of member id/version/round, removed_at/private removal_reason, completed-round history and latest safe rejoining metadata; no Auth IDs/contact/hash/token |
+| POST /api/v1/members/:id/remove | expected_version (member), expected_event_version, reason (trimmed 1-1000 characters), confirmed:true | Committed safe participant summary; already-identical removal recovers current outcome |
+| POST /api/v1/members/:id/rejoining | expected_version (member), expected_event_version, request_id (stable UUID), optional expiry_days 1-90 (default 7), confirmed:true | Safe id/version/status/expires_at/from_version/availability; no bearer link or token; exact key/config retry recovers original grant |
+| POST /api/v1/rejoining/:id/accept | expected_version (member), expected_event_version, display_name (1-200 nonblank Unicode characters, no controls), confirmed:true | Committed own participant summary with reused membership, current round, sanitised prior history and actual lifecycle; claimed self-retry recovers current outcome |
+| POST /api/v1/invitations/:id/revoke | Existing expected_version (invitation), confirmed:true | Existing safe revoked metadata; owner control also covers bound opportunities |
+
+Errors retain AUTH_REQUIRED401; ACCESS_DENIED/ORIGIN_REJECTED403; CONTACT_VERIFICATION_REQUIRED403; indistinguishable NOT_FOUND404 for absent/non-owned targets; INVALID_INPUT400; VERSION_CONFLICT409; INVALID_MEMBERSHIP_TRANSITION, EVENT_FULL, REGISTRATION_CLOSED, INVITATION_UNAVAILABLE, APPLICANT_INELIGIBLE409; UNAVAILABLE503. Authorisation active-slot/quota conflicts use STATE_CONFLICT409. No SQL message, private reason or target identity is included in errors. Normal APIs never use service-role clients. RPCs independently enforce ownership/state/version/capacity against direct REST callers.
+
+Participant summaries add membership.round, history, latest own rejoining metadata and request.registration_round/is_current. Owner Requests adds the request round/current marker. Shareable Invitations excludes bound opportunities; ordinary token preview/claim/decline/regeneration cannot operate on them. Public GET and authentication still create no membership. [SPRINT_3_SUMMARY.md](SPRINT_3_SUMMARY.md) inventories all implemented endpoints and lifecycle rules.

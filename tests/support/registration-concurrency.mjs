@@ -6,7 +6,7 @@ export function registrationSql(input){
   const r=spawnSync("docker",["exec","-i","supabase_db_anygift","psql","-U","postgres","-d","postgres","-X","-v","ON_ERROR_STOP=1","-At"],{input,encoding:"utf8",windowsHide:true});
   if(r.status!==0)throw new Error("Scoped registration fixture SQL failed; details withheld");return r.stdout.trim();
 }
-export async function concurrentOnEvent(id,operations){
+export async function concurrentOnEvent(id,operations,{releaseSql=""}={}){
   const locker=spawn("docker",["exec","-i","supabase_db_anygift","psql","-U","postgres","-d","postgres","-X","-v","ON_ERROR_STOP=1","-At"],{windowsHide:true,stdio:["pipe","pipe","pipe"]});
   let lockerPid=0;
   const closed=once(locker,"close"),ready=new Promise((resolve,reject)=>{
@@ -31,6 +31,6 @@ export async function concurrentOnEvent(id,operations){
         select count(distinct pid) from blocked where pid<>${lockerPid};`));
       if(observed>=operations.length)break;
     }
-  }finally{locker.stdin.end("commit;\n");await closed;}
+  }finally{locker.stdin.end(`${releaseSql}\ncommit;\n`);await closed;}
   const results=await Promise.all(running);assert.ok(observed>=operations.length,"Distinct concurrent waiting PostgreSQL connections observed");return results;
 }

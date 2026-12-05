@@ -1,4 +1,6 @@
 # Design system
+
+> Current Sprint 3 implementation: [SPRINT_3_SUMMARY.md](SPRINT_3_SUMMARY.md). Earlier milestone sections describe their historical checkpoint.
 AnyGift — Make giving effortless. Modern Minimalism, botanical green, neutral surfaces, Christmas and Classic at launch. Year-round brand; provisional gift icon/wordmark, no final logo clearance. System theme default with persistent manual light/dark override.
 
 | Token | Light | Dark |
@@ -57,3 +59,11 @@ Continuation uses a compact onboarding card with a 15-minute context lifetime, l
 Participant navigation has four 44px+ labelled Home/Gifting/Chats/Profile links, a global-profile distinction, authorised event switching and dual-role workspace links. Home shows actual status, saved event details appropriate to membership, refresh, pending/no-reservation guidance and confirmed pre-draw withdrawal. Gifting/Chats/event-specific Profile remain unavailable without invented readiness or progress. Requests uses real status counts/filters, wrapping applicant cards and approve/reject confirmation with private internal notes. Dialogs use safe initial focus, native focus trapping/Escape and restored trigger focus; failed/stale actions retain inputs and require explicit retry/reload.
 
 All reuse Inter, Lucide, botanical/neutral tokens, light/dark/system, reduced motion and existing safe areas. Screenshot/axe checks cover 12 representative views at 390/1440 in both appearances, with overflow checks 280/320/390/768/1024/1440. Genuine secrets/cookies/OTPs are excluded; public capture history is temporarily replaced with a synthetic nonfunctional path. No animation/form library added. Physical devices, screen readers and complete WCAG conformance remain manual.
+
+## Task 3.6 People and rejoining controls
+
+People preserves existing cards/capacity and adds only eligible actions, current registration round, private owner-only removal reason/history and account-bound rejoining metadata. Removal and authorisation reuse native dialogs with safe initial focus on Keep unchanged, logical labels, explicit checkbox, keyboard focus trap/Escape and restored trigger focus. Removal names the participant/event, requires a reason and explains released capacity. Uncertain responses retain a frozen retry payload; stale conflicts offer reload. Success appears only after a committed response. A non-sensitive one-use sessionStorage message survives reload; no identity/token/contact is stored.
+
+Participant Home preserves limited terminal history and provides labelled explicit acceptance only for an available own grant. Full/expired/revoked/closed outcomes explain no reservation and refresh/recovery. Accepted and pending cancelled views clearly state Event cancelled and that the exchange no longer operates. Prior private reasons/notes never enter participant markup.
+
+Existing botanical/neutral tokens, Inter, light/dark/system, reduced motion, safe areas, visible focus and touch sizes are reused without animation/form dependencies. The new journey checks six widths (280-1440), modal keyboard behaviour and WCAG-tagged axe scans; 36 fictional mobile/desktop light/dark captures are in artifacts/task-3-6. Physical devices, screen readers and complete WCAG conformance remain manual. See [SPRINT_3_SUMMARY.md](SPRINT_3_SUMMARY.md) for implemented versus deferred product behaviour.

@@ -104,7 +104,7 @@ export function InvitationManager({event,initial}: {event:EventView;initial:Invi
   const message=fresh?.link ? invitationMessage(event.name,fresh.link,fresh.invitation.invitee_name) : "";
   return <div className="invitations-manager">
     <p className="workspace-intro">Invite people thoughtfully. Links preview your exchange; they do not create memberships or reserve participant places.</p>
-    <p className="supporting text-muted">One active general link, up to 200 active individual invitations. Expired and revoked invitations remain in history and do not count towards that limit. General and email invitations support verified email registration. Phone claiming and formal decline require future secure phone verification.</p>
+    <p className="supporting text-muted">One active general link, up to 200 active individual invitations (including account-bound rejoining opportunities managed in People). Expired and revoked invitations remain in history and do not count towards that limit. General and email invitations support verified email registration. Phone claiming and formal decline require future secure phone verification.</p>
     {!available && <p className="workspace-card">New links and replacements are unavailable while registration is closed, full, past its deadline or outside the pre-draw registration stage. Existing invitations can still be revoked.</p>}
     <div role="status" aria-live="polite">{busy ? "Saving invitation…" : notice}</div>
     {error && <p className="form-error" role="alert">{error}</p>}

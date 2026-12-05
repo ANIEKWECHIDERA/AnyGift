@@ -16,7 +16,7 @@
     "supabase:env": "node scripts/supabase-local.mjs env",
     "supabase:health": "node scripts/supabase-local.mjs health",
     "db:types": "node scripts/supabase-local.mjs types",
-    "test:db": "node scripts/supabase-local.mjs db-test && npm run test:auth && npm run test:events && npm run test:events:wizard && npm run test:events:management && npm run test:invitations && npm run test:registration && npm run test:db:replay",
+    "test:db": "node scripts/supabase-local.mjs db-test && npm run test:auth && npm run test:events && npm run test:events:wizard && npm run test:events:management && npm run test:invitations && npm run test:registration && npm run test:membership && npm run test:capacity && npm run test:db:replay",
     "test:auth": "node --test tests/integration/auth-identity.test.mjs",
     "test:db:replay": "node scripts/test-identity-replay.mjs",
     "test:auth:expiry": "node --test tests/integration/otp-expiry.test.mjs",
@@ -28,7 +28,9 @@
     "test:events:management": "node --test tests/integration/event-management.test.mjs",
     "test:sql": "node scripts/supabase-local.mjs db-test",
     "test:invitations": "node --test tests/integration/invitations.test.mjs",
-    "test:registration": "node --test tests/integration/registration.test.mjs"
+    "test:registration": "node --test tests/integration/registration.test.mjs",
+    "test:membership": "node --test tests/integration/membership.test.mjs",
+    "test:capacity": "node --test tests/integration/capacity.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",

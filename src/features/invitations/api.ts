@@ -17,7 +17,7 @@ function dbFailure(carrier: NextResponse,code: string) {
   if (code === "P0002") return fail(carrier,404,"NOT_FOUND","Invitation unavailable.");
   if (code === "42501") return fail(carrier,403,"FORBIDDEN","An active controlling organiser account is required.");
   if (code === "40001") return fail(carrier,409,"VERSION_CONFLICT","The saved event, invitation or request has changed. Reload before continuing.");
-  if (["55000","23505"].includes(code)) return fail(carrier,409,"STATE_CONFLICT","Invitation unavailable for this action. Check registration availability, existing general links and the 200 active individual invitation limit. Reload to see current records.");
+  if (["55000","23505","P1005"].includes(code)) return fail(carrier,409,"STATE_CONFLICT","Invitation unavailable for this action. Check registration availability, existing general links and the 200 active individual invitation limit. Reload to see current records.");
   if (["22023","23514","23502","22P02","22001"].includes(code)) return fail(carrier,400,"INVALID_INPUT","Check the invitation type, contact, expiry and saved versions.");
   return fail(carrier,503,"UNAVAILABLE","We could not confirm this action. Retry the same request; a recovered invitation will need explicit regeneration to obtain a replacement link.");
 }

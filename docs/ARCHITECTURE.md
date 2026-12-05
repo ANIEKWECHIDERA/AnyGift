@@ -1,4 +1,6 @@
 # Architecture
+
+> Current Sprint 3 implementation: [SPRINT_3_SUMMARY.md](SPRINT_3_SUMMARY.md). Earlier milestone sections describe their historical checkpoint.
 Modular monolith: Next.js App Router + React + strict TypeScript; Tailwind CSS, shadcn/ui, Lucide; CSS/SVG motion; PostgreSQL/Supabase Auth, Storage, Realtime; Meta Cloud API notifications, Resend email; SMS verification/delivery provider TBD; Supabase Cron and durable outbox/queue worker; Vercel hosting subject to plan eligibility; Turnstile, Sentry, Git/GitHub, Vitest, Playwright. Use free tiers in development, upgrade for launch; no paid activation without approval.
 
 Browser → Next.js server endpoints → PostgreSQL protected transactions; separate worker reads committed outbox → Meta/Resend → signed webhooks. Realtime emits sanitised events or opaque invalidation signals, never raw private rows. Server verifies identity, role, event and state; database enforces invariant constraints. Use server-only modules for privileged credentials. No shared caching of private data.
@@ -91,3 +93,11 @@ Existing event_workspace and event RLS stay restricted to owners/confirmed parti
 Invitation account switching preserves the encrypted context through /auth/sign-out?next=invitation and redirects to the fixed /sign-in?next=%2Fjoin%2Fcontinue destination. The flag accepts no caller URL; normal sign-out behaviour is unchanged.
 
 On the no-referrer continuation page, invitation sign-out uses same-origin JSON fetch (native navigation forms can send Origin:null). The handler returns its fixed destination for this exact JSON flow; the original form303 behaviour is preserved. Origin checks are not weakened.
+
+## Task 3.6 membership management architecture
+
+`src/features/membership` separates typed safe projections, server-only RPC reads, strict API transport and client confirmation/acceptance controls. People independently requires active ownership before retrieving `membership_management`; participant Home independently requires an authorised own membership before showing `RejoiningForm`. Normal public-key SSR clients perform all operations; no privileged application client or new dependency exists.
+
+Removal, authorisation and acceptance use the existing event lock/version conventions. Authorisation reuses an individual invitation with a same-event bound-member FK and exact terminal-member version, no contact target or shareable link. Acceptance requires the same authenticated verified account, appends one completed-round snapshot, reuses the member, claims the invitation and advances member/event versions atomically. Existing request decisions keep their original round and private notes. The live six-table model, state matrices, endpoints and deferred launch dependencies are consolidated in [SPRINT_3_SUMMARY.md](SPRINT_3_SUMMARY.md).
+
+This supersedes earlier statements deferring pre-draw removal/rejoining. Full audit/outbox, gifting, draw and delivery remain deferred. No primary reset or older migration edit was performed.

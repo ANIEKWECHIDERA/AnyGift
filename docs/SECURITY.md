@@ -1,5 +1,7 @@
 # Security and privacy
 
+> Current Sprint 3 implementation: [SPRINT_3_SUMMARY.md](SPRINT_3_SUMMARY.md). Earlier milestone sections describe their historical checkpoint.
+
 ## Task 2.2 implemented identity boundary
 
 - `public.profiles` and `public.contact_preferences` have RLS and explicit grants. An anonymous role has no table access. Authenticated users read only their own records; only `full_name`, `avatar_path`, `preferred_locale`, `timezone` and `theme_preference` are editable on their own profile. IDs, status and timestamps are protected; contact preferences have no ordinary write privileges. INSERT/DELETE/upsert cannot bypass these restrictions.
@@ -106,3 +108,13 @@ No external delivery/consent is inferred. Phone provider, distributed public/con
 Invitation account switching preserves the encrypted context through /auth/sign-out?next=invitation and redirects to the fixed /sign-in?next=%2Fjoin%2Fcontinue destination. The flag accepts no caller URL; normal sign-out behaviour is unchanged.
 
 On the no-referrer continuation page, invitation sign-out uses same-origin JSON fetch (native navigation forms can send Origin:null). The handler returns its fixed destination for this exact JSON flow; the original form303 behaviour is preserved. Origin checks are not weakened.
+
+## Task 3.6 security review
+
+The current event-level security contract is consolidated in [SPRINT_3_SUMMARY.md](SPRINT_3_SUMMARY.md). Removal/rejoining are implemented; older deferred-feature statements are historical. Owners cannot remove themselves, force a participant to return, rewrite history, mutate ownership/roles through new payloads or bypass capacity. Current verified Auth identity and active profile are authoritative. Same-account binding does not infer phone ownership or trust client contacts/metadata. Phone claiming/formal decline remains blocked.
+
+New entry points retain empty search_path SECURITY DEFINER, explicit authenticated-only EXECUTE, qualified objects, exact event/member association, owner verification, event-level locking and optimistic versions. Ordinary table write grants and RLS are not weakened. Raw new history is denied to ordinary clients; dedicated owner management exposes reasons and participant history removes them. Existing trusted service_role read-only event/member inspection remains; no privileged client is imported by the app. Historical request notes remain owner-only and associated with their original round.
+
+New JSON endpoints enforce same-origin/CSRF, bounded 4 KiB bodies, confirmation, strict keys and non-disclosing errors. Tests cover cross-account, anon/service-role, suspended/deletion_pending, unconfirmed email, raw REST writes, owner invariants, stale versions, wrong stage/lifecycle, preserved history and separate-backend races. Authorisation is not a public token; ordinary preview/claim/decline/regenerate explicitly rejects bound grants. Existing original-secret proof, encrypted continuation and phone guards remain intact.
+
+Cancellation has no new participation pathway; success retries acknowledge actual current state without a new transition. Runtime Supabase loopback guard remains unchanged. No real contacts, external sends or privileged keys enter screenshots. Upstream bearer URL/body/cookie log redaction, distributed throttling, full audit/outbox, privacy retention/erasure, secure phone verification and independent device/security review remain launch dependencies. These tests do not prove complete security or production readiness.

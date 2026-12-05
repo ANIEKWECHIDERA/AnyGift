@@ -32,6 +32,7 @@ function dbFailure(carrier:NextResponse,code:string) {
   return fail(carrier,status,name,message);
 }
 const version=(v:unknown)=>Number.isInteger(v)&&Number(v)>0&&Number(v)<=2147483647;
+export {reply,fail,dbFailure};
 export async function registrationRequest(request:NextRequest,operation:"context"|"accept"|"decline"|"requests"|"approve"|"reject"|"withdraw",id?:string) {
   const carrier=privateResponse(NextResponse.json({}));
   try {
