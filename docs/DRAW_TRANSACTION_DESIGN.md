@@ -1,4 +1,16 @@
-# Future draw transaction design
+# Draw transaction and personal reveal design
+
+## Task 5.3 implemented design
+
+The current implemented transaction and personal reveal specification is [TASK_5_3_REPORT.md](TASK_5_3_REPORT.md). It supersedes the historical proposals below. Operational commitment uses the dedicated bounded server-only candidate worker and exact-byte HMAC-SHA256 provenance, a private successful-only durable ledger and no separately committed pending reservation. Key setup/rotation is physical local administration; no new broad service-role/table privileges or database login exists.
+
+Pre-generation is a coherent STABLE read-only snapshot using current readiness/matching/profile predicates. Solver work occurs after that transaction ends. Final READ COMMITTED lock order is key SHARE, sorted organiser/roster Auth users SHARE, initiating JWT session SHARE, sorted profiles SHARE, event UPDATE. Fresh VOLATILE post-lock reads revalidate current authority/full roster/epochs/gifting/pending/capacity/exclusions/context/version and independent candidate validity. Newly discovered account IDs abort rather than reverse lock order. All draw records, first/active history, version/status and successful receipt commit together; deferred checks remain effective.
+
+Actual provider ban/verification/logout/deletion, ordinary profile changes and inverted trusted administration are tested with independent connections and observed waits. Known deadlocks/lock timeouts receive at most one exact whole-operation retry; stale business state requires review. Successful duplicate/lost responses recover authorised aggregate receipts without regeneration. Registration may be open at initiation and becomes permanently closed by first history/draw_completed; no prior manual closure or feasibility receipt is required.
+
+Personal availability is recipient-free until explicit reveal. The caller's own current member/epoch/active draw and live session are authoritative; intent headers cannot select another giver. First revealed_at and recipient remain stable, with display-name-only scope. Wheel is cosmetic and follows confirmed authorisation. Full recipient profiles/admin mapping access/audit/repair/production remain deferred. The report contains exact APIs, role matrix, failure/rollback/concurrency evidence, current resource limits and limitations.
+
+## Historical Task5.1/5.2 proposals (superseded where implementation differs)
 
 ## Task 5.2 implemented engine and remaining commit boundary
 

@@ -237,6 +237,9 @@ isOneToOne: false
 "change_matching_exclusions":
 { Args: { "p_action": string,"p_event_id": string,"p_expected_version": number,"p_giver_member_id": string,"p_mutual": boolean,"p_recipient_member_id": string }; Returns: Json
                            },
+"commit_initial_draw":
+{ Args: { "p_key_id": string,"p_mac": string,"p_payload": string }; Returns: Json
+                           },
 "create_draft_event":
 { Args: { "p_config"?: Json,"p_creation_key": string }; Returns: {
               "event_id": string,"organiser_membership_id": string,"status": Database["public"]['Enums']["event_status"],"version": number
@@ -295,6 +298,9 @@ isOneToOne: false
 "event_workspace":
 { Args: { "p_event_id"?: string }; Returns: Json
                            },
+"initial_draw_receipt":
+{ Args: { "p_event_id": string }; Returns: Json
+                           },
 "invitation_registration_context":
 { Args: { "p_token": string }; Returns: Json
                            },
@@ -306,6 +312,9 @@ isOneToOne: false
                            },
 "membership_management":
 { Args: { "p_event_id": string }; Returns: Json
+                           },
+"my_assignment_availability":
+{ Args: { "p_event_id": string,"p_expected_epoch"?: string,"p_expected_member"?: string,"p_include_recipient"?: boolean }; Returns: Json
                            },
 "my_event_summaries":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -319,6 +328,9 @@ isOneToOne: false
 "participant_workspace":
 { Args: { "p_event_id"?: string }; Returns: Json
                            },
+"prepare_initial_draw":
+{ Args: { "p_confirmed": boolean,"p_event_id": string,"p_expected_version": number,"p_request_id": string }; Returns: Json
+                           },
 "preview_invitation":
 { Args: { "p_token_hash": string }; Returns: Json
                            },
@@ -327,6 +339,9 @@ isOneToOne: false
                            },
 "remove_event_participant":
 { Args: { "p_expected_event_version": number,"p_expected_version": number,"p_member_id": string,"p_reason": string }; Returns: Json
+                           },
+"reveal_my_assignment":
+{ Args: { "p_event_id": string,"p_expected_context": string,"p_expected_epoch": string,"p_expected_member": string }; Returns: Json
                            },
 "review_join_request":
 { Args: { "p_decision": string,"p_expected_event_version": number,"p_expected_version": number,"p_note"?: string,"p_request_id": string }; Returns: Json

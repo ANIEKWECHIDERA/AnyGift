@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-05 - Task 5.3: atomic initial draw and personal reveal
+
+- Added server-only internal candidate transport, HMAC-authenticated commit authority, private durable successful-request ledger, current Auth/session/profile/event locks and fresh final eligibility checks. Preserved confidential table grants, historical integrity, frozen exclusions and complete-roster rules.
+- Added deliberate organiser confirmation, atomic full assignment commitment, permanent registration locking, safe aggregate completion and exact request/lost-response recovery. No ordinary redraw/reset or mapping reveal.
+- Added own-assignment availability, protected first reveal/repeat retrieval, stale-account intent checks and a decorative 2.4-second wheel with skip/reduced motion. Recipient data is display name only; recipient profiles/admin audit reveal remain deferred.
+- Added six local migrations and actual generated public types, scoped key setup/rotation and new provenance/provider/concurrency/rollback/maximum-size/browser coverage. No new dependency. Final executed results, corrections and artifacts are recorded in TASK_5_3_REPORT.md; no primary reset, hosted service, external send, commit, push or deployment.
+
 ## 2026-12-05 - Sprint 5 Task 5.2
 
 - Add a server-only matching engine with crypto.randomInt/Fisher-Yates full-permutation sampling, bounded exact bipartite/reciprocal branching and independent TypeScript/SQL validation.

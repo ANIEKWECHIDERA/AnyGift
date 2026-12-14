@@ -1,5 +1,13 @@
 # Acceptance and test plan
 
+## Task 5.3 operational verification
+
+New scripts test:draw:authority, test:draw:operations, test:draw:reveal and test:draw:sizes (combined test:draw, included in test:db). They use genuine local Auth/JWTs, real worker generation, protected RPCs and actual COMMIT/rollback. Cover HMAC tampering/context/expiry, private grants, durable exact/conflicting retries, current session/Auth/profile eligibility and observed provider waits/deadlock recovery; same/different draw keys; invitation/rejoining/approval/withdrawal/removal/settings/capacity/registration/gifting/exclusion races; isolated physical test-only failures through deferred COMMIT; own reveal/privacy/repeats/concurrency/stale intent. Max-size cases register/confirm3/10/25/50 with both organiser modes and directional/mutual/restrictive feasible graphs, without changing Auth limits.
+
+matching unit tests retain4,280 independent oracle comparisons and add candidate transport/malformed child/error/cancellation/watchdog/fail-closed configuration coverage. Browser draw.spec.js uses real OTPs and backend responses for the multi-user journey, deliberate confirmation/conflict, real COMMIT plus dropped HTTP-response recovery, no-recipient-before-reveal, wheel/skip/reduced motion/reload/new session/stale-account and waiting-to-ready context. Only response-delivery holding/dropping is intercepted, explicitly labelled in artifacts. No operational mapping fixture substitutes for its main journey.
+
+Preserve all prior suites; only retired unavailable-draw assertions and historical screenshot destinations change. Final verification remains lint/typecheck/build/npm test/test:db/test:sql/test:infra/test:matching/boundary, strict public/private SQL lint, actual type regeneration, dynamic replay, OTP expiry/Mailpit, Git whitespace and IPv4/IPv6 health. Do not run the intentional browser gifting-table outage concurrently with DB suites. TASK_5_3_REPORT.md records executed final counts, overlapping focused runs, corrections and unperformed checks.
+
 ## Task 5.2 current matching verification
 
 New commands: test:matching for all3-50 sizes, malformed input/candidates, multiple cycles, shuffle enumeration, exact proofs/limits, real workers/watchdog and4,280 independent oracle comparisons; test:exclusions for genuine JWT/REST/retention and event-lock races; test:feasibility for genuine snapshots feeding the real worker and no draw persistence; bench:matching for20 runs per scenario/size and safe JSON metrics. After build, test:matching:boundary verifies actual output tracing and client chunks. No seed or candidate is logged/exported.

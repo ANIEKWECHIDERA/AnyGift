@@ -9,7 +9,7 @@ export async function exclusionEvent(f,{participants=f.users.slice(1,4),particip
  return {e,link};
 }
 export async function cleanupExclusions(f){
- if(f.owned.length)sql(`begin;set local anygift.assignment_maintenance='on';delete from private.matching_exclusions where event_id in(${f.owned.map(literal).join(",")});commit;`);
+ if(f.owned.length)sql(`begin;set local anygift.assignment_maintenance='on';delete from private.draw_requests where event_id in(${f.owned.map(literal).join(",")});delete from private.matching_exclusions where event_id in(${f.owned.map(literal).join(",")});commit;`);
  await cleanupAssignments(f);
 }
 export async function completeGifting(f,user,e){const own=f.ok(await f.call(user,"my_gift_profile",{p_event_id:e.id}));return f.ok(await f.call(user,"save_my_gift_profile",{p_event_id:e.id,p_expected_version:own.profile?.version??0,p_expected_event_version:own.event_version,p_request_id:randomUUID(),p_config:{gift_preference_mode:"surprise"},p_complete:true,p_discard_wishlist:false}));}

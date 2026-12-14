@@ -136,7 +136,7 @@ function writeEnv() {
   console.log(`Updated .env.local with the local URL and ${values.PUBLISHABLE_KEY ? "publishable key" : "legacy anon key compatibility mapping"}. No key values printed.`);
 }
 
-async function health() {
+export async function health() {
   let services;
   try {
     assertNativeDesktopSetting();

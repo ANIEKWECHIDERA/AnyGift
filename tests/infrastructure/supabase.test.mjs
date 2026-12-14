@@ -48,7 +48,7 @@ test("approved foundation migration scope retains explicit grants and disables s
 
 test("only safe environment placeholders are tracked; local values and private keys are ignored", () => {
   const example = readFileSync(new URL("../../.env.example", import.meta.url), "utf8");
-  assert.deepEqual(example.split(/\r?\n/).filter((line) => line && !line.startsWith("#")).map((line) => line.split("=")[0]), ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "APP_BASE_URL", "INVITATION_CONTEXT_SECRET"]);
+  assert.deepEqual(example.split(/\r?\n/).filter((line) => line && !line.startsWith("#")).map((line) => line.split("=")[0]), ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "APP_BASE_URL", "INVITATION_CONTEXT_SECRET", "ANYGIFT_DRAW_KEY_ID", "ANYGIFT_DRAW_ATTESTATION_KEY"]);
   const ignored = execFileSync("git", ["check-ignore", ".env.local", "supabase/.temp/example", "supabase/signing_keys.json"], { encoding: "utf8", windowsHide: true }).trim().split(/\r?\n/);
   assert.equal(ignored.length, 3);
   assert.throws(() => execFileSync("git", ["check-ignore", ".env.example"], { stdio: "pipe", windowsHide: true }));

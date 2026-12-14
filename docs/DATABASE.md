@@ -1,5 +1,11 @@
 # Database specification
 
+## Task 5.3 actual operational schema
+
+Six migrations through `20261205202500_personal_reveal_lock_authorisation.sql` add only two private tables: draw_attestation_keys(id UUID PK, secret bytea exactly32 bytes, created_at) and draw_requests(id UUID PK, event_id, actor_id, fixed operation initial_draw, request_id UUID, canonical request_hash64hex, same-event draw_id FK, safe receipt JSONB, created_at). Both have RLS/no ordinary policies or raw grants; keys are replaceable only by trusted local setup, successful requests are immutable and shared-history RESTRICT FKs remain. There are eight public and six private application/configuration tables. All24 migrations replay dynamically; no earlier migration is changed.
+
+Public authenticated functions: prepare_initial_draw(uuid,uuid,integer,boolean), commit_initial_draw(text,uuid,text), initial_draw_receipt(uuid), my_assignment_availability(uuid,uuid,text,boolean), reveal_my_assignment(uuid,uuid,text,text). Commit requires protected keyed authority, fresh complete context, independent validation and current locks; it is not a caller-chosen-mapping operation. Ledger and complete initial draw commit atomically. Reveals update only NULL revealed_at once; mappings/epochs/history stay immutable. Private structures remain absent from public generated types. Details/ACLs/retention and final evidence: TASK_5_3_REPORT.md and DRAW_TRANSACTION_DESIGN.md. Earlier milestone inventories below are historical.
+
 ## Task 5.2 implemented matching restrictions
 
 Migration `20261205164927_matching_exclusions.sql` adds only `private.matching_exclusions`: id UUID PK/default generated; event_id UUID RESTRICT events; giver_member_id and recipient_member_id UUIDs with composite same-event RESTRICT event_members FKs; created_by UUID RESTRICT profiles; finite database-default created_at timestamptz. Unique(event_id,giver_member_id,recipient_member_id), no self edge, event/id cursor, recipient and creator indexes. No reason, group category, persisted feasibility/result or execution ledger table is added. Eight public application tables remain unchanged.

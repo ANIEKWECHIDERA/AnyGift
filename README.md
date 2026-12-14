@@ -1,5 +1,28 @@
 # AnyGift — Make giving effortless.
 
+## Task 5.3: atomic draws and personal recipient reveal
+
+Organisers can deliberately initiate the first confidential draw in `/events/[eventId]/draw`. The server generates a fresh candidate, proves its authority and atomically commits the full roster, assignments, permanent registration lock and recoverable aggregate receipt. Participants reveal only their own recipient in Gifting through a decorative 2.4-second wheel, with skip/reduced motion and stable repeat retrieval. Recipient preferences and administrative full-map reveal remain Task5.4. Earlier milestone sections below are historical.
+
+Local setup adds one server-only authority capability; no dependency or hosted database is added:
+
+```powershell
+npm ci
+npm run supabase:start
+npx --no-install supabase db push --local --yes --agent no
+npm run supabase:env
+npm run draw:configure
+npm run db:types
+npm run supabase:health
+npm run dev -- --hostname 127.0.0.1
+```
+
+Use Node24.12+ and Docker Desktop Localhost-only. Existing local ports remain app3000, API54321, PostgreSQL54322, Studio54323 and Mailpit54324; test server3100. `.env.local` remains ignored. `draw:configure` generates the 32-byte key in PostgreSQL and saves its server copy only in that file, without displaying it. New names: `ANYGIFT_DRAW_KEY_ID`, `ANYGIFT_DRAW_ATTESTATION_KEY`; never prefix them NEXT_PUBLIC_ or substitute a service key. Existing configuration deliberately refuses overwrite: rotate with `npm run draw:configure -- --rotate`, then restart the app. Rotation invalidates old uncommitted envelopes and retains successful receipts. Missing/mismatched keys fail closed; after an interrupted setup use the deliberate rotation command. Do not reset the primary database.
+
+New commands: `test:draw:authority`, `test:draw:operations`, `test:draw:reveal`, `test:draw:sizes` and combined `test:draw`. `test:db` includes these plus all existing SQL/JWT suites and dynamic replay. `test:matching` also tests candidate worker failures; `test:matching:boundary` checks the actual build trace/chunks/key boundary after build. Run the existing lint/typecheck/build/npm test/test:infra/health/strict SQL lint and genuine expiry/Mailpit commands. Build before browser tests; avoid running the intentional gifting-table browser outage beside database suites. Stop local services with `npm run supabase:stop`.
+
+For uncertain draw delivery, retry the same request or reload the organiser Draw page to retrieve real completion. Conflicting versions require review. No ordinary redraw, late registration or withdrawal exists. Before reveal no recipient is transmitted; the wheel never selects anyone. See [transaction/API/security report](docs/TASK_5_3_REPORT.md), [transaction design](docs/DRAW_TRANSACTION_DESIGN.md) and [screenshots/timings](artifacts/task-5-3/README.md) for executed results, contracts and limitations. No external notification delivery, deployment, commit or push is part of this milestone.
+
 ## Task 5.2: matching exclusions and informational feasibility
 
 Organisers can now configure directional or mutual exclusions and explicitly check mathematical feasibility in `/events/[eventId]/draw`. The existing complete registered-roster/readiness checklist remains separate. Feasibility includes accepted inactive/incomplete accounts, returns no mapping, creates no draw, and becomes stale when saved configuration changes. Actual draw initiation, commitment, recipients and reveal remain unavailable. See [MATCHING_ENGINE.md](docs/MATCHING_ENGINE.md), [Task 5.2 report](docs/TASK_5_2_REPORT.md) and [screenshots](artifacts/task-5-2/README.md).

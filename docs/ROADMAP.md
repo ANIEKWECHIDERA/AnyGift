@@ -1,5 +1,11 @@
 # Implementation roadmap
 
+## Sprint 5 Task 5.3 local milestone
+
+Task5.3 implements trusted internal candidate transport/attestation, private durable successful ledger, account/Auth/session/event lock protocol, fresh final revalidation, atomic initial draw, permanent registration lock and safe organiser receipt/recovery. Personal own-assignment availability/reveal records the first timestamp, retains the same recipient and integrates a cosmetic wheel/skip/reduced motion into Gifting. Task5.1 confidentiality/history and Task5.2 solver/exclusions remain in force. Final executed evidence and launch limitations are in TASK_5_3_REPORT.md.
+
+Stop after Task5.3. Task5.4 recipient gifting-profile access and reauthenticated audited organiser reveal remain separate authorisations. Ordinary redraw/reset, post-draw repair/removal/editing, messaging/progress/final identity reveal, external delivery and production deployment remain unimplemented. Earlier milestones below are historical.
+
 ## Sprint 5 Task 5.2 current milestone
 
 Task5.2 implements private owner-managed exclusions and bounded server-only mathematical feasibility, including cryptographic full-permutation sampling, exact reciprocal branching, independent TS/SQL validation, coherent authoritative snapshots, safe organiser status and oracle/benchmark/security coverage. Task5.1 confidential draw storage remains unchanged in authority and immutability. No operational draw/commit/reveal has been enabled.

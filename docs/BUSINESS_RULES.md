@@ -1,5 +1,13 @@
 # Business rules and state transitions
 
+## Task 5.3 confirmed operational rules
+
+An active verified controlling organiser may initiate a first draw from published open or closed registration without requiring an earlier feasibility check/manual closure. The complete accepted approved/not_required gift roster must contain3-50 within capacity, with active verified accounts, structurally valid current confirmed gifting profiles and zero unresolved applications. Never drop a blocker. A participating owner counts once; an organising-only owner counts zero. Current exclusions and all mandatory assignment rules apply.
+
+A deliberate confirmation permanently locks registration and atomically commits every assignment before anyone reveals. Successful same-request recovery creates no new run/version; conflicting request reuse fails and another key never permits an ordinary redraw. All ordinary membership/registration/settings/gifting/exclusion mutations remain pre-draw. Later moderation cannot erase history.
+
+Personal availability reveals no recipient before explicit action. Reveal derives only the current user's own active assignment, preserves its first timestamp and returns only recipient display name. Wheel/skip/reduced motion change presentation only. No recipient preferences, incoming giver, organiser full-map access, external notification, repair/reset or post-draw editing is introduced. Full contracts and tests: TASK_5_3_REPORT.md. Older statements below describing draw as wholly future are historical.
+
 ## Task 5.2 confirmed matching and exclusion rules
 
 Task5.2 supersedes the older no-exclusions single-circle proposal: use full recipient permutation sampling and permit any cycle cover whose cycles all have length>=3. Every intended participant gives/receives exactly once, with no self, duplicate, reciprocal or excluded edge. Inactive/incomplete accepted gift participants cannot be filtered away to obtain a matching.

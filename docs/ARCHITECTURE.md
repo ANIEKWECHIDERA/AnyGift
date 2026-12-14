@@ -1,5 +1,11 @@
 # Architecture
 
+## Task 5.3 implemented draw boundary
+
+`src/features/draw` now separates server provenance/API/availability from client-safe models, native organiser confirmation and personal reveal UI. A distinct fixed candidate worker transports validated candidates only to trusted server code; informational workers remain candidate-free. Authenticated Supabase clients call restricted HMAC-verifying RPCs; no broad privileged application client or direct assignment-table grants were added. The pre-generation STABLE snapshot is coherent and releases its transaction before computation. Final VOLATILE checks use current base rows after deterministic key/Auth/session/profile/event locks.
+
+A private successful-only draw ledger and all draw/roster/assignment/history/version writes commit together. Recovery is authorised and aggregate-only. Personal reveal derives the actual current giver, records only first reveal, and returns only the recipient's event display name. Home uses identity-free availability. Wheel presentation follows a successful response and never generates assignments. See DRAW_TRANSACTION_DESIGN.md and TASK_5_3_REPORT.md for actual contracts, role matrix, provider/deadlock evidence and launch limitations. Earlier Task5.1/5.2 future-operation sections are historical.
+
 ## Task 5.2 matching architecture
 
 `src/features/matching` isolates bounded input validation, independent set-based candidate validation, cryptographic sampling, exact reciprocal branching, Node worker execution, safe projections, API contracts and the organiser workspace. Every production mathematical/execution/server module imports server-only; browser model/UI never imports the solver. Native Node24.12+ runs erasable relative `.ts` worker imports. Next output tracing includes the worker/raw modules/server-only runtime package; allowImportingTsExtensions leaves strict/noEmit unchanged. No solver, form, animation or worker-service dependency was added.

@@ -38,7 +38,7 @@ test("genuine OTP sessions see no unrevealed mappings in HTML, DOM, RSC prefetch
    for(const path of ["/api/v1/events",`/api/v1/events/${id}`,...(user===f.owner?[`/api/v1/events/${id}/members`,`/api/v1/events/${id}/draw/readiness`]:[])]){
     const response=await context.request.get(path);expect(response.ok()).toBe(true);expect(response.headers()["cache-control"]).toContain("no-store");inspect(await response.text());
    }
-   expect((await context.request.post(`/api/v1/events/${id}/draw`,{headers:{origin:"http://127.0.0.1:3100"},data:{}})).status()).toBe(404);
+   expect((await context.request.post(`/api/v1/events/${id}/draw`,{headers:{origin:"http://127.0.0.1:3100"},data:{}})).status()).toBe(400);
   }
  }finally{await Promise.allSettled(contexts.map(context=>context.close()));await cleanupAssignments(f);}
 });

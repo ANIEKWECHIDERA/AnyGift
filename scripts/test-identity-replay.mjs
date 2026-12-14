@@ -41,6 +41,12 @@ try {
     insert into auth.users (id, raw_user_meta_data)
       values ('33333333-3333-4333-8333-000000000001', '{"account_status":"suspended","role":"admin"}');
     do $$ begin
+      if to_regprocedure('public.commit_initial_draw(text,uuid,text)') is null or to_regprocedure('public.reveal_my_assignment(uuid,uuid,text,text)') is null
+        or to_regprocedure('public.my_assignment_availability(uuid,uuid,text,boolean)') is null or to_regprocedure('public.initial_draw_receipt(uuid)') is null
+        or (select count(*) from pg_class where oid in('private.draw_requests'::regclass,'private.draw_attestation_keys'::regclass) and relrowsecurity)<>2
+        or exists(select 1 from private.draw_attestation_keys) or has_table_privilege('service_role','private.draw_requests','SELECT') then
+        raise exception 'Replayed protected operational draw architecture missing or unsafe';
+      end if;
       if not exists (select 1 from public.profiles where id='33333333-3333-4333-8333-000000000001'
         and full_name is null and account_status='active' and theme_preference='system') then
         raise exception 'Replayed profile initialisation failed';

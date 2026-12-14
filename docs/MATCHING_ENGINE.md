@@ -1,5 +1,11 @@
 # Matching engine and exclusion contracts
 
+## Task 5.3 actual candidate transport
+
+The informational engine/feasibility contract below is preserved. Actual draws use a separate fixed draw-candidate-worker.mjs through server-only candidate-execution.ts; the parent independently validates a full candidate before trusted use, with identical watchdog/cancellation/memory policy and the shared process computation gate. Internal test watchdog adapters cannot be selected by normal HTTP. Informational workers still discard candidates.
+
+Only a freshly authorised coherent snapshot feeds actual generation. Server HMAC authority, durable successful requests, final current Auth/session/profile/event locks and independent SQL validation are now implemented, not provided by a feasibility result. No candidate/seed/hash/key enters normal HTTP/props/RSC/DOM/client chunks. Production trace checks cover both workers and actual client chunks. Details: DRAW_TRANSACTION_DESIGN.md and TASK_5_3_REPORT.md. Older Task5.3 blocker/future-operation paragraphs below record the pre-implementation checkpoint.
+
 Task 5.2, 5 December 2026. This is implemented informational matching feasibility. Actual draw initiation, persistence, execution idempotency, recipient access and reveal remain Task 5.3 or later. A successful feasibility response is not permission to commit a draw.
 
 ## Mathematical model and authority

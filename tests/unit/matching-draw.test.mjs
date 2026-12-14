@@ -1,0 +1,13 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {Worker} from "node:worker_threads";
+import {executeDrawCandidate,watchCandidateWorker} from "../../src/features/matching/candidate-execution.ts";
+import {executeFeasibility} from "../../src/features/matching/execution.ts";
+import {attestDraw,drawAuthorityConfigured} from "../../src/features/draw/provenance.ts";
+const ids=Array.from({length:3},(_,i)=>`55555555-5555-4555-8555-${String(i+1).padStart(12,"0")}`),input={eventId:"55555555-5555-4555-8555-000000000010",memberIds:ids,exclusions:[]};
+test("trusted internal real worker returns a validated complete candidate; informational worker does not",async()=>{const candidate=await executeDrawCandidate(input);assert.equal(candidate.outcome,"FEASIBLE");assert.equal(candidate.candidate.length,3);assert.deepEqual(Object.keys(await executeFeasibility(input)).sort(),["diagnostic","outcome"]);});
+test("malformed child candidate is discarded before server use",async()=>{const worker=new Worker(`require('node:worker_threads').parentPort.postMessage({outcome:'FEASIBLE',diagnostic:'VALID_CONFIGURATION',candidate:[]})`,{eval:true});const result=await watchCandidateWorker(worker,input);assert.equal(result.outcome,"INTERNAL_ERROR");assert.equal(result.candidate,undefined);});
+test("actual child execution failure becomes a safe result without error details",async()=>{const worker=new Worker("throw new Error('TEST_ONLY_PRIVATE_FAILURE')",{eval:true}),result=await watchCandidateWorker(worker,input);assert.equal(result.outcome,"INTERNAL_ERROR");assert.ok(!JSON.stringify(result).includes("TEST_ONLY"));});
+test("candidate watchdog terminates an isolated actual busy worker",async()=>{const worker=new Worker("while(true){}",{eval:true});const result=await watchCandidateWorker(worker,input,undefined,50);assert.equal(result.outcome,"SEARCH_LIMIT_REACHED");assert.equal(worker.threadId,-1,"Termination completed before resolving");});
+test("candidate cancellation never returns a partial mapping",async()=>{const controller=new AbortController(),work=executeDrawCandidate(input,controller.signal);controller.abort();const result=await work;assert.equal(result.outcome,"SEARCH_LIMIT_REACHED");assert.equal(result.candidate,undefined);});
+test("missing server key configuration fails closed",()=>{const id=process.env.ANYGIFT_DRAW_KEY_ID,key=process.env.ANYGIFT_DRAW_ATTESTATION_KEY;try{delete process.env.ANYGIFT_DRAW_KEY_ID;delete process.env.ANYGIFT_DRAW_ATTESTATION_KEY;assert.equal(drawAuthorityConfigured(),false);assert.throws(()=>attestDraw(ids[0],ids[1],{},[]),/unavailable/);}finally{if(id!==undefined)process.env.ANYGIFT_DRAW_KEY_ID=id;if(key!==undefined)process.env.ANYGIFT_DRAW_ATTESTATION_KEY=key;}});

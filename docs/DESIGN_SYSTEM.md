@@ -1,5 +1,11 @@
 # Design system
 
+## Task 5.3 organiser confirmation and personal wheel
+
+Draw adds a restrained action card to the existing roster/readiness/matching workspace. The native themed event-dialog identifies event/version/final count and requires a checkbox confirming permanent lock; Keep preparing receives safe initial focus, Escape works while idle, and duplicates are guarded. Real completion replaces preparation with aggregate information and confidentiality/no-delivery guidance. Error/uncertain/conflict states offer exact retry/reload and never fabricate success.
+
+Participant Gifting uses compact existing botanical/neutral cards, Inter and Lucide Gift/Lock icons. After a confirmed reveal, a neutral eight-gift wheel rotates for2.4s with acceleration/deceleration, no roster/name segments, sound or confetti. Skip/reduced motion produce the same immediate actual result; completion moves focus and announces only the authorised recipient. Long names wrap, controls remain touch-friendly and existing safe areas/themes are retained. Screenshots use fictional data and actual business responses; appearance variants use the existing CSS tokens. See TASK_5_3_REPORT.md/artifacts for actual responsive/keyboard/axe results and limitations; no full WCAG/device certification is implied.
+
 ## Task 5.2 organiser matching workspace
 
 Draw retains the preliminary readiness checklist and appends compact matching cards within EventShell. Native selects have explicit unique label/control associations and real registered participant options. Native Mutual/Directional radios default to Mutual; explanatory text distinguishes exclusions from the mandatory no-reciprocal rule. No relationship reason, decorative diagram or animation is required. Saved directional rows show name->name, current applicability, retained inactive status and a protected remove action. Fixed-size pages have an explicit next-page control and refresh returns to the beginning.

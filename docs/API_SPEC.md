@@ -1,5 +1,13 @@
 # API contracts (proposed)
 
+## Task 5.3 actual draw API
+
+- POST `/api/v1/events/:id/draw`: exactly `{expected_event_version,confirmed:true,request_id}`, positive int32/UUID, max1KiB, no query options. Current active verified owner only. Returns the nine-field safe committed receipt (event_id, request_id, draw_version, event_version, participant_count, assignment_count, completed_at, registration_permanently_locked:true, status:draw_completed). GET405. Successful same request recovers without computation; different content/key conflict or already-drawn is409. No client candidate/roster/seed/algorithm/worker/owner fields.
+- GET `/api/v1/events/:id/draw/assignment`: own waiting/ready/revealed/unavailable state; own member_id/epoch, opaque draw_context and draw_version/time. Before explicit reveal no recipient or assignment identifier is present. Already revealed own retrieval additionally contains only recipient_display_name. Optional X-AnyGift-Member/Period bind old-tab intent; no query selectors.
+- POST `/api/v1/events/:id/draw/reveal`: exactly `{}`, max256bytes; required X-AnyGift-Member, X-AnyGift-Period and X-AnyGift-Draw intent headers. The database derives the actual giver from Auth, verifies active participation/draw/epoch and records only first revealed_at. Repeat returns the same own recipient/time. GET405.
+
+All retain cookie-preserving private/no-store, current identity/status checks, exact same-origin/CSRF mutation safeguards, allowlists/bounds and generic400/401/403/404/409/429/503 errors. Unrelated/missing events are indistinguishable; unrelated reveal is denied before event locking. IMPOSSIBLE differs from SEARCH_LIMIT_REACHED. Internal HMAC envelopes never become normal HTTP contracts. SQL RPC signatures, full receipt/idempotency/error semantics and stale-session handling are in TASK_5_3_REPORT.md. Earlier unavailable-draw contracts below are historical.
+
 ## Task 5.2 matching API
 
 Actual new routes are GET/POST `/api/v1/events/:id/exclusions` and POST `/api/v1/events/:id/draw/feasibility`. There is no DELETE-by-ID route: removals use the same coherent protected configuration POST. No operational draw/commit/reveal endpoint exists; POST `/api/v1/events/:id/draw` remains404.

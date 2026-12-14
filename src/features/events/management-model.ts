@@ -16,6 +16,7 @@ export function filterEvents<T extends Pick<EventView,"status"|"viewer_is_organi
 }
 export function roleText(event: Pick<EventView,"viewer_is_organiser"|"viewer_is_participant"> & {participant_outcome?:string|null}) { return event.viewer_is_organiser ? event.viewer_is_participant ? "Organiser & participant" : "Organiser" : event.participant_outcome==="Pending approval" ? "Applicant" : ["Withdrawn","Removed","Request rejected"].includes(event.participant_outcome||"") ? "Registration history" : "Participant"; }
 export function availabilityText(event: EventView) {
+  if (event.status === "draw_completed") return "The draw is complete. Registration is permanently locked. Participants can reveal their own recipient in Gifting; organiser assignment mappings remain confidential.";
   if (event.status === "cancelled") return "This event is cancelled. Its shared records are preserved and settings are read-only.";
   if (event.status === "draft") return "Resume your draft to finish planning and publish when you’re ready.";
   if (event.registration_availability === "deadline_passed") return "Registration is no longer available: the deadline has passed. The stored status remains open. Close registration, or correct or remove the deadline in More.";
