@@ -1,5 +1,11 @@
 # Implementation roadmap
 
+## Sprint 5 Task 5.4 current milestone
+
+Task5.4 completes assignment-aware read-only recipient preferences, own event-name integrity for new draws, fresh operation-scoped OTP authorisation, one-use audited organiser disclosure and Sprint5 verification/consolidation. See TASK_5_4_REPORT.md for actual gate outcomes/results and SPRINT_5_SUMMARY.md for the current contract. Earlier milestone future-only statements are historical.
+
+Stop after Task5.4. Sprint6 requires separate authorization. Post-draw gifting edits, anonymous messaging, notifications/outbox/WhatsApp/SMS/external email, gift progress/receipts, final event-wide reveal, ordinary reset/redraw, emergency repair/removal and deployment remain unimplemented. Production retention/abuse/provider/worker/privacy readiness must be addressed before a pilot; local maximum-size observations are not a launch certification.
+
 ## Sprint 5 Task 5.3 local milestone
 
 Task5.3 implements trusted internal candidate transport/attestation, private durable successful ledger, account/Auth/session/event lock protocol, fresh final revalidation, atomic initial draw, permanent registration lock and safe organiser receipt/recovery. Personal own-assignment availability/reveal records the first timestamp, retains the same recipient and integrates a cosmetic wheel/skip/reduced motion into Gifting. Task5.1 confidentiality/history and Task5.2 solver/exclusions remain in force. Final executed evidence and launch limitations are in TASK_5_3_REPORT.md.

@@ -1,5 +1,11 @@
 # Product requirements v1.2 — 4 December 2026
 
+## Task 5.4 confirmed refinement
+
+Before every new initial draw, every registered gift participant must have a meaningful event-specific display name (1-200 Unicode characters, canonical whitespace trimming, no controls). This includes a participating organiser; organising-only owners need no gift name. Duplicate and international names are valid. Participants can supply/correct only their own name before the first draw. No email/phone/account-name substitution is made. Historical null names are preserved without rewriting mappings.
+
+Personally revealed recipient access includes only the approved read-only gifting projection. Administrative full-map disclosure is a separate, hidden-by-default, freshly OTP-verified, operation-scoped and audited exception for the controlling organiser. It never grants others' preferences, reveals everyone to participants or changes personal reveal state. Post-draw gifting editing remains deferred until the separately authorized Sprint6 notification work. The current contract and actual verification are in SPRINT_5_SUMMARY.md and TASK_5_4_REPORT.md; older future-only paragraphs are historical.
+
 > Current implementation and Sprint 4 consolidation: [SPRINT_4_SUMMARY.md](SPRINT_4_SUMMARY.md). Actual Task 4.3 verification: [TASK_4_3_REPORT.md](TASK_4_3_REPORT.md). Earlier milestone sections and proposals are historical; current implemented sections take precedence.
 AnyGift (working name pending clearance): Make giving effortless. Public year-round gift exchange, Christmas flagship; free initially, monetisation later. Nigeria-first, international support; private pilot before public launch. Mobile-first iPhone, Samsung, compact phones, foldables, tablets and desktop; system/light/dark; Modern Minimalism; Christmas and Classic themes; minimal motion, spinning wheel.
 

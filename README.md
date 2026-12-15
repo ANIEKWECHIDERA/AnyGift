@@ -1,5 +1,40 @@
 # AnyGift — Make giving effortless.
 
+## Task 5.4: recipient preferences and audited organiser disclosure
+
+This is the current Sprint 5 implementation. Earlier milestone sections below are historical. Gifting now retrieves only the caller's committed, personally revealed recipient's read-only wishlist/preferences. Every gift participant needs a meaningful event display name before a new draw, including a participating organiser; save your own name in the event Profile. Duplicate and international names are allowed. Existing historical missing names remain honest; assignments are never rewritten.
+
+The completed organiser Draw page keeps assignments hidden. Deliberate confidentiality confirmation, a newly issued genuine OTP to the existing verified Auth email and a separate final Reveal action authorize one disclosure for one actor/session/event/active draw. Authorization lasts at most five minutes and is consumed atomically with a private append-only audit. Wrong, old, expired, replayed, revoked or mismatched context cannot release mappings. A lost successful response requires fresh verification. Hide, window/context loss and refresh clear the sensitive view; no map is stored in browser storage or provided as an export. Organiser disclosure never grants private gifting preferences or marks personal assignments revealed.
+
+Use Node24.12+ and Docker Desktop **Localhost-only**. Preserve `.env.local`; it is ignored and no credentials belong in Git. Setup/start:
+
+```powershell
+npm ci
+npm run supabase:start
+npx --no-install supabase db push --local --yes --agent no
+npm run supabase:env
+npm run db:types
+npm run supabase:health
+npm run dev -- --hostname 127.0.0.1
+```
+
+Configure each server-only key **once if absent**, after migration. Existing configuration deliberately refuses overwrite:
+
+```powershell
+npm run draw:configure
+npm run disclosure:configure
+```
+
+These commands generate separate random keys inside PostgreSQL and write their server copies only to ignored `.env.local`, without printing values. New environment names are `ANYGIFT_DISCLOSURE_KEY_ID` and `ANYGIFT_DISCLOSURE_ATTESTATION_KEY`; never prefix them NEXT_PUBLIC_ or substitute a service key. `supabase:env` preserves existing authority keys. For deliberate rotation use `npm run disclosure:configure -- --rotate` (or the existing draw equivalent), then restart Next. Rotation invalidates unaccepted attestations; already authorized disclosure scopes retain their bounded lifetime and revocation rules. Missing/mismatched configuration fails closed. Never reset the primary database.
+
+Local URLs remain app http://127.0.0.1:3000, API54321, PostgreSQL54322, Studio54323 and Mailpit http://127.0.0.1:54324; browser tests use3100. Stop with `npm run supabase:stop`. Do not expose/tunnel services. After ordinary sign-in or another OTP request, wait sixty seconds before asking for an administrative code. Provider OTP expiry remains600 seconds; application challenge requests are bounded to one/minute and six/ten minutes per actor. A code must be issued after this operation's challenge. Use a fresh request after uncertainty or lost disclosure delivery.
+
+New focused commands: `npm run test:secrets` (actual local values compared privately with trackable files), `npm run test:recipient`, `npm run test:disclosure`, and `npm run test:disclosure:expiry` (real five/ten-minute waits). `test:db` includes the new SQL/JWT suites and replay of every migration. Continue lint/typecheck/build/npm test/test:sql/test:infra/test:matching/test:matching:boundary/test:draw, real Auth expiry/Mailpit, strict SQL lint and health. Build before browser/bundle checks. Do not run the browser readiness suite's deliberate gifting-table outage alongside database suites. The maximum-size fixture is paced to preserve Auth limits; timings are local observations, not production certification.
+
+Final local verification (15 December 2026): 1,665 pgTAP, 290 JWT/REST, 65 infrastructure and 70 matching checks; 32-migration replay, build/typecheck/lint, real expiry/Mailpit and IPv4/IPv6 isolation passed. All 123 browser scenarios have passing coverage across the full run and corrected-file reruns; the report explicitly records the one test-timing failure and its correction. All 48 fictional screenshots are indexed below. Dependencies are unchanged.
+
+See [Task 5.4 report](docs/TASK_5_4_REPORT.md), [Sprint 5 summary](docs/SPRINT_5_SUMMARY.md) and [fictional screenshots](artifacts/task-5-4/README.md). No post-draw gifting edits, messaging, progress tracking, final event-wide reveal, redraw/repair, external delivery or deployment is introduced. Stop after Task5.4.
+
 ## Task 5.3: atomic draws and personal recipient reveal
 
 Organisers can deliberately initiate the first confidential draw in `/events/[eventId]/draw`. The server generates a fresh candidate, proves its authority and atomically commits the full roster, assignments, permanent registration lock and recoverable aggregate receipt. Participants reveal only their own recipient in Gifting through a decorative 2.4-second wheel, with skip/reduced motion and stable repeat retrieval. Recipient preferences and administrative full-map reveal remain Task5.4. Earlier milestone sections below are historical.

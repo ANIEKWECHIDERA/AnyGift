@@ -1,5 +1,17 @@
 # Draw transaction and personal reveal design
 
+## Task 5.4 implemented disclosure transactions
+
+The initial-draw transaction remains server-generated, attested, atomic, versioned and idempotent. New meaningful-name checks apply to the complete roster in coherent preparation and fresh final state; own name corrections advance event/member versions. Session existence/not_after gates are explicit in preparation, commitment, aggregate recovery and personal state. Historical integrity is not retroactively tied to names or current moderation.
+
+Recipient reads resolve only the already revealed own assignment before costly event locks, then take sorted relevant Auth SHARE locks, current caller-session SHARE, sorted profiles SHARE and event SHARE before final relation/context/eligibility checks. The result includes only approved recipient preferences; no reveal timestamp is written by GET.
+
+Administrative request serializes the actor quota with Auth UPDATE, then follows sessions/profiles/event order and reserves a purpose/event/active-draw challenge. Provider email issuance happens outside the transaction; a separately keyed HMAC arms only a newly issued token fingerprint after challenge creation. Actual server-side OTP verification creates a new genuine OTP session; a separate verify attestation and protected AMR/identity/session checks authorize one scope for <=300s. Arm/authorize lock the disclosure key first; account/session/profile/event locks precede the authorization row. Unrelated actors fail before event locks.
+
+Disclosure locks current identity/sessions/profile/event and authorization, rechecks state/expiry/ownership/active draw, inserts append-only audit, consumes scope and selects the minimal mapping in one database transaction. Immediate/deferred failure rolls everything back; PostgREST success follows COMMIT. Concurrent consumption has one winner. A committed lost response stays audited/consumed and needs fresh verification. No mapping is stored in a recovery receipt. Relevant account/Auth/session/event changes cancel grants durably; reactivation does not revive them. Physical administration must preserve the documented lock order; arbitrary inverted administration can still deadlock and fails closed.
+
+No business lifecycle, draw history, assignment, personal reveal or recipient preferences are changed by administrative disclosure. Audit proves permitted release, not human observation. Auth-schema revocation triggers are application-owned and recreated by ordered migrations during disposable replay. Exact contracts/provider tests/privileges/retention and production limitations: TASK_5_4_REPORT.md. Older future-only sections below are historical.
+
 ## Task 5.3 implemented design
 
 The current implemented transaction and personal reveal specification is [TASK_5_3_REPORT.md](TASK_5_3_REPORT.md). It supersedes the historical proposals below. Operational commitment uses the dedicated bounded server-only candidate worker and exact-byte HMAC-SHA256 provenance, a private successful-only durable ledger and no separately committed pending reservation. Key setup/rotation is physical local administration; no new broad service-role/table privileges or database login exists.

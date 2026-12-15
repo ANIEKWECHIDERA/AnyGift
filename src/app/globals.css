@@ -418,3 +418,18 @@ button:disabled { opacity: .65; cursor: not-allowed; }
 @media (min-width: 700px) { .matching-list li { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } }
 
 .draw-dialog[open]{display:grid;gap:1rem}.draw-dialog ul{list-style:disc;padding-inline-start:1.25rem}.draw-dialog .form-actions{display:flex;flex-wrap:wrap;gap:.75rem}
+
+/* Recipient content uses the existing event workspace tokens. */
+.recipient-wishlist { display: grid; gap: 12px; padding-inline-start: 24px; }
+.recipient-wishlist li, .recipient-preferences dd { overflow-wrap: anywhere; min-width: 0; }
+.recipient-product-link { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
+.recipient-preferences { display: grid; gap: 16px; }
+.recipient-preferences dt { font-weight: 600; }
+.recipient-preferences dd { margin-inline-start: 0; white-space: pre-wrap; }
+.recipient-result details summary { padding-block: 12px; cursor: pointer; min-height: 44px; }
+.admin-disclosure-dialog { width: min(760px, calc(100vw - 24px)); }
+.admin-assignment-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.admin-assignment-table th, .admin-assignment-table td { text-align: start; padding: 8px; overflow-wrap: anywhere; border-bottom: 1px solid var(--border); vertical-align: top; }
+.admin-assignment-table th:first-child { width: 56px; }
+.admin-assignment-table caption { text-align: start; padding-block: 12px; font-weight: 600; }
+@media print { .admin-disclosure-dialog { display: none !important; } }

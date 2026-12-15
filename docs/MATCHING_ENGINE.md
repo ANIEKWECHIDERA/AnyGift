@@ -1,5 +1,11 @@
 # Matching engine and exclusion contracts
 
+## Task 5.4 review
+
+The production solver, cryptographic sampling, exact fallback, independent validators, exclusions, worker/watchdog and resource limits below are preserved. New initial-draw readiness/final checks additionally require meaningful event names; own corrections advance the event version, invalidating stale preparation/attestation. No historical assignment is recomputed. Complete3/10/25/50 cases retain both owner modes; recipient retrieval and authorised50-person disclosure are checked alongside existing invariants/exclusions.
+
+Recipient preferences remain separate from generation and cannot choose candidates. Administrative mappings are released only through distinct fresh verification, one-use scope and atomic audit, never informational feasibility or aggregate recovery. Normal confidentiality and conditional-uniform-versus-bounded-fallback fairness limitations remain. Actual review/results: TASK_5_4_REPORT.md and SPRINT_5_SUMMARY.md.
+
 ## Task 5.3 actual candidate transport
 
 The informational engine/feasibility contract below is preserved. Actual draws use a separate fixed draw-candidate-worker.mjs through server-only candidate-execution.ts; the parent independently validates a full candidate before trusted use, with identical watchdog/cancellation/memory policy and the shared process computation gate. Internal test watchdog adapters cannot be selected by normal HTTP. Informational workers still discard candidates.

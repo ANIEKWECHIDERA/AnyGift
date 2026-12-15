@@ -11,7 +11,7 @@ export function coherent(r){
  assert.equal(r.account_issue_count,r.registered_count-r.eligible_account_count);
  assert.equal(Object.values(r.gifting_counts).reduce((a,b)=>a+b,0),r.registered_count);
  for(const [state,n] of Object.entries(r.gifting_counts))assert.equal(r.participants.filter(m=>m.gifting_state===state).length,n);
- for(const m of r.participants){assert.equal(m.preliminarily_eligible,m.account_eligible&&m.gifting_state==="complete");assert.equal(m.state,m.account_eligible?m.gifting_state:"account_issue");}
+ for(const m of r.participants){assert.equal(m.preliminarily_eligible,m.account_eligible&&m.name_valid&&m.gifting_state==="complete");assert.equal(m.state,m.account_eligible?m.gifting_state:"account_issue");}
  assert.equal(r.preliminary_ready,r.blockers.length===0);assert.equal(r.matching_feasibility,"not_evaluated");
  if(r.preliminary_ready){assert.equal(r.readiness_available,true);assert.ok(r.registered_count>=3&&r.registered_count<=r.participant_limit);assert.equal(r.eligible_count,r.registered_count);assert.equal(r.pending_request_count,0);}
  return r;
@@ -35,7 +35,7 @@ test("preliminary readiness uses real JWTs, private projections and coherent sna
   const before=await own(c,e),after=await save(c,e,{gift_preference_mode:"surprise",personal_note:"PRIVATE_EDIT_CANARY"},false);assert.equal(before.profile.completed_at,after.profile.completed_at);assert.equal((await read(e)).preliminary_ready,true);
   await save(a,e,{gift_preference_mode:"wishlist",wishlist_items:[]},false);r=await read(e);assert.equal(r.gifting_counts.incomplete,1);assert.equal(r.preliminary_ready,false);
   const json=JSON.stringify(r);for(const secret of ["PRIVATE_","example.test/private-readiness","wishlist","surprise",...f.users.map(u=>u.id)])assert.ok(!json.includes(secret));
-  for(const row of r.participants)assert.deepEqual(Object.keys(row).sort(),["member_id","display_name","is_organiser","gifting_state","account_eligible","state","preliminarily_eligible"].sort());
+  for(const row of r.participants)assert.deepEqual(Object.keys(row).sort(),["member_id","display_name","is_organiser","name_valid","gifting_state","account_eligible","state","preliminarily_eligible"].sort());
  });
  await t.test("inactive, unverified, banned, deleted and anonymous accounts stay in the roster with generic blockers",async()=>{
   const {e}=await setup();const version=(await read(e)).event_version;
@@ -46,7 +46,7 @@ test("preliminary readiness uses real JWTs, private projections and coherent sna
   assert.equal((await read(e)).preliminary_ready,true);
  });
  await t.test("participating owner inclusion and resumption require current-period confirmation",async()=>{
-  const {e}=await setup();await patch(e,{organiser_participates:true});let r=await read(e);assert.equal(r.registered_count,4);assert.equal(r.gifting_counts.not_started,1);await save(owner,e);assert.equal((await read(e)).preliminary_ready,true);
+  const {e}=await setup();await patch(e,{organiser_participates:true});let r=await read(e);assert.equal(r.registered_count,4);assert.equal(r.gifting_counts.not_started,1);await save(owner,e);const self=await f.workspace(owner,e);ok(await call(owner,"save_my_event_name",{p_event_id:e.id,p_expected_version:self.membership.version,p_expected_event_version:self.event_version,p_display_name:"Fictional organiser"}));assert.equal((await read(e)).preliminary_ready,true);
   await patch(e,{organiser_participates:false});assert.equal((await read(e)).registered_count,3);await patch(e,{organiser_participates:true});r=await read(e);assert.equal(r.gifting_counts.confirmation_required,1);assert.equal(r.preliminary_ready,false);assert.equal(r.participants.filter(m=>m.is_organiser).length,1);await save(owner,e);assert.equal((await read(e)).preliminary_ready,true);
  });
  await t.test("withdrawal, removal and account-bound rejoining never silently exclude an accepted blocker",async()=>{

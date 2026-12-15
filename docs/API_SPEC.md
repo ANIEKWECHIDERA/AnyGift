@@ -1,5 +1,24 @@
 # API contracts (proposed)
 
+## Task 5.4 actual recipient and administrative API
+
+All new routes use existing versioned envelopes, private/no-store cookies, bounded JSON, exact input allowlists and generic errors. Mutations enforce the established same-Origin/Host/protocol/fetch-metadata safeguards. Identity/account access is independently checked; PostgreSQL derives authority and revalidates the live session. No service-role application client is used.
+
+| Method/path | Exact request | Successful data |
+|---|---|---|
+| GET /api/v1/events/:id/my-recipient | No query; X-AnyGift-Member/Period/Draw required | Own context, already revealed recipient name, preferences_available, explicit preferences or null |
+| POST /api/v1/events/:id/my-name | X-AnyGift-Member header; display_name, expected_version, expected_event_version | display_name, member_version, event_version |
+| POST /api/v1/events/:id/draw/admin-reveal/request | confirmed:true | challenge_id, challenge_expires_at |
+| POST /api/v1/events/:id/draw/admin-reveal/verify | challenge_id, six-digit code | authorization_id, expires_at; genuine replacement session only in SSR cookies |
+| POST /api/v1/events/:id/draw/admin-reveal | authorization_id, confirmed:true | event_id, draw_version, disclosed_at, assignments[{row,recipient_row,giver_display_name,recipient_display_name}] |
+| POST /api/v1/events/:id/draw/admin-reveal/cancel | challenge_id | cancelled:true |
+
+Recipient preferences contain mode, ordered wishlist names/descriptions/safe HTTP(S) URLs, colours, hobbies, brands, clothing/shoe sizes, avoid/restrictions/note. No profile/item/assignment/Auth identities, receipts, incoming giver or other profiles are returned. Existing safe budget/exchange information comes from the independently authorised event workspace. Before personal reveal return unavailable without recipient data; GET never records reveal. Inactive recipients return preferences_available:false and preferences:null without moderation details or mapping changes.
+
+Name length is1-200 Unicode characters, trimmed and without controls; versions are positive int32. Name mutations are own eligible pre-draw only. Recipient/disclosure requests are <=1KiB; name requests <=2KiB. No recipient, giver, owner, destination email, raw session, draw selector or authorization boolean is accepted. Administrative GETs are405. Statuses remain400 invalid input/OTP,401 anonymous,403 inactive/authority/origin, indistinguishable404 inaccessible/missing,409 stale/lifecycle/expired/consumed scope,429 quota/provider cooldown,503 unavailable/unconfirmed. Errors never include SQL/provider secrets. A503 after disclosure may mean successful consumption; there is no mapping recovery endpoint. Requesting a code is one/minute and six/ten minutes per actor, plus existing provider limits.
+
+Internal arm/authorize RPC HMAC envelopes are server-only contracts, never frontend input/output. Existing personal assignment GET also validates a supplied draw-context header before returning data. Full SQL signatures/provider behavior/locks/rollback/revocation are in TASK_5_4_REPORT.md. Older deferred sections below are historical.
+
 ## Task 5.3 actual draw API
 
 - POST `/api/v1/events/:id/draw`: exactly `{expected_event_version,confirmed:true,request_id}`, positive int32/UUID, max1KiB, no query options. Current active verified owner only. Returns the nine-field safe committed receipt (event_id, request_id, draw_version, event_version, participant_count, assignment_count, completed_at, registration_permanently_locked:true, status:draw_completed). GET405. Successful same request recovers without computation; different content/key conflict or already-drawn is409. No client candidate/roster/seed/algorithm/worker/owner fields.

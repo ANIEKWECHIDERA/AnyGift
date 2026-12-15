@@ -1,5 +1,13 @@
 # Business rules and state transitions
 
+## Task 5.4 current recipient and administrative rules
+
+Every member of a new initial-draw gift roster needs a meaningful event-specific name, including a participating owner. Duplicate/international names are allowed; organising-only owners are excluded. Own corrections are pre-draw, versioned and invalidate stale preparation. Names are never fabricated from contacts. Historical missing names and assignments remain unchanged.
+
+Only the current active giver with a live session, exact active draw/epoch and an already personally revealed assignment may read that recipient's approved preferences. GET cannot reveal or select somebody else. An unavailable recipient loses optional preference access, not their committed assignment. Gifting remains read-only after draw; editing awaits separately authorized Sprint6 notification work.
+
+Ordinary ownership is insufficient for full mapping access. The owner must deliberately confirm confidentiality, obtain a newly issued OTP to the existing verified Auth email, genuinely verify it for this challenge, and explicitly consume a short-lived actor/session/event/draw-scoped authorization. One successful disclosure creates one private immutable audit and consumes that scope. Failed transactions release no mapping; lost successful delivery requires fresh verification. Revocation/expiry/account or draw changes prevent release. This is an authorised administrative exception, not final event-wide identity reveal. It sends nothing externally, marks no personal assignment revealed and permits no ordinary redraw/removal. Current details supersede older future-only wording; see TASK_5_4_REPORT.md.
+
 ## Task 5.3 confirmed operational rules
 
 An active verified controlling organiser may initiate a first draw from published open or closed registration without requiring an earlier feasibility check/manual closure. The complete accepted approved/not_required gift roster must contain3-50 within capacity, with active verified accounts, structurally valid current confirmed gifting profiles and zero unresolved applications. Never drop a blocker. A participating owner counts once; an organising-only owner counts zero. Current exclusions and all mandatory assignment rules apply.

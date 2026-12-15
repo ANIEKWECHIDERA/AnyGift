@@ -9,6 +9,7 @@ import {attestDraw} from "../../src/features/draw/provenance.ts";
 export {cleanupExclusions as cleanupDraws};
 export async function drawEvent(f,options={}){
  const x=await exclusionEvent(f,options);
+ if(options.participating){const r=f.ok(await f.call(f.owner,"participant_workspace",{p_event_id:x.e.id}))[0];f.ok(await f.call(f.owner,"save_my_event_name",{p_event_id:x.e.id,p_expected_version:r.membership.version,p_expected_event_version:r.event_version,p_display_name:"Fictional organiser"}));}
  for(const user of [...(options.participating?[f.owner]:[]),...(options.participants??f.users.slice(1,4))])await completeGifting(f,user,x.e);
  return x;
 }
@@ -32,7 +33,7 @@ export async function authenticatedCommitSql(user,args){
 }
 // Independently hold real transaction locks and observe the live blocking graph.
 // Never return/print the SQL or its sensitive input/error output.
-export async function heldDrawSql(source,operations,{releaseSql="",rollback=false}={}){
+export async function heldDrawSql(source,operations,{releaseSql="",rollback=false,beforeRelease}={}){
  const p=spawn("docker",["exec","-i","supabase_db_anygift","psql","-X","-U","postgres","-d","postgres","-v","ON_ERROR_STOP=1","-At"],{windowsHide:true,stdio:["pipe","pipe","pipe"]});
  const closed=once(p,"close");let pid=0,output="",running=[],observed=0;
  const ready=new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error("Held draw transaction did not reach its checkpoint; SQL details withheld")),12000);p.stdout.on("data",v=>{output+=v.toString();const match=output.match(/DRAW_HELD:([0-9]+)/);if(match){pid=Number(match[1]);clearTimeout(timer);resolve();}});p.on("error",()=>{clearTimeout(timer);reject(new Error("Local held transaction unavailable"));});});
@@ -43,6 +44,7 @@ export async function heldDrawSql(source,operations,{releaseSql="",rollback=fals
    observed=Number(sql(`with recursive blocked(pid) as(select pid from pg_stat_activity where ${pid}=any(pg_blocking_pids(pid)) union select a.pid from pg_stat_activity a join blocked b on b.pid=any(pg_blocking_pids(a.pid))) select count(distinct pid) from blocked;`));
    if(observed>=operations.length)break;await new Promise(r=>setTimeout(r,20));
   }
+  if(beforeRelease&&observed>=operations.length)await beforeRelease({pid});
  }finally{p.stdin.end(`${releaseSql}\n${rollback?"rollback":"commit"};\n`);await closed;}
  const results=await Promise.all(running);assert.ok(observed>=operations.length,"Actual independent backends waited on held draw/account locks");return results;
 }

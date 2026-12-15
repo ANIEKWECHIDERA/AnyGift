@@ -1,5 +1,13 @@
 # Design system
 
+## Task 5.4 recipient and confidentiality interfaces
+
+Gifting retains the existing restrained botanical/neutral workspace and wheel, then shows read-only wishlist cards or explicit Surprise me, budget/date and optional native details disclosure. Empty optional sections are omitted. URLs are labelled external with noopener/noreferrer/no-referrer and never previewed/fetched. Plain text, wrapping, native labels and existing tokens support compact screens and all appearances.
+
+Event Profile adds an own event-name form with explicit save, version-conflict recovery and accessible feedback. Completed organiser Draw adds a secondary confidential-access card. A native dialog starts on safe Cancel, requires impact confirmation, labels the fresh OTP, announces progress/errors, and requires a distinct final Reveal. The mapping uses an accessible caption/header table, stable draw-local participant numbers for duplicate names and an explicit keyboard-accessible Hide action with focus restoration. Hide/context loss/refresh clear sensitive state; there is no export/share/print action or decorative animation. Existing light/dark/system, Inter, reduced-motion and safe-area rules remain.
+
+Task5.4 artifacts use fictional real local journeys, with blank code fields and no contact/session/key values. Tests cover280/320/390/768/1024/1440, mobile/desktop light/dark, focus/Escape/Enter, overflow and representative axe scans. Automated scans are not a claim of complete WCAG or real-device certification. Actual results/screenshots: TASK_5_4_REPORT.md and artifacts/task-5-4/README.md.
+
 ## Task 5.3 organiser confirmation and personal wheel
 
 Draw adds a restrained action card to the existing roster/readiness/matching workspace. The native themed event-dialog identifies event/version/final count and requires a checkbox confirming permanent lock; Keep preparing receives safe initial focus, Escape works while idle, and duplicates are guarded. Real completion replaces preparation with aggregate information and confidentiality/no-delivery guidance. Error/uncertain/conflict states offer exact retry/reload and never fabricate success.

@@ -231,8 +231,20 @@ isOneToOne: false
 "accept_member_rejoining":
 { Args: { "p_display_name": string,"p_expected_event_version": number,"p_expected_version": number,"p_invitation_id": string }; Returns: Json
                            },
+"arm_assignment_disclosure":
+{ Args: { "p_key_id": string,"p_mac": string,"p_payload": string }; Returns: Json
+                           },
+"assignment_disclosure_challenge":
+{ Args: { "p_challenge_id": string,"p_event_id": string }; Returns: Json
+                           },
 "authorise_member_rejoining":
 { Args: { "p_expected_event_version": number,"p_expected_version": number,"p_expiry_days"?: number,"p_member_id": string,"p_request_id": string }; Returns: Json
+                           },
+"authorize_assignment_disclosure":
+{ Args: { "p_key_id": string,"p_mac": string,"p_payload": string }; Returns: Json
+                           },
+"cancel_assignment_disclosure":
+{ Args: { "p_challenge_id": string,"p_event_id": string }; Returns: Json
                            },
 "change_matching_exclusions":
 { Args: { "p_action": string,"p_event_id": string,"p_expected_version": number,"p_giver_member_id": string,"p_mutual": boolean,"p_recipient_member_id": string }; Returns: Json
@@ -247,6 +259,9 @@ isOneToOne: false
                            },
 "decline_event_invitation":
 { Args: { "p_token": string }; Returns: Json
+                           },
+"disclose_event_assignments":
+{ Args: { "p_authorization_id": string,"p_confirmed": boolean,"p_event_id": string }; Returns: Json
                            },
 "event_draw_readiness":
 { Args: { "p_event_id": string }; Returns: Json
@@ -322,6 +337,9 @@ isOneToOne: false
 "my_gift_profile":
 { Args: { "p_event_id": string }; Returns: Json
                            },
+"my_recipient_profile":
+{ Args: { "p_event_id": string,"p_expected_context": string,"p_expected_epoch": string,"p_expected_member": string }; Returns: Json
+                           },
 "owned_event_summaries":
 { Args: { "p_event_id"?: string }; Returns: Json
                            },
@@ -340,6 +358,9 @@ isOneToOne: false
 "remove_event_participant":
 { Args: { "p_expected_event_version": number,"p_expected_version": number,"p_member_id": string,"p_reason": string }; Returns: Json
                            },
+"request_assignment_disclosure":
+{ Args: { "p_confirmed": boolean,"p_event_id": string }; Returns: Json
+                           },
 "reveal_my_assignment":
 { Args: { "p_event_id": string,"p_expected_context": string,"p_expected_epoch": string,"p_expected_member": string }; Returns: Json
                            },
@@ -348,6 +369,9 @@ isOneToOne: false
                            },
 "revoke_event_invitation":
 { Args: { "p_expected_version": number,"p_invitation_id": string }; Returns: Json
+                           },
+"save_my_event_name":
+{ Args: { "p_display_name": string,"p_event_id": string,"p_expected_event_version": number,"p_expected_version": number }; Returns: Json
                            },
 "save_my_gift_profile":
 { Args: { "p_complete"?: boolean,"p_config": Json,"p_discard_wishlist"?: boolean,"p_event_id": string,"p_expected_event_version": number,"p_expected_version": number,"p_request_id": string }; Returns: Json

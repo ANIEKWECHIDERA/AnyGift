@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-15 - Task 5.4: recipient preferences and audited administrative disclosure
+
+- Add assignment-aware read-only recipient wishlist/preferences after personal reveal, safe external links, unavailable states and explicit own event-name saving. New draws require meaningful names; historical names/mappings remain unchanged.
+- Add separate server-only disclosure authority, newly issued real OTP verification, original/resulting live-session binding, short-lived one-use authorization, durable revocation and atomic append-only disclosure audit. Ordinary ownership and refresh tokens cannot reveal mappings.
+- Add protected organiser confirmation/verification/table/Hide UI with draw-local participant numbers, sensitive-state clearing, no browser map storage/export, and stronger stale-context/session checks. No personal reveal or draw is triggered by administrative access.
+- Add eight forward-only local migrations, actual public types, genuine privacy/concurrency/expiry/maximum-size/browser coverage and Sprint5 consolidation. No new dependency, external send, primary reset, hosted service, commit, push or deployment. Executed results and corrections are recorded in docs/TASK_5_4_REPORT.md.
+
+- Final verification: 1,665 pgTAP, 290 JWT/REST, 65 infrastructure, 70 matching and all32 migration replay passed. All123 browser cases have passing coverage after correcting one streamed-form measurement test and rerunning affected files. Genuine expiry/Mailpit, loopback health and48 fictional captures are recorded in the report.
+
 ## 2026-12-05 - Task 5.3: atomic initial draw and personal reveal
 
 - Added server-only internal candidate transport, HMAC-authenticated commit authority, private durable successful-request ledger, current Auth/session/profile/event locks and fresh final eligibility checks. Preserved confidential table grants, historical integrity, frozen exclusions and complete-roster rules.

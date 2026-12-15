@@ -1,5 +1,15 @@
 # Architecture
 
+## Task 5.4 implemented confidentiality boundaries
+
+The draw module separates client-safe recipient/disclosure models and UI from server-only API/provenance code. GET my-recipient uses an authenticated, live-session, assignment-aware projection after personal reveal. No generic recipient selector or raw gifting-table grant is added. The existing personal reveal/wheel remains the only first-reveal operation. Own name changes serialize through the event and advance member/event versions; readiness, coherent preparation and final locked draw checks enforce the name gate.
+
+Administrative access uses a distinct local key and purpose-domain HMAC, protected durable challenges, actual provider OTP verification and resulting live-session binding. PostgreSQL consumes authorization, inserts append-only audit and produces the minimal mapping in one transaction. Account/Auth/session/event changes revoke pending scopes durably; restoration cannot revive them. Clients keep mappings only in component memory, clear them on Hide/context loss, and receive no mapping through SSR, prefetch or aggregate recovery. A per-render React key resets the disclosure component on App Router refresh, which otherwise preserves client state. No general privileged application client, provider override or notification worker is introduced.
+
+Actual operations, lock order, provider coupling, separate key setup/rotation, replay changes and launch limits are consolidated in SPRINT_5_SUMMARY.md and TASK_5_4_REPORT.md. Older milestone proposals below are historical.
+
+Fresh verification runs in a request-local public-key client with persistence, automatic refresh and URL detection disabled. It writes no cookies. The server checks the verified user against the original actor and completes the scoped database authorization using that new session before copying it to the existing SSR cookie client. Failed or mismatched verification never replaces the original account session; an unused new session is revoked on a best-effort basis. Tokens remain in server memory and the existing SSR session cookies, never JSON or logs.
+
 ## Task 5.3 implemented draw boundary
 
 `src/features/draw` now separates server provenance/API/availability from client-safe models, native organiser confirmation and personal reveal UI. A distinct fixed candidate worker transports validated candidates only to trusted server code; informational workers remain candidate-free. Authenticated Supabase clients call restricted HMAC-verifying RPCs; no broad privileged application client or direct assignment-table grants were added. The pre-generation STABLE snapshot is coherent and releases its transaction before computation. Final VOLATILE checks use current base rows after deterministic key/Auth/session/profile/event locks.

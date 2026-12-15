@@ -36,7 +36,7 @@ select is((current_setting('test.readiness_snapshot')::jsonb->>'registered_count
 select is((current_setting('test.readiness_snapshot')::jsonb->>'eligible_count')::integer,1,'confirmed member satisfies own requirements');
 select is((current_setting('test.readiness_snapshot')::jsonb->>'preliminary_ready')::boolean,false,'one confirmed participant cannot satisfy minimum');
 select ok(position('PRIVATE_READINESS_CANARY' in current_setting('test.readiness_snapshot'))=0,'private preferences absent');
-select ok(not exists(select 1 from jsonb_object_keys(current_setting('test.readiness_snapshot')::jsonb->'participants'->0) k where k not in ('member_id','display_name','is_organiser','gifting_state','account_eligible','state','preliminarily_eligible')),'exact minimal member allowlist');
+select ok(not exists(select 1 from jsonb_object_keys(current_setting('test.readiness_snapshot')::jsonb->'participants'->0) k where k not in ('member_id','display_name','is_organiser','name_valid','gifting_state','account_eligible','state','preliminarily_eligible')),'exact minimal member allowlist');
 set local role postgres;
 update public.profiles set account_status='suspended' where id='f0430000-0000-4000-8000-000000000002';
 set local role authenticated;

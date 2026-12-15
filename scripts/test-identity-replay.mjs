@@ -25,6 +25,11 @@ try {
   const trigger = /^CREATE TRIGGER anygift_initialize_auth_identity .*;\r?\n/gm;
   if ((authSchema.match(trigger) ?? []).length !== 1) throw new Error("Expected exactly one AnyGift trigger in the Auth schema dump.");
   authSchema = authSchema.replace(trigger, "");
+  // These triggers are owned by the later application migration, not Auth's
+  // base schema. Recreate them only after their private function exists.
+  const disclosureTriggers=/^CREATE TRIGGER disclosure_(?:auth|session)_revocation .*;\r?\n/gm;
+  if((authSchema.match(disclosureTriggers)??[]).length!==2)throw new Error("Expected the two application disclosure revocation triggers");
+  authSchema=authSchema.replace(disclosureTriggers,"");
   sql("postgres", `create database "${database}" template template0;`);
   created = true;
   sql(database, "create schema extensions; create extension pgcrypto with schema extensions; create extension \"uuid-ossp\" with schema extensions;\n" + authSchema);

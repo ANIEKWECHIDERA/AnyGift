@@ -9,6 +9,7 @@ export async function exclusionEvent(f,{participants=f.users.slice(1,4),particip
  return {e,link};
 }
 export async function cleanupExclusions(f){
+ if(f.owned.length)sql(`begin;set local anygift.assignment_maintenance='on';delete from private.assignment_disclosure_audit where event_id in(${f.owned.map(literal).join(",")});delete from private.disclosure_authorizations where event_id in(${f.owned.map(literal).join(",")});commit;`);
  if(f.owned.length)sql(`begin;set local anygift.assignment_maintenance='on';delete from private.draw_requests where event_id in(${f.owned.map(literal).join(",")});delete from private.matching_exclusions where event_id in(${f.owned.map(literal).join(",")});commit;`);
  await cleanupAssignments(f);
 }

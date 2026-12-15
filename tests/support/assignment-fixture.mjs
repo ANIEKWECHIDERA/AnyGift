@@ -22,7 +22,10 @@ export async function prepareAssignmentEvent(f,{participating=false,commit=true}
   const own=f.ok(await f.call(user,"my_gift_profile",{p_event_id:event.id}));
   f.ok(await f.call(user,"save_my_gift_profile",{p_event_id:event.id,p_expected_version:0,p_expected_event_version:own.event_version,p_request_id:randomUUID(),p_config:{gift_preference_mode:"surprise",personal_note:"CONFIDENTIAL_GIFT_CANARY"},p_complete:true,p_discard_wishlist:false}));
  }
- assert.equal(f.ok(await f.call(f.owner,"event_draw_readiness",{p_event_id:event.id})).preliminary_ready,true);
+ const preliminary=f.ok(await f.call(f.owner,"event_draw_readiness",{p_event_id:event.id}));
+ // These physical fixed-cycle fixtures represent historical storage, not a
+ // production initial draw. Preserve their nullable organiser display name.
+ if(participating){assert.equal(preliminary.preliminary_ready,false);assert.deepEqual(preliminary.blockers,["DISPLAY_NAME_REQUIRED"]);}else assert.equal(preliminary.preliminary_ready,true);
  const drawId=randomUUID();if(commit)sql(`begin;${assembly(event.id,drawId)}commit;`);
  return {event,link,individual,drawId,people};
 }

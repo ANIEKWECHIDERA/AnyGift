@@ -1,0 +1,102 @@
+{
+  "environment": "Local Docker Desktop, single observations per size/mode; RPC timings include HTTP and PostgreSQL, not production guarantees",
+  "measured_at": "2026-12-15T07:13:10.582Z",
+  "measurements": [
+    {
+      "size": 3,
+      "organiser_participates": false,
+      "exclusions": 0,
+      "prepare_and_worker_ms": 327.74400000000605,
+      "commit_rpc_ms": 111.36879999999655,
+      "recovery_rpc_ms": 14.624299999995856,
+      "reveal_rpc_ms": 30.238200000021607,
+      "recipient_rpc_ms": 23.30590000000666,
+      "administrative_disclosure_ms": null,
+      "total_draw_ms": 439.1128000000026
+    },
+    {
+      "size": 3,
+      "organiser_participates": true,
+      "exclusions": 0,
+      "prepare_and_worker_ms": 260.5362000000023,
+      "commit_rpc_ms": 107.19249999997555,
+      "recovery_rpc_ms": 13.645300000003772,
+      "reveal_rpc_ms": 46.86669999998412,
+      "recipient_rpc_ms": 24.677900000009686,
+      "administrative_disclosure_ms": null,
+      "total_draw_ms": 367.72869999997783
+    },
+    {
+      "size": 10,
+      "organiser_participates": false,
+      "exclusions": 1,
+      "prepare_and_worker_ms": 257.22039999999106,
+      "commit_rpc_ms": 147.15580000000773,
+      "recovery_rpc_ms": 12.00209999998333,
+      "reveal_rpc_ms": 50.45319999998901,
+      "recipient_rpc_ms": 23.735899999999674,
+      "administrative_disclosure_ms": null,
+      "total_draw_ms": 404.3761999999988
+    },
+    {
+      "size": 10,
+      "organiser_participates": true,
+      "exclusions": 1,
+      "prepare_and_worker_ms": 240.40299999999115,
+      "commit_rpc_ms": 135.41459999998915,
+      "recovery_rpc_ms": 14.414199999999255,
+      "reveal_rpc_ms": 43.35599999999977,
+      "recipient_rpc_ms": 31.60229999999865,
+      "administrative_disclosure_ms": null,
+      "total_draw_ms": 375.8175999999803
+    },
+    {
+      "size": 25,
+      "organiser_participates": false,
+      "exclusions": 2,
+      "prepare_and_worker_ms": 261.39790000001085,
+      "commit_rpc_ms": 214.13749999998254,
+      "recovery_rpc_ms": 11.299100000003818,
+      "reveal_rpc_ms": 20.144800000009127,
+      "recipient_rpc_ms": 18.90240000002086,
+      "administrative_disclosure_ms": null,
+      "total_draw_ms": 475.5353999999934
+    },
+    {
+      "size": 25,
+      "organiser_participates": true,
+      "exclusions": 2,
+      "prepare_and_worker_ms": 239.5403000000224,
+      "commit_rpc_ms": 188.87509999997565,
+      "recovery_rpc_ms": 12.911800000001676,
+      "reveal_rpc_ms": 43.13689999998314,
+      "recipient_rpc_ms": 18.64900000000489,
+      "administrative_disclosure_ms": null,
+      "total_draw_ms": 428.41539999999804
+    },
+    {
+      "size": 50,
+      "organiser_participates": false,
+      "exclusions": 48,
+      "prepare_and_worker_ms": 259.29980000000796,
+      "commit_rpc_ms": 715.3059000000067,
+      "recovery_rpc_ms": 11.693599999998696,
+      "reveal_rpc_ms": 23.206299999990733,
+      "recipient_rpc_ms": 17.106300000014016,
+      "administrative_disclosure_ms": 215.76170000000275,
+      "total_draw_ms": 974.6057000000146
+    },
+    {
+      "size": 50,
+      "organiser_participates": true,
+      "exclusions": 48,
+      "prepare_and_worker_ms": 293.0822000000044,
+      "commit_rpc_ms": 722.5807999999961,
+      "recovery_rpc_ms": 12.593800000002375,
+      "reveal_rpc_ms": 49.30830000000424,
+      "recipient_rpc_ms": 20.732400000008056,
+      "administrative_disclosure_ms": 289.0402999999933,
+      "total_draw_ms": 1015.6630000000005
+    }
+  ]
+}

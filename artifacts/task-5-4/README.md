@@ -1,0 +1,26 @@
+# Task 5.4 screenshots and local observations
+
+All people, events, preferences and mappings here are fictional local fixtures. Business state comes from genuine local Auth/PostgreSQL operations and production application responses. Appearance variants reuse existing CSS tokens only. No live OTP, session token, contact information or signing key is included. Verification fields are captured blank; wrong-code snapshots follow actual provider rejection and clearing.
+
+The administrative screenshots deliberately show only fictional event names and draw-local numbers after real fresh OTP verification and atomic audited authorization. They do not represent ordinary organiser access, final event-wide identity reveal or a grant to private preferences. Response-loss/cancellation tests hold or drop actual committed responses; they do not fabricate backend success.
+
+Automated overflow checks cover280/320/390/768/1024/1440. Representative captures are390px mobile and1440px desktop, each light/dark. Native dialog captures are viewport images; the50-row examples show both scroll ends. Real devices/screen readers and full WCAG certification are outside these captures.
+
+| State | Mobile light | Mobile dark | Desktop light | Desktop dark |
+|---|---|---|---|---|
+| Recipient wishlist | [light 390](recipient-wishlist-light-390.png) | [dark 390](recipient-wishlist-dark-390.png) | [light 1440](recipient-wishlist-light-1440.png) | [dark 1440](recipient-wishlist-dark-1440.png) |
+| Optional preferences and restrictions | [light 390](recipient-optional-guidance-light-390.png) | [dark 390](recipient-optional-guidance-dark-390.png) | [light 1440](recipient-optional-guidance-light-1440.png) | [dark 1440](recipient-optional-guidance-dark-1440.png) |
+| Recipient Surprise me | [light 390](recipient-surprise-light-390.png) | [dark 390](recipient-surprise-dark-390.png) | [light 1440](recipient-surprise-light-1440.png) | [dark 1440](recipient-surprise-dark-1440.png) |
+| Unavailable recipient preferences | [light 390](recipient-unavailable-light-390.png) | [dark 390](recipient-unavailable-dark-390.png) | [light 1440](recipient-unavailable-light-1440.png) | [dark 1440](recipient-unavailable-dark-1440.png) |
+| Assignments hidden by default | [light 390](administrative-hidden-light-390.png) | [dark 390](administrative-hidden-dark-390.png) | [light 1440](administrative-hidden-light-1440.png) | [dark 1440](administrative-hidden-dark-1440.png) |
+| Confidentiality confirmation | [light 390](administrative-confirmation-light-390.png) | [dark 390](administrative-confirmation-dark-390.png) | [light 1440](administrative-confirmation-light-1440.png) | [dark 1440](administrative-confirmation-dark-1440.png) |
+| Fresh verification, blank code input | [light 390](fresh-identity-verification-light-390.png) | [dark 390](fresh-identity-verification-dark-390.png) | [light 1440](fresh-identity-verification-light-1440.png) | [dark 1440](fresh-identity-verification-dark-1440.png) |
+| Genuine wrong-code failure, input cleared | [light 390](verification-failure-light-390.png) | [dark 390](verification-failure-dark-390.png) | [light 1440](verification-failure-light-1440.png) | [dark 1440](verification-failure-dark-1440.png) |
+| Authorised fictional administrative mapping | [light 390](authorised-administrative-mapping-light-390.png) | [dark 390](authorised-administrative-mapping-dark-390.png) | [light 1440](authorised-administrative-mapping-light-1440.png) | [dark 1440](authorised-administrative-mapping-dark-1440.png) |
+| Mapping hidden after disclosure | [light 390](administrative-hidden-after-disclosure-light-390.png) | [dark 390](administrative-hidden-after-disclosure-dark-390.png) | [light 1440](administrative-hidden-after-disclosure-light-1440.png) | [dark 1440](administrative-hidden-after-disclosure-dark-1440.png) |
+| Fifty-person table, first rows | [light 390](administrative-50-first-light-390.png) | [dark 390](administrative-50-first-dark-390.png) | [light 1440](administrative-50-first-light-1440.png) | [dark 1440](administrative-50-first-dark-1440.png) |
+| Fifty-person table, last rows | [light 390](administrative-50-last-light-390.png) | [dark 390](administrative-50-last-dark-390.png) | [light 1440](administrative-50-last-light-1440.png) | [dark 1440](administrative-50-last-dark-1440.png) |
+
+`draw-timings.json` records actual local3/10/25/50 cases with both owner modes, current exclusion counts, worker/commit/recovery/personal reveal/recipient RPC measurements and50-person administrative issuance/verification/disclosure measurements. Account setup and intentional resend cooldown are outside those individual RPC measurements. These are single observations on local Docker Desktop, not production latency/scalability/fairness certification. No mapping, actor/member IDs, key or OTP is stored in that JSON.
+
+The full verification, exact commands, limitations and file inventory are in [TASK_5_4_REPORT.md](../../docs/TASK_5_4_REPORT.md). Prior Task5.3 artifacts are preserved; old screenshots regenerated during regression write ignored test-results paths. Final administrative screenshots were regenerated after the approved input-style/accessibility correction; all sixteen recipient captures were regenerated in the seven-case browser rerun on 15 December 2026.
