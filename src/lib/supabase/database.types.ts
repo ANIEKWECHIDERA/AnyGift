@@ -231,6 +231,9 @@ isOneToOne: false
 "accept_member_rejoining":
 { Args: { "p_display_name": string,"p_expected_event_version": number,"p_expected_version": number,"p_invitation_id": string }; Returns: Json
                            },
+"acknowledge_conversation_read":
+{ Args: { "p_conversation_id": string,"p_expected_context": string,"p_expected_epoch": string,"p_expected_member": string,"p_position": string }; Returns: Json
+                           },
 "arm_assignment_disclosure":
 { Args: { "p_key_id": string,"p_mac": string,"p_payload": string }; Returns: Json
                            },
@@ -251,6 +254,9 @@ isOneToOne: false
                            },
 "commit_initial_draw":
 { Args: { "p_key_id": string,"p_mac": string,"p_payload": string }; Returns: Json
+                           },
+"conversation_messages":
+{ Args: { "p_after"?: string,"p_before"?: string,"p_conversation_id": string,"p_expected_context": string,"p_expected_epoch": string,"p_expected_member": string,"p_limit"?: number }; Returns: Json
                            },
 "create_draft_event":
 { Args: { "p_config"?: Json,"p_creation_key": string }; Returns: {
@@ -331,6 +337,9 @@ isOneToOne: false
 "my_assignment_availability":
 { Args: { "p_event_id": string,"p_expected_epoch"?: string,"p_expected_member"?: string,"p_include_recipient"?: boolean }; Returns: Json
                            },
+"my_event_conversations":
+{ Args: { "p_event_id": string,"p_expected_context"?: string,"p_expected_epoch": string,"p_expected_member": string }; Returns: Json
+                           },
 "my_event_summaries":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -358,6 +367,9 @@ isOneToOne: false
 "remove_event_participant":
 { Args: { "p_expected_event_version": number,"p_expected_version": number,"p_member_id": string,"p_reason": string }; Returns: Json
                            },
+"report_conversation_message":
+{ Args: { "p_expected_context": string,"p_expected_epoch": string,"p_expected_member": string,"p_explanation"?: string,"p_message_id": string,"p_reason": string }; Returns: Json
+                           },
 "request_assignment_disclosure":
 { Args: { "p_confirmed": boolean,"p_event_id": string }; Returns: Json
                            },
@@ -375,6 +387,12 @@ isOneToOne: false
                            },
 "save_my_gift_profile":
 { Args: { "p_complete"?: boolean,"p_config": Json,"p_discard_wishlist"?: boolean,"p_event_id": string,"p_expected_event_version": number,"p_expected_version": number,"p_request_id": string }; Returns: Json
+                           },
+"send_conversation_message":
+{ Args: { "p_client_message_id": string,"p_content": string,"p_conversation_id": string,"p_expected_context": string,"p_expected_epoch": string,"p_expected_member": string }; Returns: Json
+                           },
+"send_my_event_message":
+{ Args: { "p_client_message_id": string,"p_content": string,"p_event_id": string,"p_expected_context": string,"p_expected_epoch": string,"p_expected_member": string,"p_perspective": string }; Returns: Json
                            },
 "update_draft_event":
 { Args: { "p_event_id": string,"p_expected_version": number,"p_patch": Json }; Returns: Json

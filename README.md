@@ -1,5 +1,17 @@
 # AnyGift — Make giving effortless.
 
+## Task 6.1: confidential messaging backend
+
+Current milestone: assignment-bound private conversations/messages/read positions/reports, protected discovery/send/history/acknowledgement/report RPCs and HTTP endpoints. Incoming My Secret Santa is available after an active draw; My Recipient remains gated on personal reveal. Discovery writes nothing; first send atomically initialises the exact conversation. Stable client request UUIDs recover lost responses. The participant Chats page remains an honest placeholder; no full chat UI, Realtime or notifications are implemented.
+
+There are now36 local migrations,8 public application tables and13 private relations. Preserve Docker Desktop localhost-only, existing environment and both signing keys. Apply pending migrations using `npx --no-install supabase db push --local --yes --agent no`, then `npm run db:types`, `npm run supabase:health`, and `npm run dev -- --hostname 127.0.0.1`. Do not reset the primary database. No dependency, environment variable or signing authority was added.
+
+New command: `npm run test:messaging`; `test:db` includes all preserved suites, new messaging checks and dynamic disposable replay. Never run database fault suites alongside browser tests. Existing historical Sprint5 capture/timing reruns now write ignored regression output, preserving previous artifacts. Full final browser verification must be a single clean invocation after corrections; prior Task5.4 history is not relabelled.
+
+Final local verification: one clean127-case complete browser invocation passed;1,975 pgTAP,331 JWT/REST,73 infrastructure,70 matching/4,280 oracle comparisons and36-migration replay passed. Build/lint/typecheck, actual type stability, real expiry/Mailpit, production boundaries and live IPv4/IPv6 isolation passed. See the report for corrections, privacy/retention limits and manual review.
+
+See [messaging architecture](docs/MESSAGING_ARCHITECTURE.md) and [Task6.1 report](docs/TASK_6_1_REPORT.md) for exact routes, fields, quotas, locks, tests, manual backend instructions and limitations. Earlier milestone sections below are historical. Task6.2 is not automatically authorised.
+
 ## Task 5.4: recipient preferences and audited organiser disclosure
 
 This is the current Sprint 5 implementation. Earlier milestone sections below are historical. Gifting now retrieves only the caller's committed, personally revealed recipient's read-only wishlist/preferences. Every gift participant needs a meaningful event display name before a new draw, including a participating organiser; save your own name in the event Profile. Duplicate and international names are allowed. Existing historical missing names remain honest; assignments are never rewritten.

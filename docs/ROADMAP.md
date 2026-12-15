@@ -1,5 +1,11 @@
 # Implementation roadmap
 
+## Sprint 6 Task 6.1 current backend milestone
+
+Task6.1 establishes confidential exact-assignment conversations, plain-text messages, monotonic read positions, private abuse reports, lazy first-send initialisation, current-authority idempotency, bounded histories/unread state, quotas and protected HTTP/RPC contracts. Current implementation and verification: MESSAGING_ARCHITECTURE.md and TASK_6_1_REPORT.md. Earlier milestone sections below are historical.
+
+Stop after Task6.1. Task6.2 needs a separate instruction for the actual chat interface, safe rendering, composition/retries, pagination, explicit read acknowledgement/reporting and context-loss clearing. Realtime, notifications/outbox/external delivery, post-draw gifting edits, media, presence/read receipts, moderation console, repair, progress/final reveal and deployment remain separate. Public launch also needs moderation/retention/privacy/abuse and production-host review.
+
 ## Sprint 5 Task 5.4 current milestone
 
 Task5.4 completes assignment-aware read-only recipient preferences, own event-name integrity for new draws, fresh operation-scoped OTP authorisation, one-use audited organiser disclosure and Sprint5 verification/consolidation. See TASK_5_4_REPORT.md for actual gate outcomes/results and SPRINT_5_SUMMARY.md for the current contract. Earlier milestone future-only statements are historical.

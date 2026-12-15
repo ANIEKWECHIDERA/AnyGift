@@ -1,5 +1,13 @@
 # Business rules and state transitions
 
+## Task 6.1 implemented messaging rules
+
+An active assignment, enabled chat, active verified caller/live session, current accepted gift membership/epoch and supported draw_completed lifecycle are required. Incoming My Secret Santa is available after draw; outgoing My Recipient requires personal reveal. A recipient may first-send incoming before the giver reveals, but the giver cannot read that outgoing identity/ID/unread/payload until reveal. Discovery/read/send never sets revealed_at.
+
+One exact assignment has at most one retained conversation; each participant has at most two current perspectives. First send is deliberate/lazy/atomic. Literal Unicode messages are1-2000 codepoints; limits are20 new messages/account/minute and120/conversation/hour. Stable request UUID/content recover the same committed message after fresh authority checks, without new quota/position charges; conflicts fail. These current limits supersede older proposals.
+
+Unread counts only visible incoming messages beyond own monotonic explicit read position. Hidden tombstones and own messages do not count; reporting alone does not hide. Reports are received-message-only and duplicate-safe. Ownership/admin assignment disclosure grants no unrelated chat/report rights. If either endpoint becomes unavailable, ordinary active communication/history/reporting is generically unavailable while records and assignments are retained; future historical access needs review. No post-draw edits, repair, progress, notifications or final reveal are introduced.
+
 ## Task 5.4 current recipient and administrative rules
 
 Every member of a new initial-draw gift roster needs a meaningful event-specific name, including a participating owner. Duplicate/international names are allowed; organising-only owners are excluded. Own corrections are pre-draw, versioned and invalidate stale preparation. Names are never fabricated from contacts. Historical missing names and assignments remain unchanged.

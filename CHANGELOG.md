@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-15 - Task 6.1: confidential conversation and messaging foundation
+
+- Add four private RLS/least-privilege relations, exact assignment-bound lazy initialisation, immutable plain-text messages, atomic local sequence allocation, current-authority idempotency, own read positions/unread counts and duplicate-safe private reports.
+- Add protected relative incoming/outgoing projections and six HTTP/RPC operations, preserving personal reveal, live sessions/epochs, organiser restrictions, account-wide/database quotas, existing history and both signing keys. No complete chat interface, Realtime, notification service, editing/deletion, repair or deployment.
+- Add forward-only local migrations, actual public types and genuine relational/JWT/provider/concurrency/maximum-size/HTTP coverage. Exact final results and corrections are recorded in docs/TASK_6_1_REPORT.md. No dependency installation, primary reset, external send, commit or push.
+
+- Final regression:127 browser tests passed in one clean complete invocation;1,975 pgTAP,331 JWT/REST,73 infrastructure,70 matching/4,280 oracle comparisons and36-migration replay passed. Real expiry/Mailpit, build/lint/typecheck, type stability and loopback health passed; fixtures were cleared and both signing keys preserved.
+
 ## 2026-12-15 - Task 5.4: recipient preferences and audited administrative disclosure
 
 - Add assignment-aware read-only recipient wishlist/preferences after personal reveal, safe external links, unavailable states and explicit own event-name saving. New draws require meaningful names; historical names/mappings remain unchanged.

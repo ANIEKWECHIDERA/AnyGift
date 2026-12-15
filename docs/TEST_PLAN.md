@@ -1,5 +1,15 @@
 # Acceptance and test plan
 
+## Task 6.1 verification
+
+Preserve the previous123 browser scenarios,1665 pgTAP,290 JWT/REST,65 infrastructure and70 matching/4280 oracle comparisons. Add pgTAP relation/FK/unique/immutable/read/report/ACL/RLS/publication checks, genuine messaging privacy/functional/concurrency/failure/maximum-size integrations and real OTP HTTP journeys. Actual results and corrections are in TASK_6_1_REPORT.md.
+
+`npm run test:messaging` covers all messaging integration files serially; test:db includes it and dynamic all-migration replay. Observe independent blocked backends for races, not elapsed sleeps alone. Main journeys use real generated committed draws; historical quota/pagination imports and future-version storage fixtures are explicitly controlled physical setup with active constraints. Immediate/deferred insertion failures are isolated test-only triggers. Genuine read timeouts, provider logout/ban and session deadlines are separately tested.
+
+The final full browser invocation must be clean after corrections; focused overlaps never stand in for that claim. Build before browser/worker checks. Do not overlap database fault suites with browser tests. Run lint/typecheck/build/test:sql/infra/matching/boundary/secrets/health, real expiry/Mailpit and whitespace checks. Preserve historical capture/timing artifacts by directing reruns to ignored regression paths. No real contacts, OTPs, tokens or private mappings belong in reports.
+
+Task6.1 final results: one clean127-case full browser invocation;1,975 pgTAP;331 JWT/REST (290 preserved plus41 messaging);73 infrastructure;70 matching/4280 comparisons;36-migration replay. Genuine expiry/Mailpit and final build/lint/typecheck/SQL/health/type checks are recorded in TASK_6_1_REPORT.md with failures/corrections and unperformed manual checks.
+
 ## Task 5.4 verification
 
 Preserve existing116 browser,1481 pgTAP,256 JWT/REST,65 infrastructure and70 matching/4280 oracle checks. New suites: test:recipient (genuine operational assignment/profile scope, names, cross-event/stale/inactive/session cases and explicitly labelled historical-null compatibility fixture); test:disclosure (actual provider issuance/verification, separate-key authority, old-code rejection, scoped sessions, one-use races, immutable audit, immediate/deferred audit rollback, logout/moderation/revocation); test:disclosure:expiry (real five/ten-minute elapsed expiry, no clock overrides). test:db includes new SQL/JWT suites and dynamic all-migration replay.

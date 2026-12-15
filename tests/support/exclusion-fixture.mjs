@@ -9,6 +9,11 @@ export async function exclusionEvent(f,{participants=f.users.slice(1,4),particip
  return {e,link};
 }
 export async function cleanupExclusions(f){
+ if(f.owned.length)sql('begin;set local anygift.assignment_maintenance=\'on\';'+
+  ['abuse_reports','conversation_reads','messages','conversations'].map(table=>
+   table==='abuse_reports'||table==='conversations'
+    ?'delete from private.'+table+' where event_id in('+f.owned.map(literal).join(',')+');'
+    :'delete from private.'+table+' where conversation_id in(select id from private.conversations where event_id in('+f.owned.map(literal).join(',')+'));').join('')+'commit;');
  if(f.owned.length)sql(`begin;set local anygift.assignment_maintenance='on';delete from private.assignment_disclosure_audit where event_id in(${f.owned.map(literal).join(",")});delete from private.disclosure_authorizations where event_id in(${f.owned.map(literal).join(",")});commit;`);
  if(f.owned.length)sql(`begin;set local anygift.assignment_maintenance='on';delete from private.draw_requests where event_id in(${f.owned.map(literal).join(",")});delete from private.matching_exclusions where event_id in(${f.owned.map(literal).join(",")});commit;`);
  await cleanupAssignments(f);

@@ -46,6 +46,18 @@ try {
     insert into auth.users (id, raw_user_meta_data)
       values ('33333333-3333-4333-8333-000000000001', '{"account_status":"suspended","role":"admin"}');
     do $$ begin
+      if to_regprocedure('public.my_event_conversations(uuid,uuid,text,text)') is null
+        or to_regprocedure('public.send_my_event_message(uuid,text,uuid,text,text,uuid,text)') is null
+        or to_regprocedure('public.send_conversation_message(uuid,uuid,text,text,uuid,text)') is null
+        or to_regprocedure('public.conversation_messages(uuid,uuid,text,text,text,text,integer)') is null
+        or to_regprocedure('public.acknowledge_conversation_read(uuid,uuid,text,text,text)') is null
+        or to_regprocedure('public.report_conversation_message(uuid,uuid,text,text,text,text)') is null
+        or (select count(*) from pg_class where oid in('private.conversations'::regclass,'private.messages'::regclass,
+          'private.conversation_reads'::regclass,'private.abuse_reports'::regclass) and relrowsecurity)<>4
+        or has_table_privilege('authenticated','private.messages','SELECT')
+        or has_function_privilege('service_role','public.conversation_messages(uuid,uuid,text,text,text,text,integer)','EXECUTE') then
+        raise exception 'Replayed private messaging architecture missing or unsafe';
+      end if;
       if to_regprocedure('public.commit_initial_draw(text,uuid,text)') is null or to_regprocedure('public.reveal_my_assignment(uuid,uuid,text,text)') is null
         or to_regprocedure('public.my_assignment_availability(uuid,uuid,text,boolean)') is null or to_regprocedure('public.initial_draw_receipt(uuid)') is null
         or (select count(*) from pg_class where oid in('private.draw_requests'::regclass,'private.draw_attestation_keys'::regclass) and relrowsecurity)<>2

@@ -1,5 +1,13 @@
 # Database specification
 
+## Task 6.1 actual private messaging schema
+
+Four forward-only migrations 20261215080000 through20261215080003 add private.conversations, private.messages, private.conversation_reads and private.abuse_reports, secured operations, strict-lint refinements and removal of one redundant new index. There are36 migrations,8 public tables and13 private relations; all32 preceding migrations remain unchanged.
+
+Conversation endpoints are constrained to the exact event/assignment tuple; assignment uniqueness prevents duplicate rooms. Message request identity is unique per conversation/derived sender; bigint positions are allocated atomically with deferred integrity. Read state uses monotonic last_position rather than the older logical last_read_at-only proposal. Reports retain exact event/conversation/message/reporter relationships and deduplicate received-message submissions. New retention FKs are RESTRICT; raw grants/policies and Realtime publication are absent.
+
+Six authenticated public RPCs expose only narrow relative projections. Definers are postgres-owned, empty-search-path and independently session/context/relationship checked; private helpers are denied. Public types are regenerated from the actual schema and contain no private relation types. The complete fields/constraints/lock order, role matrix and history/repair limitations are in MESSAGING_ARCHITECTURE.md and TASK_6_1_REPORT.md. No notification or unrelated business table is introduced.
+
 ## Task 5.4 actual schema and operations
 
 Eight additional migrations follow the unchanged24: `20261214120000_recipient_names_and_access.sql`, `20261214123000_administrative_disclosure.sql`, `20261214124500_disclosure_revocation.sql`, `20261214125000_draw_session_lifetime.sql`, `20261214130000_draw_recovery_session_checks.sql`, `20261214131500_disclosure_row_references.sql`, `20261214140000_scope_deadline_rechecks.sql`, `20261214141500_readiness_durable_history.sql`. There remain8 public application tables;9 private draw/matching/disclosure tables. No chat, notification, progress or repair table is created. All32 migrate forward without primary reset; public types describe the actual API schema and omit private storage.

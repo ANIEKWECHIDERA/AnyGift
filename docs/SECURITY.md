@@ -1,5 +1,13 @@
 # Security and privacy
 
+## Task 6.1 messaging security
+
+Identity-hidden messaging is enforced independently in secured database operations, not the placeholder UI. Exact assignment/event/endpoints, current active draw/roster/epoch, verified active identities and live caller session/not_after are rechecked under sorted Auth/session/profile/event/conversation locks. Outgoing reveal gating also applies to known room IDs, history, send, reads, reports and idempotent recovery. Either unavailable endpoint restricts ordinary access without disclosing moderation cause or rewriting history.
+
+Four new private RLS tables have no client policies/raw grants/publication. Public execution is authenticated-only with internal authority checks; service_role/authenticator/supabase_auth_admin have no new raw/helper/RPC rights. No privileged app client, new signing authority, broad organiser chat monitoring or administrative mapping-to-chat delegation is introduced. Strict allowlisted DTOs omit hidden sender identities, contacts, request IDs and counterpart read positions. Origin, bounded JSON/strict UTF-8, safe errors and no-store/no-referrer remain.
+
+Database-backed account/conversation quotas, immutable content, sequence/request uniqueness, atomic deferred integrity and private duplicate-safe received-message reports provide basic safeguards. Reports do not prove wrongdoing or automatically hide. Ordinary history retrieval conservatively requires both endpoints eligible; retention is not an active access grant. Plaintext/voluntary identity disclosure, trusted-admin access, small-group inference and production abuse/log/retention/moderation limitations are explicit in MESSAGING_ARCHITECTURE.md. No E2EE, Realtime, external delivery or full chat UI is claimed.
+
 ## Task 5.4 recipient and freshly authorised disclosure
 
 The latest Task5.4 request explicitly authorizes a narrow organiser full-map exception to the ordinary-client confidentiality rule. Raw mappings remain inaccessible. Ordinary owner sessions, refreshed JWTs, user metadata, booleans and client timestamps cannot authorize disclosure. A distinct key/domain attests server-observed successful provider OTP verification for an actor/event/draw challenge; it is not an initial-draw capability. A privately captured newly issued provider-token fingerprint prevents a pre-existing OTP from satisfying the operation. The resulting genuine OTP session and original live session are checked independently, including not_after. No destination is accepted from clients or new account created for reauthentication.

@@ -1,0 +1,66 @@
+{
+  "measured_at": "2026-12-15T10:26:31.117Z",
+  "environment": "Local Docker Desktop only; genuine RPC HTTP/PG durations; single 50-participant event, not production capacity certification",
+  "participants": 50,
+  "conversations": 50,
+  "messages": 50,
+  "max_perspectives_per_member": 2,
+  "metrics": {
+    "discovery_ms": {
+      "samples": 100,
+      "min": 5.918999999994412,
+      "median": 8.005000000004657,
+      "p95": 10.099499999996624,
+      "max": 11.51699999999255
+    },
+    "first_send_ms": {
+      "samples": 50,
+      "min": 6.8959000000031665,
+      "median": 7.709099999992759,
+      "p95": 12.720699999990757,
+      "max": 15.17939999999362
+    },
+    "history_ms": {
+      "samples": 50,
+      "min": 5.885999999998603,
+      "median": 8.334099999992759,
+      "p95": 10.429699999993318,
+      "max": 10.652700000006007
+    },
+    "acknowledgement_ms": {
+      "samples": 50,
+      "min": 6.958700000002864,
+      "median": 8.659400000004098,
+      "p95": 9.999200000005658,
+      "max": 10.500700000004144
+    }
+  },
+  "plans": [
+    {
+      "sequential_scans_disabled_for_verification": false,
+      "nodes": [
+        {
+          "type": "Limit"
+        },
+        {
+          "type": "Sort"
+        },
+        {
+          "type": "Seq Scan"
+        }
+      ]
+    },
+    {
+      "sequential_scans_disabled_for_verification": true,
+      "nodes": [
+        {
+          "type": "Limit"
+        },
+        {
+          "type": "Index Scan",
+          "index": "messages_conversation_id_position_key"
+        }
+      ]
+    }
+  ]
+}

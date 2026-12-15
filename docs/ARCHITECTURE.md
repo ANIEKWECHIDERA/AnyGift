@@ -1,5 +1,13 @@
 # Architecture
 
+## Task 6.1 messaging boundary
+
+The messaging module contains client-safe strict DTO models and a server-only API adapter using existing public-key authenticated SSR clients. Four private relations bind one conversation to an exact immutable assignment; discovery is read-only, and deliberate first send initialises conversation/message atomically. Incoming access never identifies the giver; outgoing requires personal reveal even with a known conversation ID.
+
+Sorted relevant Auth locks, caller session SHARE, sorted profiles SHARE, event SHARE and conversation SHARE/UPDATE protect fresh scope checks. Sender Auth UPDATE serializes account-wide quotas across events; conversation UPDATE serializes positions/hourly quota. No parent event UPDATE is added to ordinary reads. Explicit projections and current not_after checks remain independent from ownership, UI controls and administrative mapping reauthentication.
+
+Actual contracts/lifecycle/quotas/retention/future Realtime and notification boundaries are in MESSAGING_ARCHITECTURE.md; executed evidence is in TASK_6_1_REPORT.md. No full chat UI or later milestone is enabled. Older sections below are historical.
+
 ## Task 5.4 implemented confidentiality boundaries
 
 The draw module separates client-safe recipient/disclosure models and UI from server-only API/provenance code. GET my-recipient uses an authenticated, live-session, assignment-aware projection after personal reveal. No generic recipient selector or raw gifting-table grant is added. The existing personal reveal/wheel remains the only first-reveal operation. Own name changes serialize through the event and advance member/event versions; readiness, coherent preparation and final locked draw checks enforce the name gate.

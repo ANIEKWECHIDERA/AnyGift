@@ -1,5 +1,13 @@
 # API contracts (proposed)
 
+## Task 6.1 actual messaging API
+
+Six operations: GET /api/v1/events/:id/conversations; POST /api/v1/events/:id/conversations/:perspective/messages; GET/POST /api/v1/conversations/:id/messages; POST /api/v1/conversations/:id/read; POST /api/v1/messages/:id/report. Initialisation is first-send only; no arbitrary partner-selection or generic room-creation endpoint exists.
+
+Required X-AnyGift-Member/Period intent is bound to current Auth identity; X-AnyGift-Draw is also required for active operations. Discovery before draw may omit draw context. Sends accept exactly client_message_id/content; read accepts position as a decimal string; report accepts reason/optional explanation. History accepts before or after, and limit default30/max50. Bodies are bounded, strict UTF-8/Unicode validated, origin-protected for mutations, private/no-store and return existing envelopes with generic400/401/403/404/409/429/503 errors.
+
+Message DTO: id,position,direction,sender_label,content,created_at,state only. Relative labels never identify an incoming giver; hidden content becomes a safe tombstone. No raw sender/member/user IDs, assignment IDs, other request IDs, contacts, reports or counterparty read receipts are exposed. Exact discovery/send/page/read/report envelopes, arguments, wire caps and recovery semantics are in MESSAGING_ARCHITECTURE.md and TASK_6_1_REPORT.md.
+
 ## Task 5.4 actual recipient and administrative API
 
 All new routes use existing versioned envelopes, private/no-store cookies, bounded JSON, exact input allowlists and generic errors. Mutations enforce the established same-Origin/Host/protocol/fetch-metadata safeguards. Identity/account access is independently checked; PostgreSQL derives authority and revalidates the live session. No service-role application client is used.
